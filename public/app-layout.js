@@ -2,7 +2,7 @@
 (function(root){
  'use strict';
  const E=id=>document.getElementById(id),t=(key,values)=>root.I18n?.t(key,values)??key;
- const groups={sheet:['studySheet'],area:['highlightMenu','textSelectionMenu'],notes:['noteMenu','vocabularyMenu','quickTranslation'],book:[]};
+ const groups={sheet:['studySheet','highlightMenu','textSelectionMenu'],notes:['noteMenu','vocabularyMenu','quickTranslation'],book:[]};
  const homes=new Map(),media=matchMedia('(max-width:600px)');let mode='pc',tab='sheet',initialized=false,switching=false,lastMobile=false;
  const mobile=()=>mode==='mobile';
  function move(node,parent,before=null){if(!node||!parent)return;if(!homes.has(node)){const marker=document.createComment('layout-home:'+node.id);node.parentNode.insertBefore(marker,node);homes.set(node,marker)}parent.insertBefore(node,before)}
@@ -14,6 +14,12 @@
   const toolbar=document.querySelector('aside .toolbar')||E('mobilePanel-book').querySelector('.toolbar');
   if(mobile()){
    for(const [key,ids]of Object.entries(groups))for(const id of ids){move(E(id),E('mobilePanel-'+key));E(id).open=true}
+   // Keep each section's visibility preference and the original event handlers.
+   const merge=!E('studySheet').hidden&&!E('highlightMenu').hidden;
+   for(const id of ['highlightRegion','quickHighlight']){
+    if(merge)move(E(id),E('toggle').parentNode,E('toggle'));
+    else restore(E(id));
+   }
    move(toolbar,E('mobilePanel-book'));if(E('vocabReaderOptions')?.parentNode)move(E('vocabReaderOptions'),E('mobilePanel-book'));
    const layoutRow=toolbar.querySelector('.layout-row');move(toolbar.querySelector('.zoom'),layoutRow);
    move(E('highlightCount'),E('mobileCounterHighlight'));move(E('noteCount'),E('mobileCounterNote'));

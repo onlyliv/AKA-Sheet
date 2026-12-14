@@ -17,6 +17,8 @@ function setup({saved='auto',physical=false}={}){
  const aside=e('appMenu'),header=e('header'),brandrow=e('brand-row'),brand=e('brand'),nav=e('app-nav'),toolbar=e('toolbar'),layout=e('layout-row'),navigation=e('navigation-row'),zoom=e('zoom');toolbar.className='toolbar';layout.className='layout-row';zoom.className='zoom';
  aside.append(header);header.append(brandrow);brandrow.append(brand);brandrow.append(e('mobileCounters'));brandrow.append(e('hideMenu'));header.append(e('book-open'));nav.append(e('openSettings'));
  for(const id of ids){aside.append(e(id));e(id).hidden=!prefs.menuVisibility[order[ids.indexOf(id)]];e(id).open=prefs.menus[order[ids.indexOf(id)]]}
+ e('studySheet').append(e('sheetActions'));e('sheetActions').append(e('toggle'));e('sheetActions').append(e('hideAll'));
+ e('highlightMenu').append(e('regionActions'));e('regionActions').append(e('highlightRegion'));e('regionActions').append(e('quickHighlight'));
  e('highlightMenu').append(e('highlightCount'));e('noteMenu').append(e('noteCount'));toolbar.append(layout);toolbar.append(navigation);navigation.append(zoom);aside.append(toolbar);aside.append(nav);
  const media={matches:physical,addEventListener(_,fn){this.change=fn}},body=e('body');body.dataset={};
  const c={console,Map,Date,AppSettings:{read:()=>structuredClone(prefs),write:s=>{prefs=structuredClone(s);writes++}},matchMedia:()=>media,document:{getElementById:e,createComment:()=>new Element(),body,addEventListener(){},querySelector:s=>s==='aside .toolbar'?(toolbar.parentNode===aside?toolbar:null):s==='.book-open'?e('book-open'):s==='.brand-row'?brandrow:s==='.brand'?brand:s==='.app-menu'?nav:null},SettingsUI:{refreshLayout(v){assert.equal(v,true);refresh++},toast(){}},busy:false,hidden:false,sheetColors:['red'],SheetColors:{theme:()=>({accent:'#a83c35'})},DrawingMode:{flush:async()=>flush,render(){render++},active:()=>false,penDown:()=>false},BetaTranslation:{isRunning:()=>false},ReaderSelection:{isPreparing:()=>false},Notes:{draw(){},isChoosing:()=>false},size(){},requestAnimationFrame:fn=>fn()};
@@ -35,7 +37,18 @@ function setup({saved='auto',physical=false}={}){
  a=setup({saved:'pc',physical:true});assert.equal(a.c.AppLayout.mobile(),false);a.media.matches=false;a.media.change();assert.equal(a.c.AppLayout.mobile(),false);
  a=setup({physical:true});assert.equal(a.c.AppLayout.mobile(),true);a.media.matches=false;a.media.change();await new Promise(setImmediate);assert.equal(a.c.AppLayout.mobile(),false);assert.equal(a.prefs().uiLayout,'auto');
  // Hidden sections do not leak their controls or dead tabs into the mobile layout.
- const s=a.prefs();s.menuVisibility.sheet=false;a.e('studySheet').hidden=true;await a.c.AppLayout.setMode('mobile');a.c.AppLayout.arrange(s);assert.equal(a.e('mobileTab-sheet').hidden,true);assert.equal(a.e('mobilePanel-sheet').hidden,true);
+ const s=a.prefs();s.menuVisibility.sheet=false;a.e('studySheet').hidden=true;await a.c.AppLayout.setMode('mobile');a.c.AppLayout.arrange(s);assert.equal(a.e('mobileTab-sheet').hidden,false);
+ assert.equal(a.e('highlightRegion').parentNode,a.e('regionActions'));
+ a.e('highlightMenu').hidden=true;a.c.AppLayout.arrange(s);
+ assert.equal(a.e('mobileTab-sheet').hidden,true);
+ a.e('studySheet').hidden=false;a.c.AppLayout.arrange(s);
+ assert.deepEqual(a.e('sheetActions').children.map(n=>n.id),['toggle','hideAll']);
+ a.e('highlightMenu').hidden=false;a.c.AppLayout.arrange(s);a.c.AppLayout.arrange(s);
+ assert.deepEqual(a.e('sheetActions').children.map(n=>n.id),['highlightRegion','quickHighlight','toggle','hideAll']);
+ assert.equal(a.e('textSelectionMenu').parentNode,a.e('mobilePanel-sheet'));
+ await a.c.AppLayout.setMode('pc');
+ assert.deepEqual(a.e('regionActions').children.filter(n=>n.id).map(n=>n.id),['highlightRegion','quickHighlight']);
+ assert(!fs.readFileSync('public/index.html','utf8').includes('mobileTab-area'));assert.equal(a.e('mobilePanel-sheet').hidden,true);
  a=setup({physical:true});
  assert.equal(a.e('welcomeLayout-mobile').attrs['aria-pressed'],'true');
  await a.e('welcomeLayout-pc').onclick();

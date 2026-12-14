@@ -1,5 +1,6 @@
 /* Release history is backfilled from the development conversation before 0.9.0. */
-const APP_RELEASE={version:'1.16.1-beta.1',history:[
+const APP_RELEASE={version:'1.17.0-beta.1',history:[
+ {version:'1.17.0-beta.1',date:'2026-12-14',kind:'모바일 학습 시트 메뉴 통합',changes:['영역 선택과 빠른 형광펜을 학습 시트의 숨기기 버튼 앞에 배치했습니다.']},
  {version:'1.16.1-beta.1',date:'2026-12-14',kind:'모바일 페이지 탭',changes:['본문 좌우 탭을 터치 종료 시 처리하고 전체 화면의 파란 탭 효과를 제거했습니다.']},
  {version:'1.16.0-beta.1',date:'2026-12-14',kind:'다크 모드 책 색상 반전',changes:['설정 → 메뉴 UI에서 책의 무채색 부분만 반전할 수 있습니다. 원본과 OCR 입력은 유지됩니다.']},
  {version:'1.15.1-beta.1',date:'2026-12-14',kind:'Android 설치형 앱 하단 배경',changes:['실행과 복귀 시 화면 테마를 시스템에 전달하고 하단 안전 영역 배경을 맞췄습니다.','다크 모드에서 학습 시트 선택 버튼과 혼합 색상 버튼의 밝은 배경을 조정했습니다.']},
