@@ -81,6 +81,13 @@ function initAppearance(root){
  for(const button of toggles)button.onclick=()=>apply(html.dataset.appearance!=='dark');
  light.onclick=()=>apply(false);
  dark.onclick=()=>apply(true);
+ function restoreAppearance(){
+  let mode=html.dataset.appearance;
+  try{mode=root.localStorage.getItem('aka.ui.appearance')||mode}catch{}
+  apply(mode==='dark',false);
+ }
+ root.addEventListener('pageshow',restoreAppearance);
+ doc.addEventListener('visibilitychange',()=>{if(doc.visibilityState==='visible')restoreAppearance()});
  apply(html.dataset.appearance==='dark',false);
 }
 initAppearance(globalThis);

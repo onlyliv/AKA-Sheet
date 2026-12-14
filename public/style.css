@@ -360,7 +360,26 @@ body[data-ui-layout="mobile"] #mobileMenuPanels:has(#mobilePanel-book:not([hidde
  body[data-ui-layout="mobile"] #mobilePanel-book .layout-row{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:0}
  body[data-ui-layout="mobile"] #mobilePanel-book .zoom{grid-column:1/-1;height:44px}
 }
+/* Body padding already reserves the system inset. Paint it without adding a second inset. */
+@media (display-mode:standalone){
+ html[data-appearance=dark],html[data-appearance=dark] body{background-color:#1d211f}
+}
 html[data-appearance=dark]{--paper:var(--ui-panel);--muted:var(--ui-muted);--line:var(--ui-line)}
 html[data-appearance=dark] :is(.sectiontitle span,.study-sheet #badge){color:var(--sheet-accent)}
 body[data-ui-layout="mobile"] #mobilePanel-book select{background-color:var(--ui-surface,#f2f1ea)}
 body[data-ui-layout="mobile"] #mobilePanel-book .navigation-row{padding-bottom:0}
+
+/* Scope sheet-derived colors to buttons so the logo still shows the actual mix. */
+html[data-appearance=dark] body[data-theme="white"] button{
+ --sheet:#424c47;--sheet-ink:#f3f6f4;--sheet-border:#76847c
+}
+html[data-appearance=dark] body[data-theme="yellow"] button{
+ --sheet:#69561c;--sheet-ink:#fff5cb;--sheet-border:#bfa451
+}
+html[data-appearance=dark] body[data-theme="cyan"] button{
+ --sheet:#24565a;--sheet-ink:#ddfbff;--sheet-border:#60aab1
+}
+html[data-appearance=dark] .sheet-colors button[data-sheet="red"]{--picker-soft:#502e2b;--picker:#ff968a}
+html[data-appearance=dark] .sheet-colors button[data-sheet="green"]{--picker-soft:#213f31;--picker:#81d7a5}
+html[data-appearance=dark] .sheet-colors button[data-sheet="blue"]{--picker-soft:#233b54;--picker:#89beff}
+html[data-appearance=dark] .sheet-colors button[aria-pressed=true]{color:var(--ui-ink)}
