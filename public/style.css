@@ -391,3 +391,9 @@ html[data-appearance=dark].invert-book :is(#page,.epub-frame,.highlight-mark[dat
 html[data-appearance=dark].invert-book #page.aka-reading-sharpen{
  filter:url("#aka-reading-sharp") url("#aka-book-neutral") !important
 }
+
+/* Only the page-turn surfaces, never form controls or selectable text. */
+body:not([data-reader-mode="select"]) :is(#viewport,#pages,#page,#epubInput){
+ -webkit-tap-highlight-color:transparent
+}
+body:not([data-reader-mode="select"]) #viewport{touch-action:manipulation}

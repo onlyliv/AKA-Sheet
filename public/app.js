@@ -85,9 +85,15 @@ async function openBookFile(file){
 }
 function positionPages(bottom){const outer=$('viewport');outer.scrollTop=bottom?outer.scrollHeight:0;for(const book of [epub,epubSecond]){const d=book?.frame.contentDocument;if(d){const e=d.scrollingElement;const w=book.frame.contentWindow;w.scrollTo(w.scrollX,bottom?e.scrollHeight:0)}}}
 const wheelGesture=new WheelPageGesture();
-function turnPages(step,bottom=false){if(globalThis.Notes?.isActive()||globalThis.Highlights?.isActive()||globalThis.ReaderSelection?.isSelect())return false;if(busy||Date.now()<scrollLock||total<2)return false;const target=Math.max(1,page+step*viewCount);if((step<0&&page<=1)||target>total)return false;go(target,bottom);return true}
+function turnPages(step,bottom=false,directTap=false){if(globalThis.Notes?.isActive()||globalThis.Highlights?.isActive()||globalThis.ReaderSelection?.isSelect())return false;if(busy||pageNavigation||(!directTap&&Date.now()<scrollLock)||total<2)return false;const target=Math.max(1,page+step*viewCount);if((step<0&&page<=1)||target>total)return false;go(target,bottom);return true}
 function atVerticalEdge(scroller,step){const top=Math.max(0,scroller.scrollTop),max=Math.max(0,scroller.scrollHeight-scroller.clientHeight);return step>0?top>=max-3:top<=3}
 function epubScroller(e){const x=e.clientX??e.touches?.[0]?.clientX??0;const book=[epub,epubSecond].find(b=>{if(!b)return false;const r=b.frame.getBoundingClientRect();return x>=r.left&&x<=r.right})||epub;return book?.frame.contentDocument.scrollingElement||$('viewport')}
+function pageTapBlocked(e){
+ return globalThis.Notes?.isActive()||globalThis.Highlights?.isActive()||
+  globalThis.ReaderSelection?.isSelect()||globalThis.DrawingMode?.active?.()||
+  globalThis.BetaTranslation?.isSelecting?.()||
+  e.target.closest?.('button,input,select,textarea,a[href],summary,[contenteditable="true"],[role="button"]');
+}
 function bindPageScroll(target,getScroller){
  let touch=null;
  target.addEventListener('wheel',e=>{
@@ -104,14 +110,16 @@ function bindPageScroll(target,getScroller){
   if(turn)turnPages(turn,turn<0);
  },{passive:false});
  target.addEventListener('touchstart',e=>{
-  if(globalThis.Notes?.isActive()||globalThis.Highlights?.isActive()||globalThis.ReaderSelection?.isSelect()||e.touches.length!==1){touch=null;return}
+  if(pageTapBlocked(e)||e.touches.length!==1){touch=null;return}
   const t=e.touches[0],s=getScroller(e);
-  touch={id:t.identifier,x:t.clientX,y:t.clientY,time:Date.now(),scroller:s,lastX:t.clientX,lastY:t.clientY,top:atVerticalEdge(s,-1),bottom:atVerticalEdge(s,1)};
+  touch={sequence,moved:false,scrollTop:s.scrollTop,scrollLeft:s.scrollLeft,outerLeft:$('viewport').scrollLeft,id:t.identifier,x:t.clientX,y:t.clientY,time:Date.now(),scroller:s,lastX:t.clientX,lastY:t.clientY,top:atVerticalEdge(s,-1),bottom:atVerticalEdge(s,1)};
  },{passive:true});
  target.addEventListener('touchmove',e=>{
   if(!touch)return;if(e.touches.length!==1){touch=null;return}
   const t=e.touches[0],dx=t.clientX-touch.x,dy=t.clientY-touch.y;
-  if(Math.hypot(dx,dy)>12)tapSuppressedUntil=Date.now()+500;
+  if(Math.hypot(dx,dy)>12){touch.moved=true;tapSuppressedUntil=Date.now()+500}
+  // Do not turn small fingertip jitter into manual EPUB scrolling.
+  if(!touch.moved&&target===$('epubInput'))return;
   if(target===$('epubInput')){if(Math.abs(dy)>=Math.abs(dx))touch.scroller.scrollTop+=touch.lastY-t.clientY;else if(zoom>1.05)$('viewport').scrollLeft+=touch.lastX-t.clientX;touch.lastX=t.clientX;touch.lastY=t.clientY;if(e.cancelable)e.preventDefault();}
   if(zoom<=1.05&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.4&&e.cancelable)e.preventDefault();
  },{passive:false});
@@ -120,11 +128,27 @@ function bindPageScroll(target,getScroller){
   const start=touch;touch=null;if(!start)return;
   const t=[...e.changedTouches].find(t=>t.identifier===start.id);if(!t)return;
   const dx=t.clientX-start.x,dy=t.clientY-start.y;
+  // A real new contact is independent of the preceding click/scroll cooldown.
+  // Suppress only the synthetic mouse path; a subsequent touch still works.
+  tapSuppressedUntil=Date.now()+500;
+  if(start.sequence!==sequence||pageTapBlocked(e)||e.touches.length)return;
+  if(!start.moved&&Math.hypot(dx,dy)<=12){
+   if(Date.now()-start.time>700||window.getSelection()?.isCollapsed===false)return;
+   if(Math.abs(start.scroller.scrollTop-start.scrollTop)>3||Math.abs(start.scroller.scrollLeft-start.scrollLeft)>3||
+      Math.abs($('viewport').scrollLeft-start.outerLeft)>3)return;
+   const view=$('viewport').getBoundingClientRect();
+   const direction=tapPageStep(t.clientX,view.left,view.width,readingDirection);
+   if(direction){
+    if(e.cancelable)e.preventDefault();
+    turnPages(direction,false,true);
+   }
+   return;
+  }
   const step=zoom<=1.05?swipePageStep(dx,dy,Date.now()-start.time,readingDirection):0;
   if(step){turnPages(step);return}
   // Vertical movement follows page numbers, regardless of the book layout.
   if(Math.abs(dy)>70&&Math.abs(dy)>Math.abs(dx)*1.4){const vertical=dy<0?1:-1;if((vertical>0&&start.bottom)||(vertical<0&&start.top))turnPages(vertical,vertical<0)}
- },{passive:true});
+ },{passive:false});
 }
 function bindPageTap(target,frame=null){
  let press=null;
@@ -137,7 +161,7 @@ function bindPageTap(target,frame=null){
  target.addEventListener('mousemove',e=>{if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>12)press.moved=true},{passive:true});
  target.addEventListener('pointercancel',()=>{press=null},{passive:true});
  target.addEventListener('click',e=>{
-  const start=press;press=null;if(globalThis.Notes?.isActive()||globalThis.Highlights?.isActive()||globalThis.ReaderSelection?.isSelect())return;if(!start||start.moved||Date.now()-start.time>700||Date.now()<tapSuppressedUntil)return;
+  const start=press;press=null;if(e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents)return;if(globalThis.Notes?.isActive()||globalThis.Highlights?.isActive()||globalThis.ReaderSelection?.isSelect())return;if(!start||start.moved||Date.now()-start.time>700||Date.now()<tapSuppressedUntil)return;
   const s=scroller();if(Math.hypot(e.clientX-start.x,e.clientY-start.y)>12||Math.abs(s.scrollTop-start.top)>3||Math.abs(s.scrollLeft-start.left)>3)return;
   const selection=frame?frame.contentWindow.getSelection():window.getSelection();if(selection&&!selection.isCollapsed)return;
   const view=$('viewport').getBoundingClientRect();
