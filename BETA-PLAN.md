@@ -420,3 +420,7 @@
 - 비공개 사이트의 manifest 요청이 인증정보를 제외하여 HTTP 401이 되는 설정 수정: crossorigin use-credentials.
 - 192/512 PNG 크기와 manifest 범위 확인. 사이트 공개 범위·사용자 데이터·안정판 유지.
 - Android WebAPK 실제 설치는 실기기 재검증 필요. 인증을 요구하는 호스팅의 추가 제약은 미확정.
+
+## 1.11.2-beta.1 · Android 문서 공급자 선택
+- Android 파일 입력의 accept 필터 제거. PC/iOS·폴더 선택 유지. 선택 후 지원 확장자/MIME 검증.
+- Google Drive 목록은 Android 시스템 파일 선택창과 설치된 Drive 앱에서 관리. Drive API 권한 확대 없음. 실기기 공급자 선택 확인 필요.
