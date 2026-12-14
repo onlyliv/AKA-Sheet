@@ -1,0 +1,14 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const app=fs.readFileSync('public/app.js','utf8'),settings=fs.readFileSync('public/settings-ui.js','utf8');
+const handlers={},document={},field={value:'12',addEventListener(k,fn){handlers[k]=fn},blur(){document.activeElement=null;handlers.blur()}};
+let invalidated=0,sized=0,layouts=0;
+const ctx={document,window:{innerWidth:402},field,requestAnimationFrame:f=>f(),size:()=>sized++,layout:()=>layouts++,AppSettings:{read:()=>({})},ReaderSelection:{invalidate:()=>invalidated++},L_app_js:{t:s=>s}};
+vm.createContext(ctx);
+vm.runInContext(app.slice(app.indexOf('function bindPageNumberInput'),app.indexOf("bindPageNumberInput($('number'))"))+'bindPageNumberInput(field)',ctx);
+const resize=()=>{vm.runInContext('('+app.split('window.onresize=')[1].split(";$('viewMode').onchange")[0]+')()',ctx);
+vm.runInContext('('+settings.split("window.addEventListener('resize',")[1].split(');applyMenus')[0]+')()',ctx)};
+document.activeElement=field;handlers.focus();ctx.window.innerHeight=440;resize();field.value='124';resize();
+assert.equal(invalidated+layouts+sized,0);assert.equal(document.activeElement,field);assert.equal(field.value,'124');
+handlers.keydown({key:'Enter',preventDefault(){}});assert.equal(sized,1);
+document.activeElement=field;handlers.focus();ctx.window.innerWidth=870;resize();assert.equal(invalidated,1);assert.equal(layouts,1);
+console.log('Page input retained during keyboard resizes and released on Enter');

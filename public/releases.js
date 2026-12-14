@@ -1,5 +1,6 @@
 /* Release history is backfilled from the development conversation before 0.9.0. */
-const APP_RELEASE={version:'1.17.0-beta.1',history:[
+const APP_RELEASE={version:'1.17.1-beta.1',history:[
+ {version:'1.17.1-beta.1',date:'2026-12-14',kind:'모바일 페이지 번호 입력',changes:['숫자 입력 중 화면 높이가 변경되어도 페이지 번호 입력을 유지합니다.']},
  {version:'1.17.0-beta.1',date:'2026-12-14',kind:'모바일 학습 시트 메뉴 통합',changes:['영역 선택과 빠른 형광펜을 학습 시트의 숨기기 버튼 앞에 배치했습니다.']},
  {version:'1.16.1-beta.1',date:'2026-12-14',kind:'모바일 페이지 탭',changes:['본문 좌우 탭을 터치 종료 시 처리하고 전체 화면의 파란 탭 효과를 제거했습니다.']},
  {version:'1.16.0-beta.1',date:'2026-12-14',kind:'다크 모드 책 색상 반전',changes:['설정 → 메뉴 UI에서 책의 무채색 부분만 반전할 수 있습니다. 원본과 OCR 입력은 유지됩니다.']},
