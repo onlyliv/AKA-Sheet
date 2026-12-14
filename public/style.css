@@ -383,3 +383,11 @@ html[data-appearance=dark] .sheet-colors button[data-sheet="red"]{--picker-soft:
 html[data-appearance=dark] .sheet-colors button[data-sheet="green"]{--picker-soft:#213f31;--picker:#81d7a5}
 html[data-appearance=dark] .sheet-colors button[data-sheet="blue"]{--picker-soft:#233b54;--picker:#89beff}
 html[data-appearance=dark] .sheet-colors button[aria-pressed=true]{color:var(--ui-ink)}
+
+/* Only book surfaces and the opaque cover over a hidden highlight. */
+html[data-appearance=dark].invert-book :is(#page,.epub-frame,.highlight-mark[data-masked="true"]){
+ filter:url("#aka-book-neutral") !important
+}
+html[data-appearance=dark].invert-book #page.aka-reading-sharpen{
+ filter:url("#aka-reading-sharp") url("#aka-book-neutral") !important
+}

@@ -66,6 +66,7 @@ function initAppearance(root){
  function apply(isDark,persist=true){
   const mode=isDark?'dark':'light';
   html.dataset.appearance=mode;
+  root.ImageReadability?.refreshInversion?.();
   for(const button of toggles){
    button.setAttribute('aria-pressed',String(isDark));
    button.title=t(isDark?'라이트 모드로 전환':'다크 모드로 전환');

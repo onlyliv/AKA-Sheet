@@ -5014,5 +5014,17 @@
   "테마를 이 기기에 저장할 수 없습니다.": {
     "en": "Could not save the theme on this device.",
     "ja": "この端末にテーマを保存できません。"
+  },
+  "다크 모드에서 책 색상 반전": {
+    "en": "Invert book colors in dark mode",
+    "ja": "ダークモードで本の色を反転"
+  },
+  "흰 배경은 어둡게, 검은 글씨는 밝게 표시합니다. 흑백 사진과 삽화의 무채색 부분도 바뀔 수 있습니다.": {
+    "en": "Darken white backgrounds and lighten black text. Grayscale areas in photos and illustrations may also change.",
+    "ja": "白い背景を暗く、黒い文字を明るく表示します。写真やイラストの無彩色部分も変わる場合があります。"
+  },
+  "책 색상 반전 설정을 저장하지 못했습니다.": {
+    "en": "Could not save the book color preference.",
+    "ja": "本の色の反転設定を保存できませんでした。"
   }
 }
