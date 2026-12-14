@@ -429,3 +429,9 @@
 - 1.11.2의 빈 accept는 Chromium에서 이미지/비디오/오디오를 모두 허용하는 것으로 간주해 캡처 선택지를 추가. 일반 바이너리 application/octet-stream으로 변경.
 - Chromium은 generic MIME에서 파일 필터를 생략하면서 capture 분기는 제외. Drive/API 권한 추가 없음. 공급자 제공과 Y700 실기기 동작은 미검증.
 - Android UA 및 UA Client Hints 플랫폼 판별. PC/iOS·폴더 입력·지원 파일 검증 유지.
+
+## 1.11.4-beta.1 · 클라우드 읽기 경합
+- PDF/EPUB을 파싱 후 원본을 재조회해 해시하던 순서를 변경. 원본 1회 읽기 → 해시 → 동일 버퍼로 파싱 → 현재 책 교체. PDF.js 버퍼 전송 전에 해시 계산.
+- NotReadableError에만 500/1500/3000ms 간격 최대3회 재시도. 재시도 중 오류 대신 준비 안내, 최종 실패 시 다운로드 완료 후 재선택 안내. 권한 거절/파싱 실패는 재시도하지 않음.
+- 파일 input은 전체 작업 완료 후 finally에서 해제. 원본 읽기/해시/파싱 실패 전 기존 책과 위치 유지.
+- tests/cloud-book-open.cjs 및 android-file-picker.cjs 검증. 실제 Android Drive 공급자의 지연/권한 정책은 기기 확인 필요.

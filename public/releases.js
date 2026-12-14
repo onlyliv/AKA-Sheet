@@ -1,5 +1,6 @@
 /* Release history is backfilled from the development conversation before 0.9.0. */
-const APP_RELEASE={version:'1.11.3-beta.1',history:[
+const APP_RELEASE={version:'1.11.4-beta.1',history:[
+ {version:'1.11.4-beta.1',date:'2026-12-14',kind:'클라우드 PDF·EPUB 읽기 안정화',changes:['선택한 원본은 한 번 읽고 책 식별·문서 파싱에 재사용. 준비 완료 후 기존 책 교체.','일시적 파일 읽기 실패만 제한 재시도하며 준비 중 안내. 지속 실패 시 기존 책 유지.','파일 선택값은 읽기 작업이 끝난 후 해제.']},
  {version:'1.11.3-beta.1',date:'2026-12-14',kind:'Android 파일 선택창 재수정',changes:['빈 accept 대신 일반 바이너리 MIME을 지정해 Chrome 카메라·동영상 캡처 분기를 제외하고 시스템 파일 선택 사용.','PDF·EPUB·ZIP·이미지의 선택 후 검증 유지. Y700 실제 선택창은 추가 확인 필요.']},
  {version:'1.11.2-beta.1',date:'2026-12-14',kind:'Android 클라우드 파일 선택 호환성',changes:['Android 파일 열기의 형식 필터를 해제해 시스템 문서 공급자 선택 지원. 선택 후 지원 형식 검사.','Drive 앱 설치·로그인이 필요하며 공급자 표시는 Android와 Chrome에서 관리. 실제 기기 확인 필요.']},
  {version:'1.11.1-beta.1',date:'2026-12-14',kind:'비공개 베타 PWA 설치 인증 수정',changes:['로그인이 필요한 베타 사이트에서 설치 manifest 요청에 사이트 인증정보를 포함하도록 수정.','Android Chrome 실기기 설치 성공 여부는 추가 확인 필요. 사이트 공개 범위와 사용자 데이터 유지.']},

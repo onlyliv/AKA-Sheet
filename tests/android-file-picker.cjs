@@ -7,7 +7,7 @@ function boot(navigator){
  const E=id=>{if(!nodes.has(id))nodes.set(id,{hidden:true,style:{},attrs:{},value:'',setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]},addEventListener(){},click(){this.clicked=true},focus(){}});return nodes.get(id)};
  E('file').attrs.accept=originalAccept;
  const ctx={navigator,document:{getElementById:E,body:{append(){}},addEventListener(){},querySelector(){return E('aside')}},window:{addEventListener(){}},busy:false,BetaTranslation:{isActive:()=>false,cancelSelection(){}},SettingsUI:{toast:s=>errors.push(s)},status(){},openBookFile:async f=>opened.push(f)};
- vm.runInNewContext(source,ctx);return {E,opened,errors};
+ vm.runInNewContext(source,ctx);return {E,opened,errors,ctx};
 }
 (async()=>{
  for(const navigator of [{userAgent:'Mozilla/5.0 (Linux; Android 14; Lenovo TB320FC) Chrome/131'},{userAgent:'Mozilla/5.0 (X11; Linux x86_64)',userAgentData:{platform:'Android'}}]){
@@ -23,6 +23,13 @@ function boot(navigator){
   await E('file').onchange({target:{files:[],value:''}});assert.equal(opened.length,3);
   await E('file').onchange({target:{files:[{name:'other.txt',type:'text/plain'}],value:'selected'}});assert.equal(opened.length,3);assert.equal(errors.length,1);
  }
+ const pending=boot({userAgent:'Android'});let finish;
+ pending.ctx.openBookFile=()=>new Promise(resolve=>{finish=resolve});
+ const input={files:[{name:'pending.pdf',type:'application/pdf'}],value:'selected'};
+ const opening=pending.E('file').onchange({target:input});
+ assert.equal(input.value,'selected');finish();await opening;assert.equal(input.value,'');
+ pending.ctx.openBookFile=async()=>{throw Error('failure')};input.value='selected';
+ await assert.rejects(pending.E('file').onchange({target:input}),/failure/);assert.equal(input.value,'');
  for(const ua of ['iPhone','Windows NT','Macintosh'])assert.equal(boot({userAgent:ua}).E('file').attrs.accept,originalAccept);
  console.log('Android document picker, UA-CH, cloud generic MIME, cancellation, unsupported files, desktop/iOS preservation passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -4838,5 +4838,13 @@
   "현재 페이지 기준 · 텍스트 추출은 원문 우선, 텍스트 선택은 글자 드래그": {
     "en": "Current page · Extraction uses embedded text first; text selection uses dragging",
     "ja": "現在のページ · テキスト抽出は元のテキストを優先、テキスト選択は文字をドラッグ"
+  },
+  "선택한 파일을 준비하고 있습니다…": {
+    "en": "Preparing the selected file…",
+    "ja": "選択したファイルを準備しています…"
+  },
+  "파일을 아직 읽을 수 없습니다. 클라우드 앱에서 다운로드를 완료한 뒤 다시 선택해 주세요.": {
+    "en": "The file is not readable yet. Finish downloading it in your cloud app, then select it again.",
+    "ja": "まだファイルを読み取れません。クラウドアプリでダウンロードを完了してから、もう一度選択してください。"
   }
 }
