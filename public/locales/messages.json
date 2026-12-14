@@ -4846,5 +4846,29 @@
   "파일을 아직 읽을 수 없습니다. 클라우드 앱에서 다운로드를 완료한 뒤 다시 선택해 주세요.": {
     "en": "The file is not readable yet. Finish downloading it in your cloud app, then select it again.",
     "ja": "まだファイルを読み取れません。クラウドアプリでダウンロードを完了してから、もう一度選択してください。"
+  },
+  "입력 방식": {
+    "en": "Input",
+    "ja": "入力方法"
+  },
+  "그리기 입력 방식": {
+    "en": "Drawing input",
+    "ja": "描画の入力方法"
+  },
+  "손가락": {
+    "en": "Finger",
+    "ja": "指"
+  },
+  "펜 우선": {
+    "en": "Pen priority",
+    "ja": "ペン優先"
+  },
+  "자동: 펜 입력 감지 후 펜 우선. 펜을 분리하면 손가락을 선택하세요.": {
+    "en": "Auto: prefer pen after detecting pen input. Select Finger after disconnecting the pen.",
+    "ja": "自動: ペン入力の検出後はペンを優先します。ペンを外したら「指」を選択してください。"
+  },
+  "그리기 메모 입력 영역 · 손가락, 펜 또는 마우스로 그리세요": {
+    "en": "Drawing note area · draw with a finger, pen or mouse",
+    "ja": "描画メモ入力領域 · 指、ペン、マウスで描いてください"
   }
 }

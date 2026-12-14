@@ -7,3 +7,50 @@
  function hit(s,p,width,height){const convert=p=>[p[0]*width,p[1]*height],point=convert(p),r=12+s.size*width/2;return s.points.some((v,i)=>segment(point,convert(v),convert(s.points[Math.max(0,i-1)]))<=r)}
  root.NoteDrawing={valid,paint,hit};
 })(globalThis);
+
+/* Shared finger/pen arbitration for both region notes and whole-page ink.
+   Web APIs report pen events, not physical pen connection/disconnection. */
+(function(root){
+ let mode='auto',penSeen=false;
+ const controls=new Set();
+ const observe=e=>{if(e.pointerType==='pen')penSeen=true};
+ for(const name of ['pointerover','pointerdown'])root.document?.addEventListener?.(name,observe,true);
+ function bind(control){if(!control)return;controls.add(control);control.value=mode;control.onchange=()=>{if(!['auto','finger','pen'].includes(control.value))return;mode=control.value;for(const c of controls)c.value=mode}}
+ function create({begin,move,end,panTarget,changed=()=>{}}){
+  const touches=new Map();let drawing=null,pan=null,multi=false;
+  const consume=e=>{e.preventDefault();e.stopPropagation()};
+  const center=()=>{const points=[...touches.values()].slice(0,2);return {x:points.reduce((n,p)=>n+p.x,0)/points.length,y:points.reduce((n,p)=>n+p.y,0)/points.length}};
+  const rebase=()=>{if(!touches.size){pan=null;return}const p=center();pan={...p,target:panTarget(p.x,p.y)}};
+  function finish(e,cancelled){if(!drawing)return;drawing=null;end(e,cancelled)}
+  function down(e){
+   observe(e);
+   if(e.pointerType==='touch'){
+    consume(e);touches.set(e.pointerId,{x:e.clientX,y:e.clientY});e.currentTarget.setPointerCapture(e.pointerId);
+    if(drawing&&drawing.type!=='touch')return; // palm during pen/mouse stroke
+    if(touches.size>1){if(drawing)finish(e,true);multi=true;rebase();return}
+    if(multi)return;
+    if(mode==='pen'||mode==='auto'&&penSeen){rebase();return}
+   }else{
+    if(e.button!==0)return;
+    if(drawing?.type==='touch')finish(e,true);
+    if(drawing)return;
+    pan=null;
+   }
+   if(begin(e)!==false)drawing={id:e.pointerId,type:e.pointerType};
+  }
+  function motion(e){
+   if(touches.has(e.pointerId)){consume(e);touches.set(e.pointerId,{x:e.clientX,y:e.clientY})}
+   if(drawing?.id===e.pointerId){move(e);return}
+   if(drawing||!pan||!touches.has(e.pointerId)||multi&&touches.size<2)return;
+   const p=center();if(pan.target){pan.target.scrollLeft+=pan.x-p.x;pan.target.scrollTop+=pan.y-p.y}pan.x=p.x;pan.y=p.y;changed();
+  }
+  function up(e,cancelled=false){
+   if(drawing?.id===e.pointerId)finish(e,cancelled);
+   if(touches.has(e.pointerId)){consume(e);touches.delete(e.pointerId);if(!touches.size){multi=false;pan=null}else if(multi&&touches.size<2)pan=null;else rebase()}
+   else if(touches.size){multi=true;pan=null} // don't turn a resting palm into ink/pan
+  }
+  function reset(){if(drawing)finish({pointerId:drawing.id,preventDefault(){},stopPropagation(){}},true);touches.clear();pan=null;multi=false}
+  return {down,move:motion,up,reset};
+ }
+ root.DrawingInput={bind,create};
+})(globalThis);
