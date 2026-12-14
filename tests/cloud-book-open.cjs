@@ -26,6 +26,15 @@ function boot(){
   const t=boot();let attempts=0;await t.ctx.openBookFile({name:'cloud.pdf',arrayBuffer:async()=>{attempts++;throw {name,message:'read denied'}}});
   assert.equal(attempts,name==='NotReadableError'?4:1);assert.equal(t.ctx.pdf,t.old);assert.equal(t.ctx.fileKey,'old-key');assert.equal(t.ctx.page,7);assert.equal(t.ctx.busy,false);assert.deepEqual(t.events,[]);assert.equal(t.messages.filter(m=>m.startsWith('파일을 열지 못했습니다')).length,1);
  }
+ for(const saved of [null,4]){
+  const {ctx}=boot();
+  ctx.LocalEpub.load=async()=>({chapters:['a','a','a','a','b'],scanIndex:{starts:[1,5]}});
+  ctx.prefs=k=>({'page:new-key':2,'page:new-key:scans-v1':saved})[k];
+  await ctx.openBookFile({name:'scan.epub',arrayBuffer:async()=>new ArrayBuffer(3)});
+  assert.equal(ctx.fileKey,'new-key:scans-v1');
+  assert.equal(ctx.page,saved??5);
+  assert.equal(ctx.total,5);
+ }
  const bad=boot();bad.ctx.LocalEpub.load=async()=>{throw Error('bad EPUB')};await bad.ctx.openBookFile({name:'bad.epub',arrayBuffer:async()=>new ArrayBuffer(3)});assert.equal(bad.ctx.pdf,bad.old);assert(!bad.events.includes('destroy-old'));
  console.log('Cloud PDF/EPUB single read, hash-before-transfer/commit, transient retry, permanent denial, parse failure and old-book preservation passed');
 })().catch(e=>{console.error(e);process.exitCode=1});
