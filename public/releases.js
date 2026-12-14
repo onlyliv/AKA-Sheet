@@ -1,5 +1,6 @@
 /* Release history is backfilled from the development conversation before 0.9.0. */
-const APP_RELEASE={version:'1.11.2-beta.1',history:[
+const APP_RELEASE={version:'1.11.3-beta.1',history:[
+ {version:'1.11.3-beta.1',date:'2026-12-14',kind:'Android 파일 선택창 재수정',changes:['빈 accept 대신 일반 바이너리 MIME을 지정해 Chrome 카메라·동영상 캡처 분기를 제외하고 시스템 파일 선택 사용.','PDF·EPUB·ZIP·이미지의 선택 후 검증 유지. Y700 실제 선택창은 추가 확인 필요.']},
  {version:'1.11.2-beta.1',date:'2026-12-14',kind:'Android 클라우드 파일 선택 호환성',changes:['Android 파일 열기의 형식 필터를 해제해 시스템 문서 공급자 선택 지원. 선택 후 지원 형식 검사.','Drive 앱 설치·로그인이 필요하며 공급자 표시는 Android와 Chrome에서 관리. 실제 기기 확인 필요.']},
  {version:'1.11.1-beta.1',date:'2026-12-14',kind:'비공개 베타 PWA 설치 인증 수정',changes:['로그인이 필요한 베타 사이트에서 설치 manifest 요청에 사이트 인증정보를 포함하도록 수정.','Android Chrome 실기기 설치 성공 여부는 추가 확인 필요. 사이트 공개 범위와 사용자 데이터 유지.']},
  {version:'1.11.0-beta.1',date:'2026-11-18',kind:'텍스트 추출 · 읽기 메뉴 개선',changes:['선명도 보정은 배율 옆 작은 네모 아이콘으로 축소. PC·모바일에서 별도 행 제거.','텍스트 선택 메뉴 이름을 텍스트 추출로 변경하고 중복 영역 선택 버튼 제거.','현재 표시 페이지 또는 파일 전체의 원문 우선 추출, 이미지 페이지 OCR 선택, 순차 처리·엔진 재사용·진행률·취소·복사·TXT 내보내기.']},

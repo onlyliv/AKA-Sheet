@@ -424,3 +424,8 @@
 ## 1.11.2-beta.1 · Android 문서 공급자 선택
 - Android 파일 입력의 accept 필터 제거. PC/iOS·폴더 선택 유지. 선택 후 지원 확장자/MIME 검증.
 - Google Drive 목록은 Android 시스템 파일 선택창과 설치된 Drive 앱에서 관리. Drive API 권한 확대 없음. 실기기 공급자 선택 확인 필요.
+
+## 1.11.3-beta.1 · Y700 파일 선택창 수정
+- 1.11.2의 빈 accept는 Chromium에서 이미지/비디오/오디오를 모두 허용하는 것으로 간주해 캡처 선택지를 추가. 일반 바이너리 application/octet-stream으로 변경.
+- Chromium은 generic MIME에서 파일 필터를 생략하면서 capture 분기는 제외. Drive/API 권한 추가 없음. 공급자 제공과 Y700 실기기 동작은 미검증.
+- Android UA 및 UA Client Hints 플랫폼 판별. PC/iOS·폴더 입력·지원 파일 검증 유지.
