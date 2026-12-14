@@ -1,5 +1,6 @@
 /* Release history is backfilled from the development conversation before 0.9.0. */
-const APP_RELEASE={version:'1.12.0-beta.1',history:[
+const APP_RELEASE={version:'1.13.0-beta.1',history:[
+ {version:'1.13.0-beta.1',date:'2026-12-14',kind:'화면 켜짐 유지',changes:['책과 단어장, 체험용 학습지를 읽을 때 화면 자동 꺼짐을 방지합니다. 설정 → 메뉴 UI에서 변경할 수 있습니다.']},
  {version:'1.12.0-beta.1',date:'2026-12-14',kind:'시작 화면과 모바일 바로가기',changes:['책 열기, 체험용 학습지와 여섯 가지 기능 미리보기를 추가했습니다.','모바일 메뉴를 접은 상태에서 영역 선택과 색상 숨기기를 사용할 수 있습니다.']},
  {version:'1.11.5-beta.1',date:'2026-12-14',kind:'Android 메모 입력·터치 그리기 수정',changes:['텍스트 메모 입력 중 키보드 높이 변경으로 편집창을 취소하던 리더/메뉴 resize 처리 수정.','영역 그리기 메모와 페이지 그리기 모드에 한 손가락 필기·두 손가락 이동 적용. 두 번째 터치 시 진행 중 획 취소.','실제 펜 입력 감지 후 펜 우선·한 손가락 이동. 도구의 입력 방식에서 손가락/펜 우선 직접 선택 가능.']},
  {version:'1.11.4-beta.1',date:'2026-12-14',kind:'클라우드 PDF·EPUB 읽기 안정화',changes:['선택한 원본은 한 번 읽고 책 식별·문서 파싱에 재사용. 준비 완료 후 기존 책 교체.','일시적 파일 읽기 실패만 제한 재시도하며 준비 중 안내. 지속 실패 시 기존 책 유지.','파일 선택값은 읽기 작업이 끝난 후 해제.']},

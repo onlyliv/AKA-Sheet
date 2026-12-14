@@ -161,6 +161,7 @@ function initWelcome(){
  const home=$('welcome');
  if(!home?.querySelectorAll)return;
  const t=L_app_js.t;
+ if(globalThis.createReaderWake)globalThis.readerWake=createReaderWake(globalThis,AppSettings.read().keepAwake,t);
  const samples=[['オンケイ','恩恵'],['오늘의 학습','글자로 추출'],['りんご','사과 · Apple'],['시험 전','다시 확인하기'],['本質','본질'],['페이지 / 전체','텍스트 추출']];
  const cards=home.querySelectorAll('.welcomeGrid button'), toggle=$('previewToggle');
  function preview(index,masked=false){
@@ -192,6 +193,7 @@ function initWelcome(){
  globalThis.enterReader=()=>{
   if(home.hidden)return;
   home.hidden=true;
+  globalThis.readerWake?.start();
   $('viewport').inert=false;
   mirrors.forEach(update=>update());
  };

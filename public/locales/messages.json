@@ -4970,5 +4970,21 @@
   "페이지 / 전체": {
     "en": "Page / Book",
     "ja": "ページ／全体"
+  },
+  "화면 켜짐 유지": {
+    "en": "Keep screen awake",
+    "ja": "画面をオンに保つ"
+  },
+  "책을 읽는 동안 화면이 자동으로 어두워지거나 꺼지지 않도록 합니다.": {
+    "en": "Prevent the screen from dimming or turning off while reading.",
+    "ja": "読書中に画面が自動で暗くなったり、消えたりするのを防ぎます。"
+  },
+  "이 브라우저는 화면 켜짐 유지를 지원하지 않습니다.": {
+    "en": "This browser cannot keep the screen awake.",
+    "ja": "このブラウザでは画面の点灯を維持できません。"
+  },
+  "화면 켜짐을 유지할 수 없습니다. 절전 모드와 브라우저 권한을 확인하세요.": {
+    "en": "Unable to keep the screen awake. Check battery saver and browser permissions.",
+    "ja": "画面の点灯を維持できません。省電力モードとブラウザの権限を確認してください。"
   }
 }
