@@ -29,7 +29,7 @@ function composeSheets(sheets){globalThis.Highlights?.canvasSurfaces(sheets.map(
 async function openImageBook(next,{signal,onProgress=()=>{},onCommit=()=>{}}={}){await next.identify({signal,onProgress});let saved=null;try{saved=await ImageBookRegistry.get(next.id)}catch{}const found=saved?.position?.pageId?next.pageIds.indexOf(saved.position.pageId):-1,nextPage=found>=0?found+1:1;onProgress(L_app_js.t("첫 페이지를 준비하고 있습니다…"));await next.sheets(nextPage-1,viewCount,signal);if(signal?.aborted)throw new DOMException(L_app_js.t("취소됨"),'AbortError');
  if(globalThis.DrawingMode&&await DrawingMode.close()===false)throw Error(L_app_js.t("필기 저장을 완료한 뒤 책을 변경하세요."));await globalThis.VocabularyReader?.discardHeld();onCommit();globalThis.ReaderSelection?.documentChanged();if(pdf)await pdf.destroy().catch(()=>{});if(epubSecond){epubSecond.destroy();epubSecond=null}if(epub)epub.destroy();if(imageBook)imageBook.dispose();pdf=img=epub=null;imageBook=next;canvas.hidden=false;fileKey=next.id;page=lastRenderedPage=nextPage;total=next.entries.length;zoom=1;await globalThis.Highlights?.load(next.id);applySheetDefaults(false);$('filename').textContent=next.title+' · '+total+L_app_js.t("장");try{await ImageBookRegistry.register(next.manifest())}catch{SettingsUI.toast(L_app_js.t("책은 열었지만 읽기 기록을 저장하지 못했습니다."))}
 }
-async function render(){if(busy)return;busy=true;globalThis.ReaderSelection?.reset();const pdfPages=[];const token=++sequence;$('prev').disabled=$('next').disabled=true;try{if(epub){status(L_app_js.t("EPUB 본문을 준비하고 있습니다…"));await epub.show(page);if(viewCount===2&&page<total){if(!epubSecond)epubSecond=epub.vocabulary?epub.copy():new LocalEpub(epub.zip,epub.chapters,epub.types);await epubSecond.show(page+1)}else if(epubSecond){epubSecond.destroy();epubSecond=null;canvas.hidden=true;}}else if(imageBook){status(L_app_js.t("이미지 페이지를 준비하고 있습니다…"));composeSheets(await imageBook.sheets(page-1,viewCount));}else if(pdf){status(L_app_js.t("페이지를 준비하고 있습니다…"));const sheets=[];for(let n=page;n<=Math.min(total,page+viewCount-1);n++){const p=await pdf.getPage(n);const base=p.getViewport({scale:1});const v=p.getViewport({scale:Math.min(2,1600/Math.max(base.width,base.height))});const c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;sheets.push(c);pdfPages.push({proxy:p,viewport:v,number:n})}composeSheets(sheets)}else if(img){const s=Math.min(1,1800/Math.max(img.width,img.height));canvas.width=Math.round(img.width*s);canvas.height=Math.round(img.height*s);ctx.drawImage(img,0,0,canvas.width,canvas.height);}else{canvas.width=1100;canvas.height=1450;demo()}if(token!==sequence)return;if(!epub)raw=ctx.getImageData(0,0,canvas.width,canvas.height);paint();size();if(globalThis.ReaderSelection)await ReaderSelection.prepare(pdfPages);$('number').value=page;$('number').max=total;$('total').textContent=total;$('viewMode').disabled=total<2;if(fileKey)prefs('page:'+fileKey,page);if(imageBook)ImageBookRegistry.position(imageBook.id,imageBook.pageIds[page-1]).catch(()=>{});globalThis.VocabularyReader?.persist();lastRenderedPage=page;$('number').setAttribute('aria-label',epub?L_app_js.t("본문 번호"):L_app_js.t("페이지 번호"));status(epub||pdf||imageBook?L_app_js.t("좌우 절반 클릭·탭으로 넘기기 · 아래 스크롤: 다음 · 위 스크롤: 이전.")+(viewCount===2?L_app_js.t(" 현재 ")+page+'–'+Math.min(total,page+1)+' / '+total:''):img?L_app_js.t("이미지 학습 페이지"):L_app_js.t("체험용 학습지"));return true;}catch(e){if(imageBook)page=lastRenderedPage;status(L_app_js.t("페이지를 표시하지 못했습니다: ")+L_app_js.error(e.message))}finally{busy=false;positionPages(arrivalBottom);arrivalBottom=false;scrollLock=Date.now()+150;$('prev').disabled=page<=1;$('next').disabled=page+viewCount>total;}}
+async function render(){if(busy)return;if(pdf||img||imageBook||epub)globalThis.enterReader?.();busy=true;globalThis.ReaderSelection?.reset();const pdfPages=[];const token=++sequence;$('prev').disabled=$('next').disabled=true;try{if(epub){status(L_app_js.t("EPUB 본문을 준비하고 있습니다…"));await epub.show(page);if(viewCount===2&&page<total){if(!epubSecond)epubSecond=epub.vocabulary?epub.copy():new LocalEpub(epub.zip,epub.chapters,epub.types);await epubSecond.show(page+1)}else if(epubSecond){epubSecond.destroy();epubSecond=null;canvas.hidden=true;}}else if(imageBook){status(L_app_js.t("이미지 페이지를 준비하고 있습니다…"));composeSheets(await imageBook.sheets(page-1,viewCount));}else if(pdf){status(L_app_js.t("페이지를 준비하고 있습니다…"));const sheets=[];for(let n=page;n<=Math.min(total,page+viewCount-1);n++){const p=await pdf.getPage(n);const base=p.getViewport({scale:1});const v=p.getViewport({scale:Math.min(2,1600/Math.max(base.width,base.height))});const c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;sheets.push(c);pdfPages.push({proxy:p,viewport:v,number:n})}composeSheets(sheets)}else if(img){const s=Math.min(1,1800/Math.max(img.width,img.height));canvas.width=Math.round(img.width*s);canvas.height=Math.round(img.height*s);ctx.drawImage(img,0,0,canvas.width,canvas.height);}else{canvas.width=1100;canvas.height=1450;demo()}if(token!==sequence)return;if(!epub)raw=ctx.getImageData(0,0,canvas.width,canvas.height);paint();size();if(globalThis.ReaderSelection)await ReaderSelection.prepare(pdfPages);$('number').value=page;$('number').max=total;$('total').textContent=total;$('viewMode').disabled=total<2;if(fileKey)prefs('page:'+fileKey,page);if(imageBook)ImageBookRegistry.position(imageBook.id,imageBook.pageIds[page-1]).catch(()=>{});globalThis.VocabularyReader?.persist();lastRenderedPage=page;$('number').setAttribute('aria-label',epub?L_app_js.t("본문 번호"):L_app_js.t("페이지 번호"));status(epub||pdf||imageBook?L_app_js.t("좌우 절반 클릭·탭으로 넘기기 · 아래 스크롤: 다음 · 위 스크롤: 이전.")+(viewCount===2?L_app_js.t(" 현재 ")+page+'–'+Math.min(total,page+1)+' / '+total:''):img?L_app_js.t("이미지 학습 페이지"):L_app_js.t("체험용 학습지"));return true;}catch(e){if(imageBook)page=lastRenderedPage;status(L_app_js.t("페이지를 표시하지 못했습니다: ")+L_app_js.error(e.message))}finally{busy=false;positionPages(arrivalBottom);arrivalBottom=false;scrollLock=Date.now()+150;$('prev').disabled=page<=1;$('next').disabled=page+viewCount>total;}}
 // Cloud providers can temporarily reject a read while the selected file is prepared.
 // Retry only NotReadableError; genuine permission, format and parser failures propagate.
 async function readBookBytes(file){
@@ -156,3 +156,48 @@ initializeReleaseLog();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 // Refresh received records in place: keep Google session and the opened book alive.
 globalThis.ReaderSync={async refresh(){if(busy)return;const annotationsChanged=await Highlights.refresh();if(globalThis.VocabularyReader?.current()){const updated=await VocabularyReader.refresh(null,true);if(!updated&&annotationsChanged)paint();return}let next=page;if(fileKey){next=Number(prefs('page:'+fileKey));if(imageBook){const saved=await ImageBookRegistry.get(imageBook.id);const i=imageBook.pageIds.indexOf(saved?.position?.pageId);if(i>=0)next=i+1}}if(Number.isInteger(next)&&next>=1&&next<=total&&next!==page){page=next;await render()}else if(annotationsChanged)paint()}};
+
+function initWelcome(){
+ const home=$('welcome');
+ if(!home?.querySelectorAll)return;
+ const t=L_app_js.t;
+ const samples=[['オンケイ','恩恵'],['오늘의 학습','글자로 추출'],['りんご','사과 · Apple'],['시험 전','다시 확인하기'],['本質','본질'],['페이지 / 전체','텍스트 추출']];
+ const cards=home.querySelectorAll('.welcomeGrid button'), toggle=$('previewToggle');
+ function preview(index,masked=false){
+  cards.forEach((card,i)=>card.setAttribute('aria-pressed',String(i===index)));
+  $('previewName').textContent=t(cards[index].querySelector('strong span').dataset.i18nText);
+  $('previewSource').textContent=t(samples[index][0]);
+  $('previewResult').textContent=masked?'•••':t(samples[index][1]);
+  toggle.hidden=index!==0;
+  toggle.textContent=t(masked?'정답 보기':'정답 가리기');
+  toggle.onclick=()=>preview(0,!masked);
+ }
+ cards.forEach((card,i)=>card.onclick=()=>preview(i));
+ preview(0);
+ $('viewport').inert=true;
+ const mirrors=[];
+ for(const button of $('foldTools').querySelectorAll('button')){
+  const target=$(button.dataset.mirror);
+  const update=()=>{
+   button.disabled=!home.hidden||target.disabled;
+   button.setAttribute('aria-pressed',target.getAttribute('aria-pressed')||'false');
+   button.title=button.ariaLabel=target.textContent.trim();
+   button.setAttribute('aria-label',button.title);
+  };
+  button.onclick=()=>target.click();
+  new MutationObserver(update).observe(target,{attributes:true,childList:true,characterData:true,subtree:true});
+  mirrors.push(update);
+  update();
+ }
+ globalThis.enterReader=()=>{
+  if(home.hidden)return;
+  home.hidden=true;
+  $('viewport').inert=false;
+  mirrors.forEach(update=>update());
+ };
+ $('welcomeDemo').onclick=globalThis.enterReader;
+ document.addEventListener('click',event=>{
+  if(!home.hidden&&event.target.closest?.('#highlightRegion,#quickHighlight,#quickNote,#quickDrawing,#quickVocabulary,#quickTranslate,#extractText,#hideAll,#toggle,#plus,#minus,#fit'))globalThis.enterReader();
+ },true);
+}
+initWelcome();

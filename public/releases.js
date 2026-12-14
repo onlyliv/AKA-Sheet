@@ -1,5 +1,6 @@
 /* Release history is backfilled from the development conversation before 0.9.0. */
-const APP_RELEASE={version:'1.11.5-beta.1',history:[
+const APP_RELEASE={version:'1.12.0-beta.1',history:[
+ {version:'1.12.0-beta.1',date:'2026-12-14',kind:'시작 화면과 모바일 바로가기',changes:['책 열기, 체험용 학습지와 여섯 가지 기능 미리보기를 추가했습니다.','모바일 메뉴를 접은 상태에서 영역 선택과 색상 숨기기를 사용할 수 있습니다.']},
  {version:'1.11.5-beta.1',date:'2026-12-14',kind:'Android 메모 입력·터치 그리기 수정',changes:['텍스트 메모 입력 중 키보드 높이 변경으로 편집창을 취소하던 리더/메뉴 resize 처리 수정.','영역 그리기 메모와 페이지 그리기 모드에 한 손가락 필기·두 손가락 이동 적용. 두 번째 터치 시 진행 중 획 취소.','실제 펜 입력 감지 후 펜 우선·한 손가락 이동. 도구의 입력 방식에서 손가락/펜 우선 직접 선택 가능.']},
  {version:'1.11.4-beta.1',date:'2026-12-14',kind:'클라우드 PDF·EPUB 읽기 안정화',changes:['선택한 원본은 한 번 읽고 책 식별·문서 파싱에 재사용. 준비 완료 후 기존 책 교체.','일시적 파일 읽기 실패만 제한 재시도하며 준비 중 안내. 지속 실패 시 기존 책 유지.','파일 선택값은 읽기 작업이 끝난 후 해제.']},
  {version:'1.11.3-beta.1',date:'2026-12-14',kind:'Android 파일 선택창 재수정',changes:['빈 accept 대신 일반 바이너리 MIME을 지정해 Chrome 카메라·동영상 캡처 분기를 제외하고 시스템 파일 선택 사용.','PDF·EPUB·ZIP·이미지의 선택 후 검증 유지. Y700 실제 선택창은 추가 확인 필요.']},

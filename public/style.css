@@ -278,3 +278,33 @@ body[data-ui-layout="mobile"] #vocabReaderBar .vocab-reader-title strong{font-si
 body[data-ui-layout="mobile"] #mobilePanel-book .zoom{grid-template-columns:repeat(4,minmax(0,1fr)) 28px}body[data-ui-layout="mobile"] #mobilePanel-book .zoom #imageSharpenMenu{width:28px;height:28px;min-width:28px;min-height:28px;padding:5px}
 
 #textExtractDialog{width:min(760px,96vw);max-height:90dvh}#textExtractPreview{display:block;width:100%;min-height:240px;max-height:45dvh;resize:vertical;padding:12px;font:14px/1.7 sans-serif;border:1px solid #d8dcd2;border-radius:5px;margin:10px 0}#textExtractStatus{font-size:12px;overflow-wrap:anywhere}
+
+/* Keep the reader measured behind the start screen for the sample sheet. */
+#welcome{position:absolute;inset:32px 0 0;overflow:auto;background:#fffdf7;z-index:5;overscroll-behavior:contain;container-type:inline-size}
+#welcome[hidden],#foldTools{display:none}
+.welcomeInner{max-width:840px;padding:clamp(16px,5cqw,48px);margin:auto;color:#303b33;word-break:keep-all;overflow-wrap:anywhere}
+.welcomeInner h1{font-size:clamp(19px,4.7cqw,32px);letter-spacing:-.045em;margin:12px 0 20px}
+.welcomeInner h2{font-size:16px;margin:26px 0 10px}
+.welcomeInner p,.welcomeInner small{color:#626e62;font-size:13px;line-height:1.55}
+.welcomeActions,.welcomeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.welcomeInner button{border-radius:10px;min-height:44px;font-weight:600}
+#welcomeOpen{background:#ab3933;color:white;border-color:#ab3933}
+.welcomeGrid button{text-align:left;padding:14px;background:#fff}
+.welcomeGrid strong{display:flex;align-items:center;gap:7px;font-size:15px}
+.welcomeGrid svg{flex:none;color:#ab3933}
+.welcomeGrid small{display:block;margin-top:7px;font-weight:400}
+.welcomeGrid button[aria-pressed=true]{background:#faebe6;border-color:#ae4038}
+.welcomePreview{margin:16px 0;border:1px solid #ccd8cd;padding:16px;background:#eff4ee;border-radius:12px}
+.welcomePreview div{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:16px;min-height:48px;margin-top:6px}
+#previewResult{color:#a43730}
+#previewToggle{margin-left:auto;font-size:13px}
+@container(min-width:620px){.welcomeGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.welcomeGrid button{min-height:106px}.welcomeActions{max-width:440px}}
+@container(max-width:390px){.welcomeGrid button{padding:10px}.welcomeGrid strong{font-size:13px}.welcomeInner small{font-size:12px}}
+body[data-ui-layout="mobile"].menu-collapsed #foldTools{display:flex;position:fixed;top:calc(var(--app-safe-top) + 8px);right:calc(var(--app-safe-right) + 52px);z-index:60}
+#foldTools button,body[data-ui-layout="mobile"].menu-collapsed #showMenu{width:44px;height:44px;padding:5px;background:#fffdf8;background-clip:content-box;border:0;box-shadow:none;display:grid;place-items:center;position:relative;color:#a53a34}
+body[data-ui-layout="mobile"].menu-collapsed #showMenu{position:fixed}
+#foldTools button::after,body[data-ui-layout="mobile"].menu-collapsed #showMenu::after{content:"";position:absolute;inset:5px;border:1px solid #d8dcd2;border-radius:6px}
+#foldTools button[aria-pressed=true]{color:white;background-color:#ab3933}
+body[data-ui-layout="mobile"].menu-collapsed .reader-topbar{padding-right:144px;min-height:58px}
+body[data-ui-layout="mobile"].menu-collapsed #status{padding-right:0}
+body[data-ui-layout="mobile"].menu-collapsed #welcome{top:58px}

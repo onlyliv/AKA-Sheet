@@ -4870,5 +4870,105 @@
   "그리기 메모 입력 영역 · 손가락, 펜 또는 마우스로 그리세요": {
     "en": "Drawing note area · draw with a finger, pen or mouse",
     "ja": "描画メモ入力領域 · 指、ペン、マウスで描いてください"
+  },
+  "읽고, 가리고, 내 것으로 만드세요.": {
+    "en": "Read, hide, and remember.",
+    "ja": "読んで、隠して、覚えよう。"
+  },
+  "책 열기": {
+    "en": "Open book",
+    "ja": "本を開く"
+  },
+  "이미지 · 이미지 폴더": {
+    "en": "Images · Image folders",
+    "ja": "画像・画像フォルダ"
+  },
+  "주요 기능": {
+    "en": "Explore the tools",
+    "ja": "主な機能"
+  },
+  "미리보기": {
+    "en": "Preview",
+    "ja": "プレビュー"
+  },
+  "정답 가리기": {
+    "en": "Hide answer",
+    "ja": "答えを隠す"
+  },
+  "정답 보기": {
+    "en": "Show answer",
+    "ja": "答えを見る"
+  },
+  "이 기기에 저장됩니다. 설정에서 폴더 백업과 Google Drive 동기화를 선택할 수 있습니다.": {
+    "en": "Saved on this device. Enable folder backups and Google Drive sync in Settings.",
+    "ja": "この端末に保存されます。設定でフォルダへのバックアップと Google Drive 同期を選べます。"
+  },
+  "원하는 색을 가리고 복습하기": {
+    "en": "Hide colors to review",
+    "ja": "色を隠して復習"
+  },
+  "영역 선택 · OCR": {
+    "en": "Select · OCR",
+    "ja": "範囲選択・OCR"
+  },
+  "이미지 속 글자 읽어오기": {
+    "en": "Recognize text in images",
+    "ja": "画像の文字を読み取る"
+  },
+  "오늘의 학습": {
+    "en": "Today’s lesson",
+    "ja": "今日の学習"
+  },
+  "글자로 추출": {
+    "en": "Extract text",
+    "ja": "文字を抽出"
+  },
+  "번역 · 사전": {
+    "en": "Translate · Dictionary",
+    "ja": "翻訳・辞書"
+  },
+  "문장을 번역하고 뜻 찾기": {
+    "en": "Translate and look up words",
+    "ja": "文の翻訳と意味の検索"
+  },
+  "사과 · Apple": {
+    "en": "Apple",
+    "ja": "りんご・Apple"
+  },
+  "메모 · 그리기": {
+    "en": "Notes · Drawing",
+    "ja": "メモ・描画"
+  },
+  "메모하거나 페이지에 필기하기": {
+    "en": "Type or draw on the page",
+    "ja": "ページにメモや手書き"
+  },
+  "시험 전": {
+    "en": "Before the exam",
+    "ja": "試験前"
+  },
+  "다시 확인하기": {
+    "en": "Review again",
+    "ja": "再確認"
+  },
+  "단어와 예문을 책처럼 보기": {
+    "en": "Read words and examples as a book",
+    "ja": "単語と例文を本のように読む"
+  },
+  "본질": {
+    "en": "Essence",
+    "ja": "本質・Essence"
+  },
+  "읽기 도구": {
+    "en": "Reading tools",
+    "ja": "読書ツール"
+  },
+  "선명도·배율 조절과 텍스트 추출": {
+    "en": "Sharpen, zoom and extract text",
+    "ja": "鮮明化・拡大・テキスト抽出"
+  },
+  "페이지 / 전체": {
+    "en": "Page / Book",
+    "ja": "ページ／全体"
   }
 }
