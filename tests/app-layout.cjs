@@ -36,5 +36,13 @@ function setup({saved='auto',physical=false}={}){
  a=setup({physical:true});assert.equal(a.c.AppLayout.mobile(),true);a.media.matches=false;a.media.change();await new Promise(setImmediate);assert.equal(a.c.AppLayout.mobile(),false);assert.equal(a.prefs().uiLayout,'auto');
  // Hidden sections do not leak their controls or dead tabs into the mobile layout.
  const s=a.prefs();s.menuVisibility.sheet=false;a.e('studySheet').hidden=true;await a.c.AppLayout.setMode('mobile');a.c.AppLayout.arrange(s);assert.equal(a.e('mobileTab-sheet').hidden,true);assert.equal(a.e('mobilePanel-sheet').hidden,true);
+ a=setup({physical:true});
+ assert.equal(a.e('welcomeLayout-mobile').attrs['aria-pressed'],'true');
+ await a.e('welcomeLayout-pc').onclick();
+ assert.equal(a.prefs().uiLayout,'pc');
+ assert.equal(a.e('layout-pc').attrs['aria-pressed'],'true');
+ await a.e('layout-mobile').onclick();
+ assert.equal(a.e('welcomeLayout-mobile').attrs['aria-pressed'],'true');
+ assert.equal(a.e('welcomeLayout-pc').attrs['aria-pressed'],'false');
  console.log('Layout identity, persistence, tabs, responsive choice, save guards and restoration passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -7,7 +7,7 @@
  const mobile=()=>mode==='mobile';
  function move(node,parent,before=null){if(!node||!parent)return;if(!homes.has(node)){const marker=document.createComment('layout-home:'+node.id);node.parentNode.insertBefore(marker,node);homes.set(node,marker)}parent.insertBefore(node,before)}
  function restore(node){const marker=homes.get(node);if(marker?.parentNode)marker.parentNode.insertBefore(node,marker.nextSibling)}
- function buttons(){for(const value of ['pc','mobile'])E('layout-'+value)?.setAttribute('aria-pressed',String(mode===value))}
+ function buttons(){for(const value of ['pc','mobile'])for(const prefix of ['layout-','welcomeLayout-'])E(prefix+value)?.setAttribute('aria-pressed',String(mode===value))}
  function visibility(settings){for(const key of Object.keys(groups)){const available=key==='book'||groups[key].some(id=>!E(id).hidden);E('mobileTab-'+key).hidden=!available;E('mobilePanel-'+key).hidden=!mobile()||tab!==key||!available}if(E('mobileTab-'+tab).hidden){tab=Object.keys(groups).find(key=>!E('mobileTab-'+key).hidden)||'book';visibility(settings)}for(const key of Object.keys(groups)){const b=E('mobileTab-'+key);b.setAttribute('aria-selected',String(tab===key));b.tabIndex=tab===key?0:-1}E('mobileCounters').hidden=!mobile();E('mobileCounterHighlight').hidden=!settings.menuVisibility.highlight;E('mobileCounterNote').hidden=!settings.menuVisibility.note}
  function arrange(settings=AppSettings.read()){
   if(!initialized)return;
@@ -46,7 +46,7 @@
  function init(){
   const s=AppSettings.read();tab=s.mobileTab||'sheet';mode=s.uiLayout==='auto'?(media.matches?'mobile':'pc'):s.uiLayout;document.body.dataset.uiLayout=mode;initialized=true;lastMobile=media.matches;
   const tabKeys=Object.keys(groups);for(const key of tabKeys){const b=E('mobileTab-'+key);b.onclick=()=>select(key);b.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const visible=tabKeys.filter(k=>!E('mobileTab-'+k).hidden),i=visible.indexOf(key),next=e.key==='Home'?visible[0]:e.key==='End'?visible.at(-1):visible[(i+(e.key==='ArrowRight'?1:visible.length-1))%visible.length];select(next);E('mobileTab-'+next).focus()}}
-  for(const key of ['pc','mobile'])E('layout-'+key).onclick=()=>setMode(key);
+  for(const key of ['pc','mobile'])for(const prefix of ['layout-','welcomeLayout-'])E(prefix+key).onclick=()=>setMode(key);
   E('mobileDevLog').onclick=()=>E('openDevLog').click();
   media.addEventListener?.('change',()=>{const next=media.matches;if(next===lastMobile)return;lastMobile=next;if(AppSettings.read().uiLayout==='auto')setMode(next?'mobile':'pc',false)});
   document.addEventListener('pointerdown',e=>{if(mobile()&&!E('appMenu').hidden&&e.target.closest?.('#appMenu'))tapSuppressedUntil=Date.now()+400},{passive:true});

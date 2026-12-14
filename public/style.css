@@ -308,3 +308,11 @@ body[data-ui-layout="mobile"].menu-collapsed #showMenu{position:fixed}
 body[data-ui-layout="mobile"].menu-collapsed .reader-topbar{padding-right:144px;min-height:58px}
 body[data-ui-layout="mobile"].menu-collapsed #status{padding-right:0}
 body[data-ui-layout="mobile"].menu-collapsed #welcome{top:58px}
+.welcomeHeading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 20px}
+.welcomeHeading h1{margin:0}
+.welcomeHeading .layout-switch{margin-left:auto}
+.welcomeHeading .layout-switch button{border-radius:0;min-height:40px}
+@container(max-width:520px){
+ .welcomeHeading .layout-switch{order:-1}
+ .welcomeHeading h1{width:100%}
+}
