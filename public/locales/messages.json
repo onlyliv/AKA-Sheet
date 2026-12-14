@@ -4986,5 +4986,33 @@
   "화면 켜짐을 유지할 수 없습니다. 절전 모드와 브라우저 권한을 확인하세요.": {
     "en": "Unable to keep the screen awake. Check battery saver and browser permissions.",
     "ja": "画面の点灯を維持できません。省電力モードとブラウザの権限を確認してください。"
+  },
+  "다크 모드": {
+    "en": "Dark mode",
+    "ja": "ダークモード"
+  },
+  "화면 테마": {
+    "en": "Appearance",
+    "ja": "外観"
+  },
+  "라이트": {
+    "en": "Light",
+    "ja": "ライト"
+  },
+  "다크": {
+    "en": "Dark",
+    "ja": "ダーク"
+  },
+  "라이트 모드로 전환": {
+    "en": "Switch to light mode",
+    "ja": "ライトモードに切り替える"
+  },
+  "다크 모드로 전환": {
+    "en": "Switch to dark mode",
+    "ja": "ダークモードに切り替える"
+  },
+  "테마를 이 기기에 저장할 수 없습니다.": {
+    "en": "Could not save the theme on this device.",
+    "ja": "この端末にテーマを保存できません。"
   }
 }

@@ -54,3 +54,33 @@
  }
  root.AppLayout={mobile,arrange,select,setMode,sheetState,init};init();
 })(globalThis);
+
+// Appearance is local to this browser and independent of study-sheet colors.
+function initAppearance(root){
+ const doc=root.document,html=doc.documentElement;
+ if(!html?.dataset)return;
+ const get=id=>doc.getElementById(id),t=key=>root.I18n?.t(key)??key;
+ const toggles=[get('pcAppearance'),get('mobileAppearance')];
+ const light=get('appearanceLight'),dark=get('appearanceDark');
+ if(!light||!dark||toggles.some(b=>!b))return;
+ function apply(isDark,persist=true){
+  const mode=isDark?'dark':'light';
+  html.dataset.appearance=mode;
+  for(const button of toggles){
+   button.setAttribute('aria-pressed',String(isDark));
+   button.title=t(isDark?'라이트 모드로 전환':'다크 모드로 전환');
+   button.querySelector('span').textContent=isDark?'☀':'☾';
+  }
+  light.setAttribute('aria-pressed',String(!isDark));
+  dark.setAttribute('aria-pressed',String(isDark));
+  const accent=doc.body.style.getPropertyValue('--sheet')||'#fffdf8';
+  doc.querySelector('meta[name="theme-color"]')?.setAttribute('content',isDark?'#1d211f':accent);
+  if(persist)try{root.localStorage.setItem('aka.ui.appearance',mode)}
+  catch{SettingsUI.toast(t('테마를 이 기기에 저장할 수 없습니다.'))}
+ }
+ for(const button of toggles)button.onclick=()=>apply(html.dataset.appearance!=='dark');
+ light.onclick=()=>apply(false);
+ dark.onclick=()=>apply(true);
+ apply(html.dataset.appearance==='dark',false);
+}
+initAppearance(globalThis);

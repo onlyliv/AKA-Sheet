@@ -1,5 +1,6 @@
 /* Release history is backfilled from the development conversation before 0.9.0. */
-const APP_RELEASE={version:'1.14.0-beta.1',history:[
+const APP_RELEASE={version:'1.15.0-beta.1',history:[
+ {version:'1.15.0-beta.1',date:'2026-12-14',kind:'모바일 책 설정 압축 및 다크 모드',changes:['모바일 책 설정을 두 줄로 정리하고 페이지 이동을 중앙에 배치했습니다.','PC 하단, 모바일 첫 화면, 설정에서 라이트·다크 모드를 전환합니다.']},
  {version:'1.14.0-beta.1',date:'2026-12-14',kind:'초기 화면 모드 전환',changes:['첫 화면에서도 PC·모바일 레이아웃을 바로 선택할 수 있습니다. 설정과 같은 선택을 유지합니다.']},
  {version:'1.13.0-beta.1',date:'2026-12-14',kind:'화면 켜짐 유지',changes:['책과 단어장, 체험용 학습지를 읽을 때 화면 자동 꺼짐을 방지합니다. 설정 → 메뉴 UI에서 변경할 수 있습니다.']},
  {version:'1.12.0-beta.1',date:'2026-12-14',kind:'시작 화면과 모바일 바로가기',changes:['책 열기, 체험용 학습지와 여섯 가지 기능 미리보기를 추가했습니다.','모바일 메뉴를 접은 상태에서 영역 선택과 색상 숨기기를 사용할 수 있습니다.']},
