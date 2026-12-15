@@ -19,7 +19,7 @@
   if(clear)x.clearRect(0,0,canvas.width,canvas.height);if(width<=0||height<=0||bounds.right<=clip.left||bounds.left>=clip.right||bounds.bottom<=clip.top||bounds.top>=clip.bottom)return;
   x.save();x.scale(canvas.width/width,canvas.height/height);x.beginPath();x.rect(Math.max(0,bounds.left-clip.left),Math.max(0,bounds.top-clip.top),Math.min(bounds.right,clip.right)-Math.max(bounds.left,clip.left),Math.min(bounds.bottom,clip.bottom)-Math.max(bounds.top,clip.top));x.clip();x.translate(bounds.left-clip.left,bounds.top-clip.top);
   const colors={black:'#202020',red:'#c93631',green:'#257342',blue:'#245ebc'},w=bounds.right-bounds.left,h=bounds.bottom-bounds.top;
-  x.lineCap=x.lineJoin='round';for(const s of strokes){if(hide(s.color))continue;x.strokeStyle=x.fillStyle=colors[s.color];x.lineWidth=Math.max(.5,s.size*w);x.beginPath();if(s.points.length===1){x.arc(s.points[0][0]*w,s.points[0][1]*h,x.lineWidth/2,0,Math.PI*2);x.fill()}else{for(const [i,p]of s.points.entries())x[i?'lineTo':'moveTo'](p[0]*w,p[1]*h);x.stroke()}}x.restore();
+  x.lineCap=x.lineJoin='round';for(const s of strokes){if(hide(s.color))continue;x.strokeStyle=x.fillStyle=colors[s.color];if(s.widths){root.NoteDrawing.variable(x,s,w,h);continue}x.lineWidth=Math.max(.5,s.size*w);x.beginPath();if(s.points.length===1){x.arc(s.points[0][0]*w,s.points[0][1]*h,x.lineWidth/2,0,Math.PI*2);x.fill()}else{for(const [i,p]of s.points.entries())x[i?'lineTo':'moveTo'](p[0]*w,p[1]*h);x.stroke()}}x.restore();
  }
  root.PageInk={surface,validSize,compatible,placement,focus,create,point,paint};
 })(globalThis);

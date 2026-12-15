@@ -1,5 +1,6 @@
 /* Release history is backfilled from the development conversation before 0.9.0. */
-const APP_RELEASE={version:'1.18.2-beta.1',history:[
+const APP_RELEASE={version:'1.19.0-beta.1',history:[
+ {version:'1.19.0-beta.1',date:'2026-12-15',kind:'펜 필압 지원',changes:['그리기 모드와 그리기 메모에서 펜 필압으로 선 굵기를 조절합니다. 메뉴 UI에서 민감도를 변경할 수 있습니다.']},
  {version:'1.18.2-beta.1',date:'2026-12-15',kind:'Android 독서 화면 유지',changes:['열람 중 뒤로 가기를 반복해도 책을 유지하고 메뉴의 홈 버튼으로 초기 화면에 돌아갑니다.']},
  {version:'1.18.1-beta.1',date:'2026-12-15',kind:'Android 뒤로 가기',changes:['설치형 앱에서 뒤로 가기를 두 번 실행하면 초기 화면으로 돌아갑니다.']},
  {version:'1.18.0-beta.1',date:'2026-12-15',kind:'이미지 묶음 EPUB 읽기',changes:['한 본문에 여러 장의 스캔 이미지를 모은 EPUB을 페이지별로 열고 필요한 이미지만 불러옵니다.']},

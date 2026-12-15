@@ -5038,5 +5038,13 @@
   "초기 화면으로": {
     "en": "Back to home",
     "ja": "ホームに戻る"
+  },
+  "펜 필압 사용": {
+    "en": "Use pen pressure",
+    "ja": "筆圧を使用"
+  },
+  "필압 민감도": {
+    "en": "Pressure sensitivity",
+    "ja": "筆圧感度"
   }
 }
