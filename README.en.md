@@ -4,10 +4,9 @@
 
 An offline-first study reader for PDF, DRM-free EPUB and image books. Hide colored answers, recognize selected text on your device, translate, highlight, take text or drawing notes, look up dictionaries and collect vocabulary.
 
-- [Open the public app](https://akai-sheet-beta-local-7k29.g-flow.chatgpt.site/) · main **1.1.0**
-- [Open Drive sync beta](https://aka-sheet-drive-beta-7k29.g-flow.chatgpt.site/) · beta **1.20.1-beta.1**
+**[Try the public app](https://akai-sheet-beta-local-7k29.g-flow.chatgpt.site/)** · [Restricted test app](https://aka-sheet-drive-beta-7k29.g-flow.chatgpt.site/)
 
-The public app and the Drive beta are separate deployments and browser storage areas. Google Drive synchronization is available only in the beta.
+The `main` branch contains **1.20.1-beta.1**, including Google Drive sync and authentication, pressure-sensitive drawing, automatic reading direction and mobile page counts. [Light](https://github.com/onlyliv/AKA-Sheet/tree/Light) preserves **1.2.2**. The public app still runs the earlier deployment. The two sites use separate browser storage.
 
 ## Interface languages
 

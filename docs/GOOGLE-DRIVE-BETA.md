@@ -1,12 +1,11 @@
-# Google Drive 동기화 베타 · 1.2.1-beta.1
+# Google Drive 동기화
 
-브랜치: `beta/google-drive-sync`. `main`과 현재 공개 앱은 1.0.0을 유지합니다. 웹 베타: https://aka-sheet-drive-beta-7k29.g-flow.chatgpt.site/ . 공개 클라이언트 ID를 앱에 포함하며 사용자는 Google 연결만 하면 됩니다. 개발자가 새 주소를 OAuth 원본에 등록했습니다. 이 베타는 소유자 접근으로 배포하므로 다른 기기에서도 같은 ChatGPT 계정으로 사이트에 접근한 뒤 같은 Google 계정을 연결합니다.
+`main`과 `beta/google-drive-sync`에 동기화와 인증 코드가 포함돼 있습니다. [테스트 앱](https://aka-sheet-drive-beta-7k29.g-flow.chatgpt.site/)은 접근이 제한됩니다. [Light](https://github.com/onlyliv/AKA-Sheet/tree/Light)는 로컬 저장을 지원하는 이전 버전입니다.
 
 ## 1. 로컬 실행
 
 ```sh
-git switch beta/google-drive-sync
-python3 -m http.server 8789 --bind 127.0.0.1 --directory dist
+python3 -m http.server 8789 --bind 127.0.0.1 --directory public
 ```
 
 `http://127.0.0.1:8789/`를 Chrome에서 엽니다. 기존 서비스와 다른 주소이므로 기존 사이트의 데이터가 자동으로 표시되지는 않습니다. 시험할 데이터가 필요하면 기존 앱에서 수동 백업한 뒤 베타에 불러오세요. 원본 백업을 보관하세요.

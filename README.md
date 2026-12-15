@@ -1,6 +1,3 @@
-> **Google Drive 동기화 베타 · 1.20.1-beta.1**
-> 이 브랜치는 `beta/google-drive-sync`입니다. 공개 `main`은 1.2.2이며, 모바일 UI와 그리기 모드를 함께 반영했습니다. Drive 동기화는 베타에만 포함합니다. 별도 [웹 베타](https://aka-sheet-drive-beta-7k29.g-flow.chatgpt.site/)에서 여러 기기 검증을 진행합니다. 기존 서비스의 기록은 자동 이전되지 않습니다. [베타 실행·설정 안내](docs/GOOGLE-DRIVE-BETA.md)
-
 <p align="center"><img src="public/icon-192.png" width="80" alt="AKA Sheet 로고"></p>
 
 # AKA Sheet
@@ -11,9 +8,17 @@
 
 일본어 한자 학습서의 빨간 정답을 디지털 적색 시트로 가리고 싶다는 필요에서 시작했습니다. PDF·EPUB·이미지 위에서 색상 숨김, OCR, 번역, 형광펜, 메모, 사전, 단어장으로 학습을 이어갈 수 있도록 확장한 개인 프로젝트입니다.
 
-**[앱 체험하기](https://akai-sheet-beta-local-7k29.g-flow.chatgpt.site/)** · **[설계와 문제 해결](docs/PORTFOLIO.md)** · [버전 이력](public/releases.js) · [1.0.0 검증 기록](docs/QA-1.0.0-2026-11-16.md)
+**[공개 앱 체험하기](https://akai-sheet-beta-local-7k29.g-flow.chatgpt.site/)** · [설계와 문제 해결](docs/PORTFOLIO.md) · [버전 이력](public/releases.js)
 
-현재 베타 버전 **1.20.1-beta.1** · HTML / CSS / JavaScript · PWA · 브라우저 내 OCR·번역
+## 소스와 웹앱
+
+| 구분 | 버전 및 기능 |
+|---|---|
+| `main` | **1.20.1-beta.1** · Google Drive 동기화 및 인증, 펜 필압, 책 방향 자동 인식, 모바일 페이지 표시 |
+| [Light](https://github.com/onlyliv/AKA-Sheet/tree/Light) | **1.2.2** · 기존 공개판 소스 보존, 로컬 저장 지원 |
+| [beta/google-drive-sync](https://github.com/onlyliv/AKA-Sheet/tree/beta/google-drive-sync) | Drive 기능 개발 및 검증 |
+
+공개 앱은 기존 배포본입니다. 최신 기능은 [접근이 제한된 테스트 앱](https://aka-sheet-drive-beta-7k29.g-flow.chatgpt.site/)에서 검증하고 있습니다. 두 주소의 브라우저 저장소는 분리됩니다. [Google Drive 연결 안내](docs/GOOGLE-DRIVE-BETA.md)
 
 UI 언어는 **설정 → 메뉴 UI → 앱 표시 언어**에서 선택하며 다음 앱 실행부터 적용됩니다. OCR·번역·사전 언어와 독립적이고, 기존 책·메모·단어장 내용은 번역하거나 변경하지 않습니다. [i18n 구조와 검증](docs/I18N.md)
 
@@ -34,17 +39,18 @@ UI 언어는 **설정 → 메뉴 UI → 앱 표시 언어**에서 선택하며 �
 
 첫 접속과 모델·사전 준비에는 인터넷이 필요합니다. OCR 모델은 초기 준비 과정에서 다운로드되며, 대형 번역 모델과 사전팩은 사용자가 선택해 준비합니다. 이후 준비된 자원을 오프라인에서 재사용합니다. 브라우저 저장소 정리, 지원 API 차이, 미설치 데이터 때문에 모든 환경에서 모든 기능을 보장하지는 않습니다.
 
-## 주요 기능
+## 주요 기능 (main)
 
 | 기능 | 구현 내용 |
 |---|---|
-| 책 읽기 | PDF, EPUB, 이미지, 이미지 ZIP/폴더 · 한/두 페이지 · 좌/우 읽기 방향 · 휠/스와이프/탭 이동 |
+| 책 읽기 | PDF, EPUB, 이미지, 이미지 ZIP/폴더 · 한/두 페이지 · EPUB·PDF 방향 자동 인식 및 책별 수동 설정 · 휠/스와이프/탭 이동 |
 | 학습 시트 | 빨강·초록·파랑 다중 선택 · 원본 색상 및 형광펜 숨김 |
 | 영역 활용 | 텍스트 추출 또는 OCR · 선택 위치의 결과 팝업과 후속 작업 |
-| 학습 기록 | 형광펜 · 텍스트/그리기 메모 · 위치 탐색기와 검색 |
+| 학습 기록 | 형광펜 · 텍스트 메모 · 펜 필압 기반 그리기 · 위치 탐색기와 검색 |
 | 언어 학습 | PaddleOCR/Tesseract · 기기 내 번역 · 선택 설치형 한·영·일 사전 · 여러 단어장 |
 | UI 언어 | 한국어·영어·일본어 · 시스템 언어 감지 · 설정에서 선택 · 다음 실행부터 적용 |
 | 개인화·저장 | 메뉴 표시/순서/접힘 · 단축키 · 마지막 읽기 위치 · 수동 백업/복원 · 지원 환경의 선택 폴더 자동 저장 |
+| 기기 간 동기화 | Google Drive 앱 전용 공간에 학습 기록 동기화 · 책 원본 제외 |
 
 ## 기술 구성
 
@@ -53,13 +59,13 @@ UI 언어는 **설정 → 메뉴 UI → 앱 표시 언어**에서 선택하며 �
 | UI·문서 표시 | Vanilla JavaScript, HTML, CSS, Canvas, PDF.js, EPUB sandbox, JSZip |
 | OCR·번역 | Web Worker, WebAssembly, ONNX Runtime Web, PaddleOCR, Tesseract.js, Transformers.js, 지원 환경의 브라우저 번역 API |
 | 오프라인·저장 | Service Worker, Cache Storage, IndexedDB, localStorage, 지원 환경의 File System Access API |
-| 검증·배포 | Node.js 회귀 검사, 브라우저 검증 기록, Git 버전 이력, ChatGPT Sites 정적 호스팅 |
+| 검증·배포 | Node.js 회귀 검사, 브라우저 검증 기록, Git 버전 이력, ChatGPT Sites |
 
 사용자가 학습 흐름·UX·우선순위를 정하고 AI 코딩 도구와 함께 구현·수정·검증한 프로젝트입니다. 외부 엔진 자체를 개발한 것이 아니라, 학습 리더 안에 통합하고 기기 내에서 실행하는 흐름을 만들었습니다. 구체적인 선택과 한계는 [개발 사례](docs/PORTFOLIO.md)에 정리했습니다.
 
 ## 로컬 실행
 
-이 저장소는 빌드 과정이 없는 HTML/CSS/JavaScript 앱입니다. 저장소를 받은 뒤 프로젝트 폴더에서 실행합니다.
+리더의 기본 기능은 프로젝트 폴더에서 아래 명령으로 실행합니다. Google 인증 자동 갱신에는 별도 서버 설정이 필요합니다.
 
 ```sh
 python3 -m http.server 8765 --bind 127.0.0.1 --directory public
@@ -95,12 +101,7 @@ for f in public/*.js; do node --check "$f" || exit 1; done
 
 ## Git 및 배포
 
-- `main`: GitHub에서 확인하는 현재 릴리스 소스와 관리 문서
-- `beta/local-translation`: 기존 개발 브랜치
-- `v1.0.0` 등 버전 태그: 각 앱 릴리스의 소스 경계. 이전 개발 이력을 그대로 보존합니다.
-- GitHub는 소스·변경 이력 관리용이며, **서비스 호스팅은 기존 ChatGPT Sites를 유지**합니다. GitHub에 올리는 것만으로 자동 배포되지 않습니다.
-- Sites 배포는 `.openai/hosting.json`의 기존 프로젝트를 사용합니다. 별도 안정판 사이트에 임의로 병합하거나 배포하지 않습니다.
-- GitHub 원격 이름은 `github`입니다. 기존 `origin` 연결은 보존합니다. 작업 커밋을 만든 뒤 `git push github beta/local-translation`으로 개발 브랜치를 올립니다. 릴리스 태그는 의도적으로 지정해 푸시합니다.
+GitHub에서 소스와 변경 이력을 관리합니다. 웹앱은 ChatGPT Sites에 별도로 배포합니다. 브랜치 변경만으로 공개 앱이나 설치된 PWA가 업데이트되지는 않습니다.
 
 앱 코드와 데이터팩에는 서로 다른 외부 라이선스가 적용됩니다. NLLB는 실험용·비상업 옵션이며 가중치를 자동 다운로드하지 않습니다. 외부 구성 요소의 기존 고지와 사전 출처를 유지하세요. 공개 저장소 전환은 앱 자체에 MIT 등 재사용 라이선스를 부여하는 것을 의미하지 않습니다. 앱 자체의 별도 라이선스는 아직 지정하지 않았으며, 외부 구성 요소와 사전 데이터의 권리는 각 원저작자에게 있습니다. [외부 출처와 라이선스](THIRD_PARTY_NOTICES.md)를 확인하세요.
 
