@@ -5026,5 +5026,17 @@
   "책 색상 반전 설정을 저장하지 못했습니다.": {
     "en": "Could not save the book color preference.",
     "ja": "本の色の反転設定を保存できませんでした。"
+  },
+  "이어서 읽기": {
+    "en": "Resume reading",
+    "ja": "続きを読む"
+  },
+  "저장하지 않은 메모 편집을 취소할까요?": {
+    "en": "Discard unsaved note changes?",
+    "ja": "未保存のメモの変更を破棄しますか？"
+  },
+  "한 번 더 뒤로 가면 초기 화면으로 이동합니다.": {
+    "en": "Go back again to return to the home screen.",
+    "ja": "もう一度戻るとホーム画面に移動します。"
   }
 }

@@ -71,7 +71,7 @@ globalThis.createReaderWake=function(root,preference,t){
  doc.addEventListener('visibilitychange',sync);
  root.addEventListener('pagehide',()=>{away=true;sync()});
  root.addEventListener('pageshow',()=>{away=false;sync()});
- return {supported,start(){reading=true;return sync()},set(value){enabled=value??mobile;return sync()},
+ return {supported,start(){reading=true;return sync()},stop(){reading=false;return sync()},set(value){enabled=value??mobile;return sync()},
   fill(value){
    const input=doc.getElementById('keepAwake');
    input.disabled=!supported;

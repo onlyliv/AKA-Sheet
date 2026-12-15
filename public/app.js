@@ -208,6 +208,72 @@ if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch
 // Refresh received records in place: keep Google session and the opened book alive.
 globalThis.ReaderSync={async refresh(){if(busy)return;const annotationsChanged=await Highlights.refresh();if(globalThis.VocabularyReader?.current()){const updated=await VocabularyReader.refresh(null,true);if(!updated&&annotationsChanged)paint();return}let next=page;if(fileKey){next=Number(prefs('page:'+fileKey));if(imageBook){const saved=await ImageBookRegistry.get(imageBook.id);const i=imageBook.pageIds.indexOf(saved?.position?.pageId);if(i>=0)next=i+1}}if(Number.isInteger(next)&&next>=1&&next<=total&&next!==page){page=next;await render()}else if(annotationsChanged)paint()}};
 
+function androidReaderBack(home,t,mirrors){
+ if(!/Android/i.test(globalThis.navigator?.userAgent||'')||
+    !(navigator.standalone||globalThis.matchMedia?.('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches))return;
+ const key='akaReaderBack', hint=document.createElement('div');
+ hint.id='readerBackHint';
+ hint.setAttribute('role','status');
+ hint.hidden=true;
+ document.body.append(hint);
+ document.documentElement.classList.add('android-reader');
+ let until=0,timer,returning=false;
+ function reset(){clearTimeout(timer);until=0;hint.hidden=true}
+ function dismiss(){
+  const dialog=document.querySelector('dialog[open]:focus-within')||document.querySelector('dialog[open]');
+  if(dialog){
+   if(dialog.requestClose)dialog.requestClose();
+   else if(dialog.dispatchEvent(new Event('cancel',{cancelable:true})))dialog.close();
+   return true;
+  }
+  if(!$('bookOpenMenu').hidden){$('openBook').click();return true}
+  if(!$('dictionaryResult').hidden){$('dictResultClose').click();return true}
+  if($('closeRecognition').getClientRects().length){$('closeRecognition').click();return true}
+  if(globalThis.DrawingMode?.active()){void DrawingMode.close();return true}
+  if(globalThis.Notes?.isEditing()){
+   if(Notes.isChoosing()||confirm(t('저장하지 않은 메모 편집을 취소할까요?')))$('noteCancel').click();
+   return true;
+  }
+  if(globalThis.Highlights?.isActive()||globalThis.ReaderSelection?.isSelect()||globalThis.BetaTranslation?.isSelecting()){
+   globalThis.Highlights?.cancel();
+   globalThis.ReaderSelection?.clear();
+   return true;
+  }
+  return false;
+ }
+ window.addEventListener('popstate',event=>{
+  if(event.state?.[key]){returning=false;return}
+  if(home.hidden===false||returning)return;
+  const dismissed=dismiss();
+  if(!dismissed&&performance.now()<until){
+   reset();
+   home.hidden=false;
+   mirrors.forEach(update=>update());
+   $('viewport').inert=true;
+   globalThis.readerWake?.stop?.();
+   const label=$('welcomeDemo').querySelector('span');
+   label.dataset.i18nText='이어서 읽기';
+   label.textContent=t('이어서 읽기');
+   return;
+  }
+  // Reuse the same entry, including on consecutive system gestures without a tap.
+  returning=true;
+  history.forward();
+  reset();
+  if(dismissed)return;
+  hint.textContent=t('한 번 더 뒤로 가면 초기 화면으로 이동합니다.');
+  hint.hidden=false;
+  until=performance.now()+2000;
+  timer=setTimeout(reset,2000);
+ });
+ document.addEventListener('visibilitychange',reset);
+ document.addEventListener('click',reset,true);
+ return ()=>{
+  reset();
+  if(!history.state?.[key])history.pushState({...history.state,[key]:true},'');
+ };
+}
+
 function initWelcome(){
  const home=$('welcome');
  if(!home?.querySelectorAll)return;
@@ -241,8 +307,10 @@ function initWelcome(){
   mirrors.push(update);
   update();
  }
+ const armBack=androidReaderBack(home,t,mirrors);
  globalThis.enterReader=()=>{
   if(home.hidden)return;
+  armBack?.();
   home.hidden=true;
   globalThis.readerWake?.start();
   $('viewport').inert=false;
