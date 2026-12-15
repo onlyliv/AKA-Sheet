@@ -23,7 +23,13 @@
   const selected=AppSettings.read().invertBook===true;
   control.disabled=!dark;
   control.checked=selected;
-  document.documentElement.classList.toggle('invert-book',dark&&selected);
+  const inverted=dark&&selected;
+  const changed=root.ImageReadability?.inverted!==inverted;
+  document.documentElement.classList.toggle('invert-book',inverted);
+  if(root.ImageReadability){
+   root.ImageReadability.inverted=inverted;
+   if(changed){root.Notes?.refreshInk?.();root.DrawingMode?.render?.()}
+  }
  }
  function changeInversion(event){
   try{

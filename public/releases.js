@@ -1,5 +1,6 @@
 /* Release history is backfilled from the development conversation before 0.9.0. */
-const APP_RELEASE={version:'1.22.0',history:[
+const APP_RELEASE={version:'1.23.0',history:[
+ {version:'1.23.0',date:'2026-12-15',kind:'클라우드 관리와 야간 필기',changes:['Drive 동기화 파일 용량 확인과 삭제 기능을 추가했습니다.','다크 모드에서 책 색상 반전 시 검은 메모와 필기가 흰색으로 표시됩니다.']},
  {version:'1.22.0',date:'2026-12-15',kind:'체험용 학습지',changes:['첫 화면을 간소화하고 학습 시트, 문장 읽기, 형광펜과 필기를 연습하는 세 장의 학습지를 추가했습니다.']},
  {version:'1.21.1',date:'2026-12-15',kind:'Drive 연결 복구',changes:['첫 연결 시 최신 기기별 변경 기록을 확인한 뒤 전체 데이터를 검증하도록 수정했습니다.']},
  {version:'1.21.0',date:'2026-12-15',kind:'Google 계정 연결',changes:['ChatGPT 로그인 없이 Google 계정만으로 Drive를 연결할 수 있습니다. 기존 연결은 한 번 다시 승인해 주세요.']},

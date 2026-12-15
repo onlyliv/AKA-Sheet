@@ -419,3 +419,9 @@ body[data-ui-layout="mobile"] .reader-topbar .drive-sidebar-status{min-width:0;f
 .welcomeActions{width:min(100%,440px)}
 .welcomeInner>p:last-child{margin-bottom:auto;padding-bottom:48px}
 #welcomeDemo{color:var(--ui-accent,#a83c35);border-color:currentColor}
+
+#driveStorage summary{cursor:pointer;font-weight:600}
+#driveStorage .data-file-actions{display:flex;gap:8px}
+#driveStorage button{flex:1 1 155px;min-height:42px}
+#driveErase{color:var(--ui-accent,#a83c35);border-color:currentColor;background:transparent}
+body[data-ui-layout="mobile"] #settingsPanel-data details:not([hidden]){display:block}

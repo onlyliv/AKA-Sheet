@@ -4,7 +4,12 @@ export function createSyncService({S,google,digest,json,Failure,object,body}){
  const key=(env,row)=>digest(env.GOOGLE_CLIENT_ID+'\n'+row.subject);
  const size=s=>new TextEncoder().encode(s).length;
  async function account(env,row){const id=await key(env,row);await env.DB.prepare('INSERT INTO drive_sync_accounts (account) VALUES (?) ON CONFLICT DO NOTHING').bind(id).run();return env.DB.prepare('SELECT * FROM drive_sync_accounts WHERE account = ?').bind(id).first()}
- async function exclusive(env,row,fn){const a=await account(env,row),token=crypto.randomUUID();const acquired=await env.DB.prepare('INSERT INTO drive_sync_leases (account, token, until_at) VALUES (?, ?, ?) ON CONFLICT(account) DO UPDATE SET token = excluded.token, until_at = excluded.until_at WHERE drive_sync_leases.until_at < ? RETURNING token').bind(a.account,token,Date.now()+120000,Date.now()).first();if(!acquired)throw new Failure(409,'다른 기기에서 동기화 중입니다. 다음 주기에 다시 확인합니다.');const guard=async()=>{const r=await env.DB.prepare('UPDATE drive_sync_leases SET until_at = ? WHERE account = ? AND token = ? AND until_at > ?').bind(Date.now()+120000,a.account,token,Date.now()).run();if(!r.meta?.changes)throw new Failure(409,'동기화 작업이 변경되었습니다. 다음 주기에 다시 확인합니다.')};try{return await fn(a,guard,token)}finally{await env.DB.prepare('DELETE FROM drive_sync_leases WHERE account = ? AND token = ?').bind(a.account,token).run()}}
+ async function exclusive(env,row,fn,management=false){const a=await account(env,row),token=crypto.randomUUID();const acquired=await env.DB.prepare('INSERT INTO drive_sync_leases (account, token, until_at) VALUES (?, ?, ?) ON CONFLICT(account) DO UPDATE SET token = excluded.token, until_at = excluded.until_at WHERE drive_sync_leases.until_at < ? RETURNING token').bind(a.account,token,Date.now()+120000,Date.now()).first();if(!acquired)throw new Failure(409,'다른 기기에서 동기화 중입니다. 다음 주기에 다시 확인합니다.');const guard=async()=>{const r=await env.DB.prepare('UPDATE drive_sync_leases SET until_at = ? WHERE account = ? AND token = ? AND until_at > ?').bind(Date.now()+120000,a.account,token,Date.now()).run();if(!r.meta?.changes)throw new Failure(409,'동기화 작업이 변경되었습니다. 다음 주기에 다시 확인합니다.')};try{
+  const current=await account(env,row);
+  if(row.id&&!await env.DB.prepare('SELECT id FROM drive_credentials WHERE id=? AND subject=?').bind(row.id,row.subject).first())throw new Failure(401,'Google 연결이 해제됐습니다. 다시 연결해 주세요.');
+  if(!management&&current.manifest&&JSON.parse(current.manifest).deleting)throw new Failure(409,'클라우드 삭제가 중단되었습니다. 설정에서 삭제를 완료하세요.');
+  return await fn(current,guard,token)
+ }finally{await env.DB.prepare('DELETE FROM drive_sync_leases WHERE account = ? AND token = ?').bind(a.account,token).run()}}
  async function save(env,a,m,token,revision=a.revision){const r=await env.DB.prepare('UPDATE drive_sync_accounts SET manifest = ?, revision = ?, scanned_at = ? WHERE account = ? AND EXISTS (SELECT 1 FROM drive_sync_leases WHERE account = ? AND token = ? AND until_at > ?)').bind(JSON.stringify(m),revision,a.scanned_at,a.account,a.account,token,Date.now()).run();if(!r.meta?.changes)throw new Failure(409,'동기화 기록이 변경되어 중단했습니다.');a.manifest=JSON.stringify(m);a.revision=revision}
  async function list(env,row,guard){let files=[],pageToken;do{await guard();const q=new URLSearchParams({spaces:'appDataFolder',q:"trashed = false and (appProperties has { key='akaSync' and value='v1' } or appProperties has { key='akaSync' and value='v2' })",fields:'nextPageToken,files(id,size,appProperties,modifiedTime)',pageSize:'100'});if(pageToken)q.set('pageToken',pageToken);const result=await (await google(env,row,BASE+'?'+q)).json();files.push(...result.files);if(files.length>2000)throw new Failure(413,'기존 동기화 파일이 많아 안전한 이전을 중단했습니다.');pageToken=result.nextPageToken}while(pageToken);return files}
  async function read(env,row,file,guard){if(Number(file.size)>25*1024*1024)throw new Failure(413,'동기화 파일 용량을 초과했습니다.');await guard();const text=await (await google(env,row,BASE+'/'+file.id+'?alt=media')).text();if(size(text)>25*1024*1024||file.hash&&await digest(text)!==file.hash)throw new Failure(409,'파일이 갱신 중이거나 검증에 실패했습니다. 다음 주기에 다시 확인합니다.');return text}
@@ -16,6 +21,7 @@ export function createSyncService({S,google,digest,json,Failure,object,body}){
  async function initialize(env,row,a,guard,token,force){let m=a.manifest?JSON.parse(a.manifest):null;if(m&&!force)return m;const files=await list(env,row,guard);a.scanned_at=Date.now();if(!m){const indexes=files.filter(f=>f.appProperties?.kind==='index').sort((a,b)=>b.modifiedTime.localeCompare(a.modifiedTime));if(indexes.length){const candidate=JSON.parse(await read(env,row,indexes[0],guard));if(candidate.format!=='aka-sheet-index'||candidate.schema!==2)throw new Failure(409,'관리 파일 검증에 실패했습니다.');m={...candidate,index:{id:indexes[0].id}};}}
  if(m?.snapshot&&!files.some(f=>f.id===m.snapshot.id))throw new Failure(409,'Drive의 최신 복구 파일을 찾지 못했습니다. 기기 데이터는 유지됩니다.');
  if(!m)m={generation:0,devices:{},backups:[],legacyIds:[],garbage:[],compactedAt:0};
+ if(!a.manifest&&a.revision>=1e12)m.resetAt=a.revision;
  // Daily indexes may reference a slot already reused by a newer journal.
  // Reconcile sequence numbers first, then validate the complete graph before caching.
  let recovered=false;
@@ -27,7 +33,53 @@ export function createSyncService({S,google,digest,json,Failure,object,body}){
  }
  return m}
  async function cleanup(env,row,a,m,guard,token){const active=new Set([m.index?.id,m.snapshot?.id,...(m.backups||[]).map(f=>f.id),...Object.values(m.devices).flatMap(d=>d.slots||[])]);let changed=false;for(const id of (m.garbage||[]).slice(0,8)){if(active.has(id))continue;await guard();await google(env,row,BASE+'/'+id,{method:'DELETE'});m.garbage=m.garbage.filter(x=>x!==id);changed=true}if(changed)await save(env,a,m,token);return m}
- return async function service(request,env,row,path){const a=await account(env,row);if(path==='head'){const stats=await env.DB.prepare('SELECT kind, sum(count) AS count FROM drive_sync_stats WHERE account = ? GROUP BY kind').bind(a.account).all();return json({revision:a.revision,initialized:!!a.manifest,maintenanceDue:a.manifest&&((JSON.parse(a.manifest).garbage||[]).length>0||Object.values(JSON.parse(a.manifest).devices||{}).some(d=>(d.uploadedAt||0)>(JSON.parse(a.manifest).compactedAt||0))&&(Date.now()-JSON.parse(a.manifest).compactedAt>=DAY||Object.values(JSON.parse(a.manifest).devices).reduce((n,d)=>n+Number(d.file?.size||0),0)>=5*1024*1024)),stats:stats.results||[]})}
+ // Only list this app's tagged sync and backup files. Never accept file IDs from a client.
+ async function inventory(env,row,guard){
+  const files=(await list(env,row,guard)).filter(f=>['v1','v2'].includes(f.appProperties?.akaSync));
+  files.sort((x,y)=>x.id.localeCompare(y.id));
+  const signature=await digest(JSON.stringify([row.id,files.map(f=>[f.id,f.modifiedTime,f.size])]));
+  return {files,signature,bytes:files.reduce((n,f)=>n+Number(f.size||0),0),count:files.length};
+ }
+ async function manage(request,env,row,path){
+  const input=await object(request);
+  return exclusive(env,row,async(a,guard,token)=>{
+   const current=await inventory(env,row,guard);
+   const {signature,count,bytes}=current;
+   if(path==='storage')return json({signature,count,bytes});
+   if(input.confirm!=='DELETE_AKA_SYNC'||input.signature!==signature)
+    throw new Failure(409,'목록이 변경되었습니다. 저장 용량을 다시 확인해 주세요.');
+   // A durable fence prevents partially deleted snapshots from being used for a merge.
+   await save(env,a,{deleting:true},token);
+   await env.DB.prepare('DELETE FROM drive_credentials WHERE subject = ? AND id <> ?').bind(row.subject,row.id).run();
+   const chunk=current.files.slice(0,12);
+   for(const file of chunk){
+    await guard();
+    await google(env,row,BASE+'/'+encodeURIComponent(file.id),{method:'DELETE'});
+   }
+   const remaining=await inventory(env,row,guard);
+   if(remaining.count){
+    const expected=current.files.slice(chunk.length);
+    if(remaining.count!==expected.length||remaining.files.some((f,i)=>f.id!==expected[i].id||f.modifiedTime!==expected[i].modifiedTime||f.size!==expected[i].size))
+     throw new Failure(409,'목록이 변경되었습니다. 저장 용량을 다시 확인해 주세요.');
+    return json({done:false,signature:remaining.signature,count:remaining.count,bytes:remaining.bytes});
+   }
+   await guard();
+   // Keep only a reset timestamp so reconnecting devices discard stale upload queues.
+   const resetAt=Date.now();
+   await env.DB.batch([
+    env.DB.prepare('DELETE FROM drive_sync_batches WHERE account = ?').bind(a.account),
+    env.DB.prepare('DELETE FROM drive_sync_stats WHERE account = ?').bind(a.account),
+    env.DB.prepare('DELETE FROM drive_credentials WHERE subject = ?').bind(row.subject),
+    env.DB.prepare('UPDATE drive_sync_accounts SET manifest=NULL,revision=?,scanned_at=0 WHERE account=?').bind(resetAt,a.account)
+   ]);
+   return json({done:true,count:0,bytes:0,resetAt});
+  },true);
+ }
+ return async function service(request,env,row,path){const a=await account(env,row);if(path==='storage'||path==='erase')return manage(request,env,row,path);
+ if(path==='head'){
+ const record=a.manifest&&JSON.parse(a.manifest);
+ if(record?.deleting)throw new Failure(409,'클라우드 삭제가 중단되었습니다. 설정에서 삭제를 완료하세요.');
+ const stats=await env.DB.prepare('SELECT kind, sum(count) AS count FROM drive_sync_stats WHERE account = ? GROUP BY kind').bind(a.account).all();return json({resetAt:record?.resetAt||(!record&&a.revision>=1e12?a.revision:0),revision:a.revision,initialized:!!a.manifest,maintenanceDue:a.manifest&&((JSON.parse(a.manifest).garbage||[]).length>0||Object.values(JSON.parse(a.manifest).devices||{}).some(d=>(d.uploadedAt||0)>(JSON.parse(a.manifest).compactedAt||0))&&(Date.now()-JSON.parse(a.manifest).compactedAt>=DAY||Object.values(JSON.parse(a.manifest).devices).reduce((n,d)=>n+Number(d.file?.size||0),0)>=5*1024*1024)),stats:stats.results||[]})}
  if(path==='manifest'){const value=await object(request);return exclusive(env,row,async(a,guard,token)=>{const force=!a.manifest||value.force&&Date.now()-a.scanned_at>=1800000,m=await initialize(env,row,a,guard,token,force);return json({revision:a.revision,manifest:m})})}
  if(path==='push'){const input=JSON.parse(await body(request,27*1024*1024));if(!/^[a-zA-Z0-9-]{1,100}$/.test(input.device||'')||!/^[a-zA-Z0-9-]{1,100}$/.test(input.batch||'')||!Number.isInteger(input.seq)||input.seq<1||typeof input.text!=='string'||input.hash!==await digest(input.text))throw new Failure(400,'전송 묶음 검증에 실패했습니다.');const incoming=await S.decode(input.text);S.check(incoming,true);return exclusive(env,row,async(a,guard,token)=>{if(!a.manifest)throw new Failure(409,'이전 기록을 먼저 불러와야 합니다.');let m=JSON.parse(a.manifest),device=m.devices[input.device]||{seq:0,slots:[]};const prior=await env.DB.prepare('SELECT * FROM drive_sync_batches WHERE account = ? AND device = ? AND batch = ?').bind(a.account,input.device,input.batch).first();if(prior&&prior.hash!==input.hash)throw new Failure(409,'같은 전송 묶음의 내용이 다릅니다.');if(prior?.status==='done')return json({accepted:true,revision:a.revision,seq:prior.seq,file:{id:prior.file_id,hash:input.hash,size:size(input.text)}});if(input.seq<=device.seq){if(input.batch===device.batch)return json({accepted:true,revision:a.revision,seq:device.seq,file:device.file});throw new Failure(409,'기기 전송 순서가 변경되었습니다. 다시 확인합니다.')}
  if(Date.now()-(device.uploadedAt||0)<300000&&!prior)return json({accepted:false,deferred:true,revision:a.revision});

@@ -11,10 +11,64 @@ var L_drive_sync_js=globalThis.I18n||{t:(s,v)=>v?s.replace(/\{(\w+)\}/g,(m,k)=>v
  const policy=AutoSyncPolicy.create({run:reason=>sync(reason==='manual',reason),enabled:()=>!!config.auto&&!!account&&D.ready()&&navigator.onLine&&!recovery,changed:()=>statusUI()});
  function statusUI(){const node=E('driveSidebarStatus');if(!node)return;const text=initializing?L_drive_sync_js.t("Google 연결 확인 중…"):recovery?L_drive_sync_js.t("기기 데이터 복구 필요 · 설정 확인"):!navigator.onLine?L_drive_sync_js.t("오프라인 · 기기에 저장 중"):!account?(config.account?L_drive_sync_js.t("Google 재연결 필요"):L_drive_sync_js.t("Google 로그인 필요")):!D.ready()?L_drive_sync_js.t("Google 재연결 필요"):firstReview?L_drive_sync_js.t("첫 동기화 병합 확인 필요 · 설정 열기"):applying?L_drive_sync_js.t("받은 변경을 기기에 적용 중…"):working?progressText:lastError?L_drive_sync_js.t("클라우드 동기화 실패 · 설정 확인"):!config.auto?L_drive_sync_js.t("자동 동기화 꺼짐 · 기기 저장 유지"):pending?L_drive_sync_js.t("받은 변경 적용 대기 · 사용 중인 작업 후 반영"):queuedChanges>0||policy.dirty()?L_drive_sync_js.t("기기에 저장됨 · 자동 동기화 대기 중"):config.lastSync?L_drive_sync_js.t("클라우드 동기화 완료 · ")+new Date(config.lastSync).toLocaleTimeString(L_drive_sync_js.locale,{hour:'2-digit',minute:'2-digit'}):L_drive_sync_js.t("첫 클라우드 동기화 대기");if(node.textContent!=='☁ '+text)node.textContent='☁ '+text;node.title=lastError||text;node.dataset.error=String(!!lastError)}
  function message(text,error=false,phase){if(phase)progressText=phase;E('driveStatus').textContent=text;E('driveStatus').dataset.error=String(error);lastError=error?text:'';statusUI()}
- function ui(){const disabled=working||applying||initializing;E('driveConnect').disabled=disabled||!sdkReady||!navigator.onLine;E('driveConnect').textContent=!sdkReady?L_drive_sync_js.t("Google 로그인 준비 중…"):account&&D.ready()?L_drive_sync_js.t("Google 계정 다시 연결"):config.account?L_drive_sync_js.t("Google 재연결"):L_drive_sync_js.t("Google 로그인");E('driveDisconnect').disabled=disabled||!config.account;E('driveAuto').checked=config.auto!==false;E('driveAuto').disabled=disabled;E('driveRecovery').hidden=!recovery;E('driveAccount').textContent=account?L_drive_sync_js.t("연결 계정")+(D.email?.()?" · "+D.email():""):config.account?L_drive_sync_js.t("Google 재연결 필요"):L_drive_sync_js.t("연결되지 않음");E('driveLastSync').textContent=config.lastSync?new Date(config.lastSync).toLocaleString(L_drive_sync_js.locale):L_drive_sync_js.t("아직 동기화하지 않음");if(E('driveFirstReview')){E('driveFirstReview').hidden=!firstReview;E('driveFirstApprove').disabled=disabled;E('driveFirstRefresh').hidden=!firstReview;E('driveFirstRefresh').disabled=disabled;E('driveFirstBackups').hidden=!firstBackup;E('driveFirstLocalBackup').disabled=E('driveFirstCloudBackup').disabled=disabled;if(firstReview){const v=firstReview.stats;E('driveFirstSummary').textContent=L_drive_sync_js.t("추가 {added}개 · 충돌 보존 {conflicts}개 · 삭제 유지 {deleted}개 · 클라우드 위치 유지 {positions}개",v)}}statusUI()}
+ let inventory=null;
+ function management(disabled){
+  const panel=E('driveStorage');
+  if(!panel)return;
+  panel.hidden=!account||!D.serverMode?.()||!D.ready();
+  if(!inventory||inventory.owner!==account){
+   inventory=null;
+   E('driveUsage').textContent=L_drive_sync_js.t('동기화 파일과 복구본의 크기를 확인할 수 있습니다.');
+  }
+  E('driveMeasure').disabled=disabled||!navigator.onLine;
+  E('driveErase').disabled=disabled||!inventory||!navigator.onLine||recovery;
+ }
+ async function measure(){
+  if(working||applying||!account||!D.ready())return;
+  working=true;inventory=null;ui();
+  try{
+   const value=await D.storage();
+   inventory={...value,owner:account};
+   E('driveUsage').textContent=L_drive_sync_js.t('파일 {count}개 · {size} KB',{count:value.count,size:(value.bytes/1024).toLocaleString(L_drive_sync_js.locale,{maximumFractionDigits:2})});
+  }catch(e){message(L_drive_sync_js.error(e.message),true)}
+  finally{working=false;ui()}
+ }
+ async function resetJournal(){
+  await C.exclusive(async()=>{
+   for(const key of [stateKey(),reviewKey(),cacheKey()])await C.metaPut(key,null);
+  });
+  downloads.clear();firstReview=null;firstBackup=false;pending=false;capturedAtStartup=false;queuedChanges=0;
+  delete config.lastSync;
+  if(E('driveChanges'))E('driveChanges').textContent='';
+  if(E('driveMetrics'))E('driveMetrics').textContent='';
+ }
+ async function erase(){
+  if(working||applying||recovery||!account||!D.ready()||inventory?.owner!==account)return;
+  const t=L_drive_sync_js.t;
+  if(!root.confirm([E('driveAccount').textContent,E('driveUsage').textContent,t('Drive의 학습 데이터와 복구본을 영구 삭제할까요? 모든 정식판 기기의 연결이 해제됩니다. 기기 데이터와 로컬 백업은 유지됩니다. 이 작업은 되돌릴 수 없습니다.')].join('\n\n')))return;
+  working=true;relinquish();clearTimeout(applyTimer);
+  let batch=inventory;
+  inventory=null;config.auto=config.autoV2=false;ui();
+  try{
+   await C.metaPut(CONFIG,config);broadcastControl();
+   await lock(async()=>{
+    do{
+     message(t('클라우드 데이터 삭제 중…'),false,t('클라우드 데이터 삭제 중…'));
+     batch=await D.erase(batch.signature);
+    }while(!batch.done&&batch.signature);
+    if(!batch.done)throw Error(t('삭제 결과를 확인하지 못했습니다.'));
+    await resetJournal();
+    config.lastAccount=account;delete config.account;account='';
+    await C.metaPut(CONFIG,config);broadcastControl();
+   });
+   message(t('클라우드 데이터를 삭제하고 연결을 해제했습니다. 기기 데이터는 유지됩니다.'));
+  }catch(e){message(t('삭제 결과를 확인하지 못했습니다. 자동 동기화를 끄고 중단했습니다. 저장 용량을 다시 확인하세요.')+' '+L_drive_sync_js.error(e.message),true)}
+  finally{working=false;ui()}
+ }
+ function ui(){const disabled=working||applying||initializing;management(disabled);E('driveConnect').disabled=disabled||!sdkReady||!navigator.onLine;E('driveConnect').textContent=!sdkReady?L_drive_sync_js.t("Google 로그인 준비 중…"):account&&D.ready()?L_drive_sync_js.t("Google 계정 다시 연결"):config.account?L_drive_sync_js.t("Google 재연결"):L_drive_sync_js.t("Google 로그인");E('driveDisconnect').disabled=disabled||!config.account;E('driveAuto').checked=config.auto!==false;E('driveAuto').disabled=disabled;E('driveRecovery').hidden=!recovery;E('driveAccount').textContent=account?L_drive_sync_js.t("연결 계정")+(D.email?.()?" · "+D.email():""):config.account?L_drive_sync_js.t("Google 재연결 필요"):L_drive_sync_js.t("연결되지 않음");E('driveLastSync').textContent=config.lastSync?new Date(config.lastSync).toLocaleString(L_drive_sync_js.locale):L_drive_sync_js.t("아직 동기화하지 않음");if(E('driveFirstReview')){E('driveFirstReview').hidden=!firstReview;E('driveFirstApprove').disabled=disabled;E('driveFirstRefresh').hidden=!firstReview;E('driveFirstRefresh').disabled=disabled;E('driveFirstBackups').hidden=!firstBackup;E('driveFirstLocalBackup').disabled=E('driveFirstCloudBackup').disabled=disabled;if(firstReview){const v=firstReview.stats;E('driveFirstSummary').textContent=L_drive_sync_js.t("추가 {added}개 · 충돌 보존 {conflicts}개 · 삭제 유지 {deleted}개 · 클라우드 위치 유지 {positions}개",v)}}statusUI()}
  function editing(ignoreActivity=false){return (typeof busy!=='undefined'&&busy)||root.Notes?.isActive()||root.ReaderSelection?.isSelect?.()||root.ReaderSelection?.isPreparing?.()||root.BetaTranslation?.isRunning()||root.Highlights?.isActive()||!ignoreActivity&&Date.now()-lastActivity<1500||[...document.querySelectorAll('dialog[open]')].some(d=>d.id!=='settingsDialog')}
  async function prepare(){try{await D.prepare();sdkReady=true}catch(e){message(L_drive_sync_js.error(e.message),true)}ui()}
- function connect(){if(working||!sdkReady)return;working=true;policy.stop();ui();message(L_drive_sync_js.t("Google 계정 연결 중…"),false,L_drive_sync_js.t("Google 계정 연결 중…"));D.connect(clientId()).then(async sub=>{if(account!==sub){downloads.clear();firstReview=null;firstBackup=false;}capturedAtStartup=false;account=sub;config.account=sub;config.lastAccount=sub;config.clientId=clientId();await C.metaPut(CONFIG,config);message(config.auto?L_drive_sync_js.t("Google 연결 완료 · 자동 동기화를 시작합니다."):L_drive_sync_js.t("Google 연결 완료 · 자동 동기화 OFF"))}).catch(e=>{account='';message(L_drive_sync_js.error(e.message),true)}).finally(()=>{working=false;ui();if(account&&config.auto)schedule()})}
+ function connect(){if(working||!sdkReady)return;inventory=null;working=true;policy.stop();ui();message(L_drive_sync_js.t("Google 계정 연결 중…"),false,L_drive_sync_js.t("Google 계정 연결 중…"));D.connect(clientId()).then(async sub=>{if(account!==sub){downloads.clear();firstReview=null;firstBackup=false;}capturedAtStartup=false;account=sub;config.account=sub;config.lastAccount=sub;config.clientId=clientId();await C.metaPut(CONFIG,config);message(config.auto?L_drive_sync_js.t("Google 연결 완료 · 자동 동기화를 시작합니다."):L_drive_sync_js.t("Google 연결 완료 · 자동 동기화 OFF"))}).catch(e=>{account='';message(L_drive_sync_js.error(e.message),true)}).finally(()=>{working=false;ui();if(account&&config.auto)schedule()})}
  async function disconnect(){if(working||applying)return;relinquish();clearTimeout(applyTimer);await D.clear();config.lastAccount=account||config.account;account='';pending=false;firstReview=null;firstBackup=false;downloads.clear();delete config.account;await C.metaPut(CONFIG,config);message(L_drive_sync_js.t("이 기기의 연결을 해제했습니다. 학습 기록과 Drive 데이터는 유지됩니다."));ui()}
  const cacheKey=()=> 'driveDownloads:'+clientId()+':'+account;
  async function readRemote(files){
@@ -59,7 +113,14 @@ var L_drive_sync_js=globalThis.I18n||{t:(s,v)=>v?s.replace(/\{(\w+)\}/g,(m,k)=>v
   try{await lock(async()=>{
    let state=await C.exclusive(()=>captureState()),previouslyInitialized=!!state.v2Initialized;
    if(!manual&&reason==='startup'&&state.v2Initialized&&Date.now()-(state.lastAttempt||state.lastCycle||0)<300000)return;
-   state.lastAttempt=Date.now();await C.metaPut(stateKey(),state);const head=await D.head();if(E('driveMetrics'))E('driveMetrics').textContent=L_drive_sync_js.t("Google Drive 누적 요청 · ")+head.stats.map(r=>({list:L_drive_sync_js.t("목록"),download:L_drive_sync_js.t("다운로드"),upload:L_drive_sync_js.t("업로드"),delete:L_drive_sync_js.t("정리")}[r.kind]||r.kind)+' '+r.count+L_drive_sync_js.t("회")).join(' · ');
+   state.lastAttempt=Date.now();await C.metaPut(stateKey(),state);const head=await D.head();
+   if(head.resetAt&&FirstSync.trusted(state)&&(state.remoteRevision||0)<head.resetAt){
+    config.auto=config.autoV2=false;relinquish();clearTimeout(applyTimer);
+    await resetJournal();await C.metaPut(CONFIG,config);broadcastControl();
+    message(L_drive_sync_js.t('다른 기기에서 클라우드 데이터를 삭제했습니다. 다시 올리려면 수동으로 동기화하세요.'));
+    waitingFirst=true;return;
+   }
+   if(E('driveMetrics'))E('driveMetrics').textContent=L_drive_sync_js.t("Google Drive 누적 요청 · ")+head.stats.map(r=>({list:L_drive_sync_js.t("목록"),download:L_drive_sync_js.t("다운로드"),upload:L_drive_sync_js.t("업로드"),delete:L_drive_sync_js.t("정리")}[r.kind]||r.kind)+' '+r.count+L_drive_sync_js.t("회")).join(' · ');
    const force=Date.now()-(state.lastScan||0)>=1800000;
    if(!FirstSync.trusted(state)||!state.v2Initialized||head.revision!==state.remoteRevision||force){
     message(L_drive_sync_js.t("다른 기기의 변경 기록을 확인하고 있습니다…"),false,L_drive_sync_js.t("다른 기기의 변경 확인 중…"));const result=await D.manifest(force||!FirstSync.trusted(state)),m=result.manifest,files=[m.snapshot,...Object.values(m.devices).map(d=>d.file)].filter(Boolean),remote=await readRemote(files),checkpoint=m.snapshot?await S.decode(downloads.get(m.snapshot.id).text):[];
@@ -83,6 +144,8 @@ var L_drive_sync_js=globalThis.I18n||{t:(s,v)=>v?s.replace(/\{(\w+)\}/g,(m,k)=>v
  async function controls(){const saved=await C.metaGet(CONFIG);if(!saved)return;if(saved.account!==config.account){relinquish();account='';pending=false;firstReview=null;firstBackup=false;config=saved;message(L_drive_sync_js.t("연결 정보가 다른 창에서 변경됐습니다. 앱을 새로고침해 주세요."));ui();return}const changed=(saved.autoV2!==false)!==config.auto;config={...config,...saved};if(changed){config.auto=saved.autoV2!==false;schedule()}ui()}
  function broadcastControl(){try{localStorage.setItem('aka.drive.control',crypto.randomUUID())}catch{}}
  async function init(){
+ if(E('driveStorage')){E('driveMeasure').onclick=measure;E('driveErase').onclick=erase}
+
  if(E('driveFirstApprove')){E('driveFirstApprove').onclick=approveFirst;E('driveFirstRefresh').onclick=()=>sync(true,'first-review');E('driveFirstLocalBackup').onclick=()=>exportFirst('local');E('driveFirstCloudBackup').onclick=()=>exportFirst('cloud')}E('driveConnect').onclick=connect;E('driveDisconnect').onclick=disconnect;E('driveRecovery').onclick=recover;E('driveAuto').onchange=async()=>{config.auto=config.autoV2=E('driveAuto').checked;try{await C.metaPut(CONFIG,config);broadcastControl();schedule()}catch(e){message(L_drive_sync_js.error(e.message),true)}ui()};window.addEventListener('aka-user-data-changed',e=>{if(applying)return;if(e.detail?.kind==='records')policy.notify('records');else if(e.detail?.kind==='position'){policy.notify('position');C.exclusive(()=>recordLocalChange()).catch(e=>message(L_drive_sync_js.t("전송 대기 기록 저장 실패: ")+L_drive_sync_js.error(e.message),true))}});for(const event of ['pointerdown','keydown','input','scroll'])document.addEventListener?.(event,()=>{lastActivity=Date.now();policy.activity()},{capture:true,passive:true});document.addEventListener?.('visibilitychange',()=>{if(document.visibilityState==='visible'){controls().then(()=>elect()).catch(()=>{});if(pending)queueApply()}else relinquish()});window.addEventListener('online',async()=>{await restore();schedule();ui()});window.addEventListener('offline',()=>{message(L_drive_sync_js.t("오프라인 · 변경 사항은 기기에 보관합니다."));ui()});setInterval(()=>elect(),30000);window.addEventListener('storage',e=>{if(e.key==='aka.drive.control')controls().catch(()=>{})});setInterval(async()=>{await controls();if(account){const state=await C.metaGet(stateKey());if(state){const known=new Set(state.known||[]);queuedChanges=state.ops.filter(o=>!known.has(o.id)).length;if(!leader&&state.v2Initialized&&queuedChanges===0)policy.ackLocal()}const saved=await C.metaGet(CONFIG);if(saved?.lastSync)config.lastSync=saved.lastSync}ui()},15000);
   try{config=await C.metaGet(CONFIG)||{};config.auto=config.autoV2!==false;await C.metaPut(CONFIG,config);recovery=!!await C.metaGet('driveRecovery');await restore();if(account){firstReview=await C.metaGet(reviewKey())||null;firstBackup=!!await C.metaGet(backupKey());reviewItems()}if(!account)message(recovery?L_drive_sync_js.t("적용 전 데이터 복구를 먼저 실행하세요."):config.account?L_drive_sync_js.t("인증이 만료됐거나 확인이 필요합니다. Google 재연결을 눌러 주세요."):L_drive_sync_js.t("Google 로그인 후 자동으로 동기화합니다."))}catch(e){message(L_drive_sync_js.error(e.message),true)}initializing=false;ui();prepare();if(account&&config.auto)schedule()
  }

@@ -47,7 +47,7 @@
   }
   x.fill();
  }
- function paint(c,strokes,hide=()=>false){const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.lineCap=x.lineJoin='round';for(const s of strokes){if(hide(s.color))continue;x.strokeStyle=x.fillStyle=ink[s.color];if(s.widths){variable(x,s,c.width,c.height);continue}x.lineWidth=Math.max(.5,s.size*c.width);x.beginPath();if(s.points.length===1){x.arc(s.points[0][0]*c.width,s.points[0][1]*c.height,x.lineWidth/2,0,Math.PI*2);x.fill()}else{for(let i=0;i<s.points.length;i++){const p=s.points[i];x[i?'lineTo':'moveTo'](p[0]*c.width,p[1]*c.height)}x.stroke()}}}
+ function paint(c,strokes,hide=()=>false,inverted=root.ImageReadability?.inverted){const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.lineCap=x.lineJoin='round';for(const s of strokes){if(hide(s.color))continue;x.strokeStyle=x.fillStyle=inverted&&s.color==='black'?'#ffffff':ink[s.color];if(s.widths){variable(x,s,c.width,c.height);continue}x.lineWidth=Math.max(.5,s.size*c.width);x.beginPath();if(s.points.length===1){x.arc(s.points[0][0]*c.width,s.points[0][1]*c.height,x.lineWidth/2,0,Math.PI*2);x.fill()}else{for(let i=0;i<s.points.length;i++){const p=s.points[i];x[i?'lineTo':'moveTo'](p[0]*c.width,p[1]*c.height)}x.stroke()}}}
  function segment(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
  function hit(s,p,width,height){const convert=p=>[p[0]*width,p[1]*height],point=convert(p);return s.points.some((v,i)=>segment(point,convert(v),convert(s.points[Math.max(0,i-1)]))<=12+(inkWidth(s,i,width)+inkWidth(s,Math.max(0,i-1),width))/4)}
  root.NoteDrawing={valid,paint,hit,pressureGain,append,variable};
