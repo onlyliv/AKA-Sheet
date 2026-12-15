@@ -5035,8 +5035,8 @@
     "en": "Discard unsaved note changes?",
     "ja": "未保存のメモの変更を破棄しますか？"
   },
-  "한 번 더 뒤로 가면 초기 화면으로 이동합니다.": {
-    "en": "Go back again to return to the home screen.",
-    "ja": "もう一度戻るとホーム画面に移動します。"
+  "초기 화면으로": {
+    "en": "Back to home",
+    "ja": "ホームに戻る"
   }
 }

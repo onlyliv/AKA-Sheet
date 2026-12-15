@@ -211,14 +211,9 @@ globalThis.ReaderSync={async refresh(){if(busy)return;const annotationsChanged=a
 function androidReaderBack(home,t,mirrors){
  if(!/Android/i.test(globalThis.navigator?.userAgent||'')||
     !(navigator.standalone||globalThis.matchMedia?.('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches))return;
- const key='akaReaderBack', hint=document.createElement('div');
- hint.id='readerBackHint';
- hint.setAttribute('role','status');
- hint.hidden=true;
- document.body.append(hint);
+ const key='akaReaderBack', button=$('readerHome');
  document.documentElement.classList.add('android-reader');
- let until=0,timer,returning=false;
- function reset(){clearTimeout(timer);until=0;hint.hidden=true}
+ let returning=false;
  function dismiss(){
   const dialog=document.querySelector('dialog[open]:focus-within')||document.querySelector('dialog[open]');
   if(dialog){
@@ -244,32 +239,37 @@ function androidReaderBack(home,t,mirrors){
  window.addEventListener('popstate',event=>{
   if(event.state?.[key]){returning=false;return}
   if(home.hidden===false||returning)return;
-  const dismissed=dismiss();
-  if(!dismissed&&performance.now()<until){
-   reset();
-   home.hidden=false;
-   mirrors.forEach(update=>update());
-   $('viewport').inert=true;
-   globalThis.readerWake?.stop?.();
-   const label=$('welcomeDemo').querySelector('span');
-   label.dataset.i18nText='이어서 읽기';
-   label.textContent=t('이어서 읽기');
-   return;
-  }
-  // Reuse the same entry, including on consecutive system gestures without a tap.
+  // Restore the reader entry without growing history on every gesture.
   returning=true;
   history.forward();
-  reset();
-  if(dismissed)return;
-  hint.textContent=t('한 번 더 뒤로 가면 초기 화면으로 이동합니다.');
-  hint.hidden=false;
-  until=performance.now()+2000;
-  timer=setTimeout(reset,2000);
+  dismiss();
  });
- document.addEventListener('visibilitychange',reset);
- document.addEventListener('click',reset,true);
+ async function goHome(event){
+  event.preventDefault();
+  if(!home.hidden||returning)return;
+  if(globalThis.DrawingMode?.active()&&await DrawingMode.close()===false)return;
+  if(globalThis.Notes?.isEditing()){
+   if(!Notes.isChoosing()&&!confirm(t('저장하지 않은 메모 편집을 취소할까요?')))return;
+   $('noteCancel').click();
+  }
+  globalThis.Highlights?.cancel();
+  globalThis.ReaderSelection?.clear();
+  if(!$('bookOpenMenu').hidden)$('openBook').click();
+  home.hidden=false;
+  button.hidden=true;
+  mirrors.forEach(update=>update());
+  $('viewport').inert=true;
+  globalThis.readerWake?.stop?.();
+  const label=$('welcomeDemo').querySelector('span');
+  label.dataset.i18nText='이어서 읽기';
+  label.textContent=t('이어서 읽기');
+  if(history.state?.[key])history.back();
+ }
+ button.onclick=goHome;
+ const brand=document.querySelector('.brand-row .brand');
+ if(brand)brand.onclick=goHome;
  return ()=>{
-  reset();
+  button.hidden=false;
   if(!history.state?.[key])history.pushState({...history.state,[key]:true},'');
  };
 }

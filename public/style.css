@@ -411,4 +411,6 @@ body[data-ui-layout="mobile"] #mobilePanel-sheet .sheet-actions button{
 body[data-ui-layout="mobile"] #mobilePanel-sheet #highlightMenu:not(:has(#highlightRegion)):has(#highlightStatus:empty){display:none}
 body[data-ui-layout="mobile"] #mobilePanel-sheet #highlightMenu .reader-entry-actions:not(:has(button)){display:none}
 html.android-reader,html.android-reader body,html.android-reader #viewport{overscroll-behavior-x:contain}
-#readerBackHint{position:fixed;z-index:99999;bottom:calc(24px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;padding:10px 16px;border-radius:16px;background:#222e;color:white;font-size:14px;pointer-events:none;text-align:center}
+#readerHome:not([hidden]){display:grid;place-items:center;width:36px;height:36px;flex:none;padding:0;color:inherit}
+html.android-reader body[data-ui-layout="pc"] .brand-row:has(#readerHome:not([hidden])){grid-template-columns:minmax(0,1fr) 36px 32px}
+@media(max-width:390px){html.android-reader body[data-ui-layout="mobile"] .brand-row:has(#readerHome:not([hidden])) .brand span{display:none}}

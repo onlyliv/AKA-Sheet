@@ -1,5 +1,6 @@
 /* Release history is backfilled from the development conversation before 0.9.0. */
-const APP_RELEASE={version:'1.18.1-beta.1',history:[
+const APP_RELEASE={version:'1.18.2-beta.1',history:[
+ {version:'1.18.2-beta.1',date:'2026-12-15',kind:'Android 독서 화면 유지',changes:['열람 중 뒤로 가기를 반복해도 책을 유지하고 메뉴의 홈 버튼으로 초기 화면에 돌아갑니다.']},
  {version:'1.18.1-beta.1',date:'2026-12-15',kind:'Android 뒤로 가기',changes:['설치형 앱에서 뒤로 가기를 두 번 실행하면 초기 화면으로 돌아갑니다.']},
  {version:'1.18.0-beta.1',date:'2026-12-15',kind:'이미지 묶음 EPUB 읽기',changes:['한 본문에 여러 장의 스캔 이미지를 모은 EPUB을 페이지별로 열고 필요한 이미지만 불러옵니다.']},
  {version:'1.17.1-beta.1',date:'2026-12-14',kind:'모바일 페이지 번호 입력',changes:['숫자 입력 중 화면 높이가 변경되어도 페이지 번호 입력을 유지합니다.']},
