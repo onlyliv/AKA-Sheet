@@ -18,9 +18,7 @@
 | [Light](https://github.com/onlyliv/AKA-Sheet/tree/Light) | **1.2.2** · 기존 공개판 소스 보존, 로컬 저장 지원 |
 | [beta/google-drive-sync](https://github.com/onlyliv/AKA-Sheet/tree/beta/google-drive-sync) | Drive 기능 개발 및 검증 |
 
-책을 읽고 로컬에 저장할 때는 로그인할 필요가 없습니다. 정식판에서 Google Drive 동기화를 사용하려면 설정 → 저장 데이터 관리에서 Google 계정만 연결하세요. 기존 1.20.1 연결은 한 번 다시 승인하세요. Google OAuth 테스트 상태에서는 등록된 계정만 연결됩니다. [연결 안내](docs/GOOGLE-DRIVE-BETA.md) · [데이터 처리](docs/PRIVACY.md)
-
-**기존 사용자**는 [이전 공개 앱](https://akai-sheet-beta-local-7k29.g-flow.chatgpt.site/)에서 데이터를 내보낸 뒤 새 주소에서 불러오세요. [비공개 베타](https://aka-sheet-drive-beta-7k29.g-flow.chatgpt.site/)와 정식판도 브라우저 저장소가 서로 다릅니다. 같은 Google 계정으로 두 버전의 자동 동기화를 동시에 사용하지 마세요. 기존 PWA는 백업 후 새 주소에서 다시 설치하세요.
+책을 읽고 로컬에 저장할 때는 로그인할 필요가 없습니다. 정식판에서 Google Drive 동기화를 사용하려면 설정 → 저장 데이터 관리에서 Google 계정만 연결하세요. [연결 안내](docs/GOOGLE-DRIVE-BETA.md) · [데이터 처리](docs/PRIVACY.md)
 
 UI 언어는 **설정 → 메뉴 UI → 앱 표시 언어**에서 선택하며 다음 앱 실행부터 적용됩니다. OCR·번역·사전 언어와 독립적이고, 기존 책·메모·단어장 내용은 번역하거나 변경하지 않습니다. [i18n 구조와 검증](docs/I18N.md)
 
