@@ -5,7 +5,10 @@ class LocalEpub {
  static path(base,ref){try{const u=new URL(ref,'https://epub.invalid/'+base);if(u.origin!=='https://epub.invalid')return null;return decodeURIComponent(u.pathname.slice(1))}catch{return null}}
  static async load(file){const zip=await JSZip.loadAsync(await file.arrayBuffer());const read=async p=>{const f=zip.file(p);if(!f)throw Error(L_epub_js.t("EPUB 파일 구성요소가 없습니다: ")+p);return f.async('string')};const parse=s=>{const d=new DOMParser().parseFromString(s,'application/xml');if(d.querySelector('parsererror'))throw Error(L_epub_js.t("EPUB 문서 형식이 올바르지 않습니다."));return d};const container=parse(await read('META-INF/container.xml'));const root=container.getElementsByTagNameNS('*','rootfile')[0]?.getAttribute('full-path');if(!root)throw Error(L_epub_js.t("EPUB 목차를 찾을 수 없습니다."));if(zip.file('META-INF/encryption.xml')){const enc=parse(await read('META-INF/encryption.xml'));const algs=[...enc.getElementsByTagNameNS('*','EncryptionMethod')].map(x=>x.getAttribute('Algorithm'));if(algs.some(a=>!['http://www.idpf.org/2008/embedding','http://ns.adobe.com/pdf/enc#RC'].includes(a)))throw Error(L_epub_js.t("DRM으로 보호된 EPUB은 열 수 없습니다. DRM 없는 EPUB을 사용해 주세요."))}
  const opf=parse(await read(root)),items=new Map(),types={};for(const i of opf.getElementsByTagNameNS('*','item')){const p=this.path(root,i.getAttribute('href'));items.set(i.getAttribute('id'),p);types[p]=i.getAttribute('media-type')}
- const chapters=[...opf.getElementsByTagNameNS('*','itemref')].map(i=>items.get(i.getAttribute('idref'))).filter(p=>p&&/xhtml|html/.test(types[p]));if(!chapters.length)throw Error(L_epub_js.t("읽을 수 있는 EPUB 본문이 없습니다."));return this.paginate(zip,chapters,types)}
+ const chapters=[...opf.getElementsByTagNameNS('*','itemref')].map(i=>items.get(i.getAttribute('idref'))).filter(p=>p&&/xhtml|html/.test(types[p]));if(!chapters.length)throw Error(L_epub_js.t("읽을 수 있는 EPUB 본문이 없습니다."));const book=await this.paginate(zip,chapters,types);
+ const spine=opf.getElementsByTagNameNS('*','spine')[0];
+ book.pageDirection=spine?.getAttribute('page-progression-direction')==='rtl'?'rtl':'ltr';
+ return book}
  // Inspect only markup, never decode scans while constructing the page index.
  static async paginate(zip,spine,types){
   const chapters=[],scans=[],starts=[];
