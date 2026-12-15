@@ -5054,9 +5054,5 @@
   "자동 (우 → 좌)": {
     "en": "Auto (R → L)",
     "ja": "自動 (右 → 左)"
-  },
-  "Drive 연결을 위해 ChatGPT로 로그인": {
-    "en": "Sign in with ChatGPT to connect Drive",
-    "ja": "Drive 連携のため ChatGPT にログイン"
   }
 }
