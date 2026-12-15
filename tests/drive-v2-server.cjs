@@ -11,4 +11,26 @@ try{const before=await data('manifest',{force:false});clock+=86400000;await data
 // A long-offline edit based on the pre-compaction version survives as a conflict.
 const offline={id:'offline-edit',group:'marks',entity:'mark',time:2,parents:['op1'],value:mark('red')},text=await S.encode([offline]);await data('push',{device:'device-b',batch:'offline-batch',seq:1,text,hash:await digest(text)});const next=await data('manifest',{force:false}),ops=await S.decode(files.get(next.manifest.snapshot.id).text);for(const d of Object.values(next.manifest.devices))ops.push(...await S.decode(files.get(d.file.id).text));assert.equal((await S.project(S.join([],ops))).data.marks.length,2,'old device cannot replace newer edit');
 const cloud=JSON.stringify([...files]);failWrite=true;clock+=300000;await assert.rejects(data('push',{...lastBatch,batch:'failure',seq:9}),/network fail/);assert.equal(JSON.stringify([...files]),cloud);failWrite=false;
+// A fresh server sees the daily index after both journal slots rotated.
+for(const seq of [9,10]){
+  clock+=300000;
+  const op={...first,id:'op'+(seq+1),time:clock,parents:[prior],value:mark('green')};
+  journal.push(op);prior=op.id;
+  const text=await S.encode(S.compact(journal,true));
+  await data('push',{device:'device-a',batch:'rotate-'+seq,seq,text,hash:await digest(text)});
+}
+const resetCache=()=>db.exec('UPDATE drive_sync_accounts SET manifest=NULL,scanned_at=0');
+resetCache();
+const originalFiles=JSON.stringify([...files]);
+const restored=(await data('manifest')).manifest;
+const latest=restored.devices['device-a'];
+assert.equal(latest.seq,10);
+assert.equal(latest.file.id,after.manifest.devices['device-a'].file.id);
+assert.equal(latest.file.hash,await digest(files.get(latest.file.id).text));
+assert.equal(restored.devices['device-b'].seq,1);
+assert.equal(JSON.stringify([...files]),originalFiles);
+resetCache();
+files.get(restored.snapshot.id).text+=' ';
+await assert.rejects(data('manifest'),e=>e.status===409);
+assert.equal(db.prepare('SELECT manifest FROM drive_sync_accounts').get().manifest,null);
 console.log('drive-v2-server: idle zero Drive calls, legacy migration, bounded device slots, idempotency, safe compaction, old device conflicts and failed-write preservation passed');}finally{Date.now=originalNow;db.close()}})().catch(e=>{console.error(e);process.exitCode=1});

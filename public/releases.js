@@ -1,5 +1,6 @@
 /* Release history is backfilled from the development conversation before 0.9.0. */
-const APP_RELEASE={version:'1.21.0',history:[
+const APP_RELEASE={version:'1.21.1',history:[
+ {version:'1.21.1',date:'2026-12-15',kind:'Drive 연결 복구',changes:['첫 연결 시 최신 기기별 변경 기록을 확인한 뒤 전체 데이터를 검증하도록 수정했습니다.']},
  {version:'1.21.0',date:'2026-12-15',kind:'Google 계정 연결',changes:['ChatGPT 로그인 없이 Google 계정만으로 Drive를 연결할 수 있습니다. 기존 연결은 한 번 다시 승인해 주세요.']},
  {version:'1.20.1',date:'2026-12-15',kind:'정식판',changes:['Google Drive 동기화, 펜 필압, 책 방향 자동 인식과 모바일 페이지 표시를 정식판에 적용했습니다.']},
  {version:'1.20.1-beta.1',date:'2026-12-15',kind:'모바일 페이지 표시',changes:['메뉴를 펼친 상태에서도 상단에 현재 페이지와 전체 페이지 수를 표시합니다.']},
