@@ -1,6 +1,6 @@
 # AKA Sheet · 설계와 문제 해결
 
-[앱 체험](https://akai-sheet-beta-local-7k29.g-flow.chatgpt.site/) · [프로젝트 소개](../README.md) · [개발 이력](../public/releases.js)
+[앱 체험](https://aka-sheet.g-flow.chatgpt.site/) · [프로젝트 소개](../README.md) · [개발 이력](../public/releases.js)
 
 ## 출발점과 목표
 

@@ -771,11 +771,11 @@
     "en": "Invalid Drive file list response",
     "ja": "Drive一覧の応答エラー"
   },
-  "베타 동기화 파일 한도(1,000개)에 도달했습니다. 기존 데이터는 보존됩니다.": {
+  "동기화 파일 한도(1,000개)에 도달했습니다. 기존 데이터는 보존됩니다.": {
     "en": "Beta sync file limit (1,000) reached. Existing data is preserved.",
     "ja": "ベータ同期のファイル上限（1,000件）です。既存データは保持されます。"
   },
-  "베타 동기화 전체 용량 한도(50MB)에 도달했습니다.": {
+  "동기화 전체 용량 한도(50MB)에 도달했습니다.": {
     "en": "Beta sync total size limit (50 MB) reached.",
     "ja": "ベータ同期の合計容量上限（50MB）です。"
   },
@@ -903,7 +903,7 @@
     "en": "File is being updated. Checking again next cycle.",
     "ja": "ファイルを更新中です。次の周期で再確認します。"
   },
-  "베타 동기화 용량 한도 초과": {
+  "동기화 용량 한도 초과": {
     "en": "Beta sync size limit exceeded",
     "ja": "ベータ同期の容量上限を超えました"
   },
@@ -1371,8 +1371,8 @@
     "en": "Not a valid ZIP file.",
     "ja": "正しいZIPファイルではありません。"
   },
-  "이번 베타는 ZIP64를 지원하지 않습니다. 일반 ZIP으로 나누어 주세요.": {
-    "en": "ZIP64 is not supported in this beta. Split into standard ZIP files.",
+  "ZIP64를 지원하지 않습니다. 일반 ZIP으로 나누어 주세요.": {
+    "en": "ZIP64 is not supported. Split into standard ZIP files.",
     "ja": "このベータはZIP64に未対応です。通常のZIPに分割してください。"
   },
   "분할 ZIP은 지원하지 않습니다.": {
@@ -2699,9 +2699,9 @@
     "en": "Delete this entry?",
     "ja": "この項目を削除しますか？"
   },
-  "AKA Sheet β · Drive 동기화": {
-    "en": "AKA Sheet β · Drive sync",
-    "ja": "AKA Sheet β · Drive同期"
+  "AKA Sheet": {
+    "en": "AKA Sheet",
+    "ja": "AKA Sheet"
   },
   "앱 기동 상태": {
     "en": "App startup status",
@@ -3507,9 +3507,9 @@
     "en": "Refresh data summary",
     "ja": "データの要約を更新"
   },
-  "Google Drive 동기화 β": {
-    "en": "Google Drive sync β",
-    "ja": "Google Drive同期 β"
+  "Google Drive 동기화": {
+    "en": "Google Drive sync",
+    "ja": "Google Drive同期"
   },
   "연결 해제": {
     "en": "Disconnect",
@@ -5054,5 +5054,9 @@
   "자동 (우 → 좌)": {
     "en": "Auto (R → L)",
     "ja": "自動 (右 → 左)"
+  },
+  "Drive 연결을 위해 ChatGPT로 로그인": {
+    "en": "Sign in with ChatGPT to connect Drive",
+    "ja": "Drive 連携のため ChatGPT にログイン"
   }
 }

@@ -8,17 +8,19 @@
 
 일본어 한자 학습서의 빨간 정답을 디지털 적색 시트로 가리고 싶다는 필요에서 시작했습니다. PDF·EPUB·이미지 위에서 색상 숨김, OCR, 번역, 형광펜, 메모, 사전, 단어장으로 학습을 이어갈 수 있도록 확장한 개인 프로젝트입니다.
 
-**[공개 앱 체험하기](https://akai-sheet-beta-local-7k29.g-flow.chatgpt.site/)** · [설계와 문제 해결](docs/PORTFOLIO.md) · [버전 이력](public/releases.js)
+**[AKA Sheet 실행](https://aka-sheet.g-flow.chatgpt.site/)** · **[Light 실행](https://aka-sheet-light.g-flow.chatgpt.site/)** · [설계와 문제 해결](docs/PORTFOLIO.md) · [버전 이력](public/releases.js)
 
 ## 소스와 웹앱
 
 | 구분 | 버전 및 기능 |
 |---|---|
-| `main` | **1.20.1-beta.1** · Google Drive 동기화 및 인증, 펜 필압, 책 방향 자동 인식, 모바일 페이지 표시 |
+| `main` | **1.20.1** · Google Drive 동기화 및 인증, 펜 필압, 책 방향 자동 인식, 모바일 페이지 표시 |
 | [Light](https://github.com/onlyliv/AKA-Sheet/tree/Light) | **1.2.2** · 기존 공개판 소스 보존, 로컬 저장 지원 |
 | [beta/google-drive-sync](https://github.com/onlyliv/AKA-Sheet/tree/beta/google-drive-sync) | Drive 기능 개발 및 검증 |
 
-공개 앱은 기존 배포본입니다. 최신 기능은 [접근이 제한된 테스트 앱](https://aka-sheet-drive-beta-7k29.g-flow.chatgpt.site/)에서 검증하고 있습니다. 두 주소의 브라우저 저장소는 분리됩니다. [Google Drive 연결 안내](docs/GOOGLE-DRIVE-BETA.md)
+책을 읽고 로컬에 저장할 때는 로그인할 필요가 없습니다. 정식판에서 Google Drive 동기화를 사용하려면 설정 → 저장 데이터 관리에서 ChatGPT 로그인 후 Google 계정을 연결하세요. Google OAuth 테스트 상태에서는 등록된 계정만 연결됩니다. [연결 안내](docs/GOOGLE-DRIVE-BETA.md) · [데이터 처리](docs/PRIVACY.md)
+
+**기존 사용자**는 [이전 공개 앱](https://akai-sheet-beta-local-7k29.g-flow.chatgpt.site/)에서 데이터를 내보낸 뒤 새 주소에서 불러오세요. [비공개 베타](https://aka-sheet-drive-beta-7k29.g-flow.chatgpt.site/)와 정식판도 브라우저 저장소가 서로 다릅니다. 같은 Google 계정으로 두 버전의 자동 동기화를 동시에 사용하지 마세요. 기존 PWA는 백업 후 새 주소에서 다시 설치하세요.
 
 UI 언어는 **설정 → 메뉴 UI → 앱 표시 언어**에서 선택하며 다음 앱 실행부터 적용됩니다. OCR·번역·사전 언어와 독립적이고, 기존 책·메모·단어장 내용은 번역하거나 변경하지 않습니다. [i18n 구조와 검증](docs/I18N.md)
 
@@ -32,7 +34,7 @@ UI 언어는 **설정 → 메뉴 UI → 앱 표시 언어**에서 선택하며 �
 
 ## 빠르게 체험하기
 
-1. [앱을 열고](https://akai-sheet-beta-local-7k29.g-flow.chatgpt.site/) 기본 예제를 확인합니다. 책 파일 없이 시트 기능을 시험할 수 있습니다.
+1. [앱을 열고](https://aka-sheet.g-flow.chatgpt.site/) 기본 예제를 확인합니다. 책 파일 없이 시트 기능을 시험할 수 있습니다.
 2. 학습 시트에서 빨강을 선택하고 **색상 숨기기**를 눌러 빨간 정답을 가립니다.
 3. 본인의 PDF·DRM 없는 EPUB·이미지·이미지 ZIP/폴더를 열어 학습합니다.
 4. **영역 선택**에서 OCR·형광펜·메모·번역·사전·단어장으로 이어갑니다. 각 모델·사전 데이터의 준비 여부와 기기 지원에 따라 사용할 수 있는 기능이 다릅니다.

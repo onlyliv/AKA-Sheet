@@ -1,5 +1,6 @@
 /* Release history is backfilled from the development conversation before 0.9.0. */
-const APP_RELEASE={version:'1.20.1-beta.1',history:[
+const APP_RELEASE={version:'1.20.1',history:[
+ {version:'1.20.1',date:'2026-12-15',kind:'정식판',changes:['Google Drive 동기화, 펜 필압, 책 방향 자동 인식과 모바일 페이지 표시를 정식판에 적용했습니다.']},
  {version:'1.20.1-beta.1',date:'2026-12-15',kind:'모바일 페이지 표시',changes:['메뉴를 펼친 상태에서도 상단에 현재 페이지와 전체 페이지 수를 표시합니다.']},
  {version:'1.20.0-beta.1',date:'2026-12-15',kind:'페이지 표시와 책 방향',changes:['모바일 메뉴를 접으면 현재 페이지와 전체 페이지를 표시합니다.','EPUB과 PDF의 책 방향을 자동으로 읽고 수동 설정을 책별로 기억합니다.']},
  {version:'1.19.0-beta.1',date:'2026-12-15',kind:'펜 필압 지원',changes:['그리기 모드와 그리기 메모에서 펜 필압으로 선 굵기를 조절합니다. 메뉴 UI에서 민감도를 변경할 수 있습니다.']},
