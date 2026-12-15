@@ -415,8 +415,8 @@ html.android-reader,html.android-reader body,html.android-reader #viewport{overs
 html.android-reader body[data-ui-layout="pc"] .brand-row:has(#readerHome:not([hidden])){grid-template-columns:minmax(0,1fr) 36px 32px}
 @media(max-width:390px){html.android-reader body[data-ui-layout="mobile"] .brand-row:has(#readerHome:not([hidden])) .brand span{display:none}}
 #foldPages{display:none}
-body[data-ui-layout="mobile"].menu-collapsed .page-ready #status{display:none}
-body[data-ui-layout="mobile"].menu-collapsed .page-ready #foldPages{display:block;flex:1 0 auto;padding:0 6px 0 14px;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums;color:var(--ui-muted,#68715f)}
+body[data-ui-layout="mobile"] .page-ready #status{display:none}
+body[data-ui-layout="mobile"] .page-ready #foldPages{display:block;flex:1 0 auto;padding:0 6px 0 14px;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums;color:var(--ui-muted,#68715f)}
 #foldCurrent{font-size:17px;color:var(--ui-ink,#303d35)}
-body[data-ui-layout="mobile"].menu-collapsed .reader-topbar .drive-sidebar-status{min-width:0;flex-shrink:1}
-@media(max-width:359px){body[data-ui-layout="mobile"].menu-collapsed .page-ready #foldPages{padding-left:8px;font-size:12px}#foldCurrent{font-size:14px}}
+body[data-ui-layout="mobile"] .reader-topbar .drive-sidebar-status{min-width:0;flex-shrink:1}
+@media(max-width:359px){body[data-ui-layout="mobile"] .page-ready #foldPages{padding-left:8px;font-size:12px}#foldCurrent{font-size:14px}}
