@@ -1,5 +1,6 @@
 /* Release history is backfilled from the development conversation before 0.9.0. */
-const APP_RELEASE={version:'1.21.1',history:[
+const APP_RELEASE={version:'1.22.0',history:[
+ {version:'1.22.0',date:'2026-12-15',kind:'체험용 학습지',changes:['첫 화면을 간소화하고 학습 시트, 문장 읽기, 형광펜과 필기를 연습하는 세 장의 학습지를 추가했습니다.']},
  {version:'1.21.1',date:'2026-12-15',kind:'Drive 연결 복구',changes:['첫 연결 시 최신 기기별 변경 기록을 확인한 뒤 전체 데이터를 검증하도록 수정했습니다.']},
  {version:'1.21.0',date:'2026-12-15',kind:'Google 계정 연결',changes:['ChatGPT 로그인 없이 Google 계정만으로 Drive를 연결할 수 있습니다. 기존 연결은 한 번 다시 승인해 주세요.']},
  {version:'1.20.1',date:'2026-12-15',kind:'정식판',changes:['Google Drive 동기화, 펜 필압, 책 방향 자동 인식과 모바일 페이지 표시를 정식판에 적용했습니다.']},
