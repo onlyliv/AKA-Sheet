@@ -425,3 +425,40 @@ body[data-ui-layout="mobile"] .reader-topbar .drive-sidebar-status{min-width:0;f
 #driveStorage button{flex:1 1 155px;min-height:42px}
 #driveErase{color:var(--ui-accent,#a83c35);border-color:currentColor;background:transparent}
 body[data-ui-layout="mobile"] #settingsPanel-data details:not([hidden]){display:block}
+
+/* Shared pen and highlighter toolbar */
+#drawingTools{width:min(562px,calc(100vw - 20px));container-type:inline-size}
+#drawingTools .drawing-tools-heading{gap:5px}
+#drawingToolsMove{display:flex;align-items:center;gap:6px;text-align:start;min-width:0}
+#drawingToolName{overflow-wrap:anywhere}
+#drawingModeStatus{margin:0 0 0 auto;color:var(--ui-muted,#616e62);text-align:end}
+#drawingModeStatus[data-error=true]{color:var(--ui-accent,#aa3933)}
+#drawingDone{flex:none;background:#a83c35;color:#fff;border-color:#a83c35}
+#drawingTools .drawing-tools-controls{display:flex;justify-content:space-between;flex-wrap:nowrap;gap:6px}
+.ink-tools,.ink-settings,#drawingTools .note-inks{display:flex;align-items:center;gap:4px}
+.ink-tools button{display:grid;place-items:center;padding:0;width:38px;height:38px;min-height:0}
+.ink-tools svg{width:21px;height:21px}
+.ink-tools:first-child button{border-color:transparent}
+.ink-tools:first-child button[aria-pressed=true]{background:var(--ui-rose,#f7e6e2);border-color:var(--ui-accent,#ab3933);color:var(--ui-accent,#ab3933)}
+#drawingTools .note-inks{border-left:1px solid var(--ui-line,#dadfd5);padding-left:10px;gap:10px;min-height:34px}
+#drawingTools .note-inks button{border-radius:50%;width:23px;height:23px;padding:0}
+#drawingTools [hidden]{display:none!important}
+#drawingTools:not([data-tool=pen]) [data-drawing-color=red]{background:#df5146}
+#drawingTools:not([data-tool=pen]) [data-drawing-color=green]{background:#42965b}
+#drawingTools:not([data-tool=pen]) [data-drawing-color=blue]{background:#3977d5}
+#drawingTools select{height:36px;min-width:0;max-width:82px;font-size:12px;padding:3px}
+#drawingHint{font-size:11px;line-height:1.4;color:var(--ui-muted,#616e62);margin:6px 0 0}
+body[data-ui-layout=mobile] #drawingTools{width:min(366px,calc(100vw - 16px))}
+@container(max-width:530px){
+ #drawingTools .drawing-tools-controls{display:grid;grid-template-columns:1fr auto;gap:5px}
+ #drawingTools .note-inks,.ink-tools:last-child{justify-content:flex-end}
+ #drawingTools .note-inks{padding-right:5px}
+ .ink-settings select{width:calc(50% - 3px)}
+}
+@container(max-width:295px){
+ .ink-tools button{width:32px}
+ #drawingTools .note-inks{gap:6px;padding-left:4px}
+ #drawingTools .note-inks button{width:20px;height:20px}
+}
+#quickHighlight[data-drawing-mode=true],#quickDrawing[data-drawing-mode=true]{color:white;background:#31594f;border-color:#31594f;box-shadow:none}
+#quickHighlight[data-drawing-mode=true]::before,#quickDrawing[data-drawing-mode=true]::before{content:'✓ ';font-size:.85em}

@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require('node:crypto').webcrypto,{IDBFactory}=require('fake-indexeddb');
 const elements=new Map(),swatches=[],values=new Map();let rect={left:200,top:40,right:1000,bottom:900,width:800,height:860},rows=[],legacy=false,regionCalls=0,inlineCalls=0,fail=false,puts=0;
-const context=()=>({clearRect(){},save(){},restore(){},scale(){},beginPath(){},closePath(){},rect(){},clip(){},translate(){},arc(){},fill(){},moveTo(){},lineTo(){},stroke(){}});
+const context=()=>({fillRect(){},clearRect(){},save(){},restore(){},scale(){},beginPath(){},closePath(){},rect(){},clip(){},translate(){},arc(){},fill(){},moveTo(){},lineTo(){},stroke(){}});
 function element(id){if(elements.has(id))return elements.get(id);const el={id,value:id==='drawingSize'?'6':'',hidden:true,style:{},dataset:{},disabled:false,scrollTop:0,scrollLeft:0,setAttribute(k,v){this[k]=v},addEventListener(){},setPointerCapture(){},getContext:context,getBoundingClientRect(){if(id==='viewport'||id==='drawingCanvas')return rect;if(id==='drawingTools')return {left:parseFloat(this.style.left)||rect.left+8,top:parseFloat(this.style.top)||rect.top+8,width:300,height:95,right:(parseFloat(this.style.left)||rect.left+8)+300,bottom:(parseFloat(this.style.top)||rect.top+8)+95};return rect}};elements.set(id,el);return el}
 for(const color of ['black','red','green','blue'])swatches.push({...element('ink-'+color),dataset:{drawingColor:color}});
 let views=[{kind:'page',page:'1',box:{left:200,top:40,right:1000,bottom:1100}}];
@@ -29,5 +29,18 @@ async function draw(x,y,type='pen'){element('drawingCanvas').onpointerdown({...p
  // Exact compare and fork protects a tab's stale edit or erase from replacing a newer tab.
  const a=rows[0],other={...structuredClone(a),inkRevision:'other',strokes:[...a.strokes,{color:'green',size:.01,points:[[.2,.2]]}]};await realPut(other,a);const fork=await realPut({...a,inkRevision:'stale'},a);assert(fork.conflict);assert.notEqual(fork.record.id,a.id);assert((await c.NoteStore.list(a.book)).some(r=>r.inkRevision==='other'));const erase=await realPut({...a,strokes:[]},a);assert(erase.conflict);assert.equal(erase.deleted,null);assert((await c.NoteStore.list(a.book)).some(r=>r.id===a.id));
  const s=c.PageInk.surface({kind:'epub',page:'9',box:{left:20,top:30,right:400,bottom:650},v:{book:{frame:{contentDocument:{scrollingElement:{clientWidth:380,scrollWidth:380,clientHeight:620,scrollHeight:1800,scrollTop:200,scrollLeft:0}}}}}}),note=c.PageInk.create('book',s);assert(c.PageInk.compatible(note,s));const fingerprint='a'.repeat(64);const vocabSurface={...s,fingerprint},vocabInk=c.PageInk.create('book',vocabSurface);assert(c.PageInk.compatible(vocabInk,vocabSurface));assert(!c.PageInk.compatible(vocabInk,{...vocabSurface,fingerprint:'b'.repeat(64)}),'changed vocabulary content cannot misplace page ink');assert.equal(s.box.top,-170);assert(!c.PageInk.compatible(note,{...s,width:500}),'EPUB reflow does not silently stretch ink');assert.deepEqual(Array.from(c.PageInk.point(210,730,s)),[.5,.5]);
+ await c.DrawingMode.close();legacy=false;views=[{kind:'page',page:'1',box:rect}];
+ const marks=new Map();
+ c.Highlights.markerRecord=(box,color,ink)=>({id:crypto.randomUUID(),book:'file-v1:test',color,anchors:[{kind:'page',page:'1',rect:c.HighlightStore.normalize(box,rect),...(ink?{ink}:{})}]});
+ c.Highlights.changeMarker=async(r,add)=>{assert(c.HighlightStore.valid(r));if(add)marks.set(r.id,r);else marks.delete(r.id)};
+ await c.DrawingMode.marker();assert.equal(element('drawingTools').dataset.tool,'marker');
+ await draw(rect.left+40,rect.top+80);assert.equal(marks.size,1);
+ const mark=structuredClone([...marks.values()][0]);assert.equal(mark.color,'green');assert(mark.anchors[0].ink.widths.length>1);
+ mark.anchors[0].ink.widths=[-1];assert(!c.HighlightStore.valid(mark));
+ element('tool-area').onclick();assert(element('drawingSize').disabled);
+ await draw(rect.left+40,rect.top+180);assert.equal(marks.size,2);assert(![...marks.values()][1].anchors[0].ink);
+ element('drawingUndo').onclick();await c.DrawingMode.flush();assert.equal(marks.size,1);
+ element('drawingRedo').onclick();await c.DrawingMode.flush();assert.equal(marks.size,2);
+ element('tool-pen').onclick();assert(!element('drawingSize').disabled);await c.DrawingMode.close();
  console.log('drawing-mode: default toggle/legacy option, durable pen/mouse strokes, page geometry, separate spreads, undo/redo, cancel, touch pan, save failure, draggable tools, concurrent fork/erase protection and EPUB layout guard passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

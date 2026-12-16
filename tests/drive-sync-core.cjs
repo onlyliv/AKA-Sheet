@@ -2,6 +2,12 @@ const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict'),cry
 function machine(){const values=new Map(),c={indexedDB:new IDBFactory(),crypto:crypto.webcrypto,TextEncoder,Uint8Array,structuredClone,localStorage:{get length(){return values.size},key:i=>[...values.keys()][i],getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,String(v)),removeItem:k=>values.delete(k)},Date,Error,console};vm.createContext(c);for(const f of ['highlight-store','note-drawing','note-store','vocabulary-store','user-data-core','sync-core','sync-apply'])vm.runInContext(fs.readFileSync('public/'+f+'.js','utf8'),c);return c}
 const obj=x=>JSON.parse(JSON.stringify(x));
 (async()=>{const c=machine(),S=c.SyncCore,C=c.UserDataCore,empty=()=>({marks:[],notes:[],notebooks:[],entries:[],imageBooks:[],preferences:{}}),mark={id:'m',book:'file-v1:abc',color:'red',anchors:[{page:'1',kind:'page',rect:{x:.1,y:.1,w:.2,h:.1}}]},p=empty();p.marks=[mark];p.preferences={'page:file-v1:abc':'3','page:private-name.pdf:100:10':'4','akai.settings.v1':'{"menuCollapsed":true}'};
+const highlights=empty(),brush=obj(mark);
+brush.anchors[0].ink={size:.15,points:[[.05,.5],[.9,.45]],widths:[111,3820]};
+highlights.marks=[brush];
+const encodedBrush=await S.encode(S.capture(S.state('marker'),highlights).ops);
+const device=machine(),restoredBrush=device.SyncCore.payload(await device.SyncCore.project(await device.SyncCore.decode(encodedBrush)),empty());
+assert.deepEqual(obj(restoredBrush.marks[0]),brush);
 const ink=empty();ink.notes=[{...mark,id:'pen',type:'drawing',color:'black',font:'serif',background:'transparent',width:.3,strokes:[{color:'blue',size:.01,points:[[.1,.2],[.3,.4]],widths:[100,4021]}]}];
 const penView=await S.project(obj(S.capture(S.state('pen'),ink).ops));
 assert.deepEqual(obj(S.payload(penView,empty()).notes[0].strokes[0].widths),[100,4021]);

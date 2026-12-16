@@ -6,7 +6,7 @@ An offline-first study reader for PDF, DRM-free EPUB and image books. Hide color
 
 **[Open AKA Sheet](https://aka-sheet.g-flow.chatgpt.site/)** · [Open Light](https://aka-sheet-light.g-flow.chatgpt.site/) · [Restricted test app](https://aka-sheet-drive-beta-7k29.g-flow.chatgpt.site/)
 
-The `main` branch contains **1.23.0**, including Google Drive sync and authentication, pressure-sensitive drawing, automatic reading direction and mobile page counts. [Light](https://github.com/onlyliv/AKA-Sheet/tree/Light) preserves **1.2.2**. Reading works without login. Optional Drive sync requires only a Google account. Export your data from the [previous app](https://akai-sheet-beta-local-7k29.g-flow.chatgpt.site/) before switching sites. Browser storage is separate for each address.
+The `main` branch contains **1.24.0**, including Google Drive sync and authentication, pressure-sensitive drawing, automatic reading direction and mobile page counts. [Light](https://github.com/onlyliv/AKA-Sheet/tree/Light) preserves **1.2.2**. Reading works without login. Optional Drive sync requires only a Google account. Export your data from the [previous app](https://akai-sheet-beta-local-7k29.g-flow.chatgpt.site/) before switching sites. Browser storage is separate for each address.
 
 ## Interface languages
 

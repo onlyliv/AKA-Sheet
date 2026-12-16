@@ -5114,5 +5114,25 @@
   "자동 (우 → 좌)": {
     "en": "Auto (R → L)",
     "ja": "自動 (右 → 左)"
+  },
+  "형광펜 · 영역 선택": {
+    "en": "Area highlighter",
+    "ja": "蛍光ペン・範囲"
+  },
+  "형광펜 · 자유 그리기": {
+    "en": "Freehand highlighter",
+    "ja": "蛍光ペン・フリーハンド"
+  },
+  "펜으로 글씨를 쓰거나 그림을 그리세요.": {
+    "en": "Write or sketch with the pen.",
+    "ja": "ペンで文字や絵を描きます。"
+  },
+  "드래그한 사각형에 선택한 색을 칠합니다.": {
+    "en": "Drag to highlight a rectangle in the selected color.",
+    "ja": "ドラッグした範囲を選択した色で塗ります。"
+  },
+  "펜이나 손가락이 지나간 자리에 색을 칠합니다.": {
+    "en": "Draw a highlight with a pen or finger.",
+    "ja": "ペンや指でなぞって色を付けます。"
   }
 }

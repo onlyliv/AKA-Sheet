@@ -23,13 +23,64 @@ var L_highlights_js=globalThis.I18n||{t:(s,v)=>v?s.replace(/\{(\w+)\}/g,(m,k)=>v
  const chars=()=>anchor.indices?.map(i=>v.records[i]).filter(Boolean).map(r=>root.ReaderSelection.box(v,r))||[];
  if(anchor.kind==='epub-text')return chars();const el=resolvePath(d,anchor.path);if(!el)return [];const b=rect(el.getBoundingClientRect()),ratio=(b.right-b.left)/(b.bottom-b.top);if(!Number.isFinite(ratio)||b.right<=b.left||b.bottom<=b.top)return [];
  if(anchor.indices?.length&&Math.abs(ratio/anchor.ratio-1)>.08)return chars();const r=HighlightStore.project(anchor.rect,b);return [{left:r.left+s.box.left,top:r.top+s.box.top,right:r.right+s.box.left,bottom:r.bottom+s.box.top}];}
+ // Coordinates are relative to the stored highlight box, so a stroke follows its anchor.
+ function paintPath(x,path,b,fill){
+  x.save();x.translate(b.left,b.top);x.fillStyle=fill;
+  NoteDrawing.variable(x,path,b.right-b.left,b.bottom-b.top);x.restore();
+ }
+ // The same variable-width outline clips both the paint and the button hit area.
+ function drawPath(button,r,b){
+  const commands=[],dx=r.box.left-b.left,dy=r.box.top-b.top;
+  const round=n=>Math.round(n*100)/100;
+  const point=(x,y)=>round(x+dx)+' '+round(y+dy);
+  NoteDrawing.variable({
+   beginPath(){},fill(){},closePath(){commands.push('Z')},
+   moveTo(x,y){commands.push('M'+point(x,y))},
+   lineTo(x,y){commands.push('L'+point(x,y))},
+   arc(x,y,radius){
+    const arc='A'+round(radius)+' '+round(radius)+' 0 1 1 ';
+    commands.push(arc+point(x-radius,y),arc+point(x+radius,y),'Z');
+   }
+  },r.anchor.ink,r.box.right-r.box.left,r.box.bottom-r.box.top);
+  button.style.clipPath='path("'+commands.join(' ')+'")';
+  if(button.dataset.masked!=='true')button.style.background='color-mix(in srgb,var(--highlight-color) 36%,transparent)';
+ }
+ function markerRecord(area,color,path){
+  const list=anchors(area);
+  if(!list.length)return null;
+  if(path){
+   // A continuous stroke must project onto a single anchor.
+   if(list.length!==1)return null;
+   list[0].ink=path;
+   if(list[0].kind==='epub-region')list[0].indices=[];
+  }
+  const now=Date.now();
+  return {book,id:crypto.randomUUID(),color,anchors:list,createdAt:now,updatedAt:now,schema:2,sourceColors:sourceColors(area)};
+ }
+ function markerHit(x,y){
+  for(const r of currentRects().reverse()){
+   const b=r.box,w=b.right-b.left,h=b.bottom-b.top;
+   if(x<b.left-4||x>b.right+4||y<b.top-4||y>b.bottom+4)continue;
+   if(r.anchor.ink&&!NoteDrawing.hit(r.anchor.ink,[(x-b.left)/w,(y-b.top)/h],w,h))continue;
+   return marks.find(m=>m.id===r.id);
+  }
+ }
+ async function changeMarker(record,add){
+  const token=epoch;
+  if(record.book!==book||!ready)throw Error(L_highlights_js.t("책 본문 위에서 영역을 선택하세요."));
+  if(add)await HighlightStore.put(record);else await HighlightStore.remove(record.id);
+  if(token!==epoch)return;
+  marks=marks.filter(m=>m.id!==record.id);
+  if(add)marks.push(record);
+  sheetRects=currentRects();root.ReaderSelection.protect();draw();root.HighlightNavigator?.changed();
+ }
  function currentRects(){const out=[];for(const m of marks)for(const a of m.anchors)for(const box of locate(a))out.push({id:m.id,color:m.color,box,anchor:a});return out}
  function backdrop(r){const s=available().find(s=>s.page===r.anchor?.page);if(!s)return '#fffdf8';if(s.kind==='page'&&raw){const b=canvas.getBoundingClientRect(),scale=canvas.width/b.width;return SheetColors.background(raw,{left:(r.box.left-b.left)*scale,top:(r.box.top-b.top)*scale,right:(r.box.right-b.left)*scale,bottom:(r.box.bottom-b.top)*scale})}if(s.v?.book){const d=s.v.book.frame.contentDocument,f=s.box;for(const im of s.v.book.images){const b=im.element.getBoundingClientRect(),local={left:r.box.left-f.left,top:r.box.top-f.top,right:r.box.right-f.left,bottom:r.box.bottom-f.top};if(HighlightStore.clip(local,b))return SheetColors.background(im.raw,{left:(local.left-b.left)*im.raw.width/b.width,top:(local.top-b.top)*im.raw.height/b.height,right:(local.right-b.left)*im.raw.width/b.width,bottom:(local.bottom-b.top)*im.raw.height/b.height})}const x=(r.box.left+r.box.right)/2-f.left,y=(r.box.top+r.box.bottom)/2-f.top;for(const el of [...d.querySelectorAll('svg rect')].reverse()){const b=el.getBoundingClientRect();if(x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom){const fill=d.defaultView.getComputedStyle(el).fill;if(fill&&fill!=='none'&&fill!=='transparent')return fill}}let el=resolvePath(d,r.anchor?.path)||d.body;while(el){const color=d.defaultView.getComputedStyle(el).backgroundColor;if(color&&color!=='transparent'&&!/rgba\([^)]*,\s*0\)$/.test(color))return color;el=el.parentElement}}return '#fffdf8'}
  function blocks(box){return hidden&&sheetRects.some(r=>sheetColorSelected(r.color)&&!!HighlightStore.clip(box,r.box))}
  function blockRecord(v,r){if(!hidden)return false;if(v?.kind==='epub'){const s=available().find(s=>s.v===v),index=v.records.indexOf(r);if(s&&marks.some(m=>sheetColorSelected(m.color)&&m.anchors.some(a=>(a.vocabulary?root.VocabularyReader?.blocks(a,r):a.page===s.page&&a.indices?.includes(index)))))return true}return blocks(root.ReaderSelection.box(v,r))}
- function applyMask(c,area){if(!hidden)return;const x=c.getContext('2d'),sx=c.width/area.width,sy=c.height/area.height;x.fillStyle='white';for(const r of currentRects()){if(!sheetColorSelected(r.color))continue;const b=HighlightStore.clip(r.box,area);if(b)x.fillRect((b.left-area.left)*sx,(b.top-area.top)*sy,(b.right-b.left)*sx,(b.bottom-b.top)*sy)}}
+ function applyMask(c,area){if(!hidden)return;const x=c.getContext('2d'),sx=c.width/area.width,sy=c.height/area.height;x.fillStyle='white';for(const r of currentRects()){if(!sheetColorSelected(r.color))continue;const b=HighlightStore.clip(r.box,area);if(b&&r.anchor.ink){x.save();x.scale(sx,sy);x.translate(-area.left,-area.top);paintPath(x,r.anchor.ink,r.box,'white');x.restore()}else if(b)x.fillRect((b.left-area.left)*sx,(b.top-area.top)*sy,(b.right-b.left)*sx,(b.bottom-b.top)*sy)}}
  function requestDraw(){if(frame)return;frame=requestAnimationFrame(()=>{frame=0;draw()})}
- function draw(){root.Notes?.draw();const host=E('highlightLayer');if(!host)return;sheetRects=currentRects();host.replaceChildren();const seen=new Set();const bounds=E('viewport').getBoundingClientRect();for(const r of sheetRects){const b=HighlightStore.clip(r.box,bounds);if(!b)continue;const button=document.createElement('button');button.type='button';button.className='highlight-mark';button.dataset.color=r.color;button.dataset.masked=String(hidden&&sheetColorSelected(r.color));button.tabIndex=seen.has(r.id)?-1:0;seen.add(r.id);button.setAttribute('aria-label',names[r.color]+L_highlights_js.t(" 형광펜 편집"));Object.assign(button.style,{left:b.left+'px',top:b.top+'px',width:(b.right-b.left)+'px',height:(b.bottom-b.top)+'px',});button.style.setProperty('--highlight-color',palette[r.color]);if(hidden&&sheetColorSelected(r.color))button.style.setProperty('--highlight-mask',backdrop(r));button.onpointerdown=e=>{e.stopPropagation();tapSuppressedUntil=Date.now()+700};button.onclick=e=>{e.preventDefault();e.stopPropagation();if(choosing||root.ReaderSelection?.isSelect())return;pending=null;editing=r.id;showPalette(r.box,true)};host.append(button)}E('highlightCount').textContent=marks.length+(root.AppLayout?.mobile()?'':L_highlights_js.t("개"));E('highlightCount').setAttribute('aria-label',L_highlights_js.t("형광펜 탐색기 · ")+marks.length+L_highlights_js.t("개"));E('quickHighlight').disabled=!ready||writing;E('inlineHighlight').disabled=!ready||writing||!remembered;}
+ function draw(){root.Notes?.draw();const host=E('highlightLayer');if(!host)return;sheetRects=currentRects();host.replaceChildren();const seen=new Set();const bounds=E('viewport').getBoundingClientRect();for(const r of sheetRects){const b=HighlightStore.clip(r.box,bounds);if(!b)continue;const button=document.createElement('button');button.type='button';button.className='highlight-mark';button.dataset.color=r.color;button.dataset.masked=String(hidden&&sheetColorSelected(r.color));button.tabIndex=seen.has(r.id)?-1:0;seen.add(r.id);button.setAttribute('aria-label',names[r.color]+L_highlights_js.t(" 형광펜 편집"));Object.assign(button.style,{left:b.left+'px',top:b.top+'px',width:(b.right-b.left)+'px',height:(b.bottom-b.top)+'px',});button.style.setProperty('--highlight-color',palette[r.color]);if(hidden&&sheetColorSelected(r.color))button.style.setProperty('--highlight-mask',backdrop(r));if(r.anchor.ink)drawPath(button,r,b);button.onpointerdown=e=>{e.stopPropagation();tapSuppressedUntil=Date.now()+700};button.onclick=e=>{e.preventDefault();e.stopPropagation();if(choosing||root.ReaderSelection?.isSelect())return;pending=null;editing=r.id;showPalette(r.box,true)};host.append(button)}E('highlightCount').textContent=marks.length+(root.AppLayout?.mobile()?'':L_highlights_js.t("개"));E('highlightCount').setAttribute('aria-label',L_highlights_js.t("형광펜 탐색기 · ")+marks.length+L_highlights_js.t("개"));E('quickHighlight').disabled=!ready||writing;E('inlineHighlight').disabled=!ready||writing||!remembered;}
  function remember(area,characters){rememberedArea={...area};remembered=anchors(area,characters);E('inlineHighlight').disabled=!ready||!remembered.length}
  function showPalette(area,edit=false){const p=E('highlightPalette'),v=E('viewport').getBoundingClientRect();p.hidden=false;E('highlightDelete').hidden=!edit;E('highlightPaletteTitle').textContent=edit?L_highlights_js.t("형광펜 편집"):L_highlights_js.t("형광펜 색상");const width=Math.min(300,v.width-16);p.style.width=width+'px';p.style.left=Math.max(v.left+8,Math.min(area.left,v.right-width-8))+'px';const h=p.getBoundingClientRect().height;p.style.top=Math.max(v.top+8,Math.min(area.bottom+8,v.bottom-h-8))+'px';for(const b of p.querySelectorAll('[data-highlight-color]'))b.disabled=writing;p.querySelector('[data-highlight-color]')?.focus({preventScroll:true});}
  function closePalette(){E('highlightStatus').textContent='';E('highlightPalette').hidden=true;pending=null;pendingArea=null;editing=null;tapSuppressedUntil=Date.now()+700}
@@ -49,8 +100,8 @@ var L_highlights_js=globalThis.I18n||{t:(s,v)=>v?s.replace(/\{(\w+)\}/g,(m,k)=>v
  async function sourceFor(id){const m=marks.find(x=>x.id===id);if(!m)throw Error(L_highlights_js.t("형광펜이 삭제되었습니다."));if(protectedMark(m))throw Error(L_highlights_js.t("숨김 항목은 Sheet OFF에서 인식하세요."));const parts=[];try{for(const anchorPage of new Set(m.anchors.map(a=>a.page))){const boxes=await position(id,false,anchorPage);const area={left:Math.min(...boxes.map(x=>x.left)),top:Math.min(...boxes.map(x=>x.top)),right:Math.max(...boxes.map(x=>x.right)),bottom:Math.max(...boxes.map(x=>x.bottom))};parts.push(await prepareSource(area))}return parts.length===1?parts[0]:{parts}}catch(e){for(const p of parts)if(p.image)p.image.width=p.image.height=0;throw e}}
 
  function reset(){cancel();remembered=null;readerViews=[];surfaces=[];sheetRects=[];E('highlightLayer').replaceChildren()}
- function init(){E('quickHighlight').onclick=start;E('inlineHighlight').onclick=()=>{if(!remembered?.length)return;pending=structuredClone(remembered);pendingArea=rememberedArea;sourceKind='selection';editing=null;const b=E('sourceReview').getBoundingClientRect();showPalette(b)};E('highlightPaletteClose').onclick=closePalette;E('highlightDelete').onclick=remove;for(const b of document.querySelectorAll('[data-highlight-color]'))b.onclick=()=>save(b.dataset.highlightColor);
+ function init(){E('quickHighlight').onclick=()=>root.DrawingMode?.marker?root.DrawingMode.marker():start();E('inlineHighlight').onclick=()=>{if(!remembered?.length)return;pending=structuredClone(remembered);pendingArea=rememberedArea;sourceKind='selection';editing=null;const b=E('sourceReview').getBoundingClientRect();showPalette(b)};E('highlightPaletteClose').onclick=closePalette;E('highlightDelete').onclick=remove;for(const b of document.querySelectorAll('[data-highlight-color]'))b.onclick=()=>save(b.dataset.highlightColor);
  const c=E('highlightSelection');c.onpointerdown=e=>{if(e.button!==0||!e.isPrimary)return;e.preventDefault();drag={x:e.clientX,y:e.clientY};c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!drag)return;const b=c.getBoundingClientRect(),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.fillStyle='#32584e22';x.fillRect(Math.min(drag.x,e.clientX)-b.left,Math.min(drag.y,e.clientY)-b.top,Math.abs(e.clientX-drag.x),Math.abs(e.clientY-drag.y));x.strokeStyle='#32584e';x.strokeRect(Math.min(drag.x,e.clientX)-b.left,Math.min(drag.y,e.clientY)-b.top,Math.abs(e.clientX-drag.x),Math.abs(e.clientY-drag.y))};c.onpointerup=e=>{if(!drag)return;const b=E('viewport').getBoundingClientRect(),a=HighlightStore.clip({left:Math.min(drag.x,e.clientX),top:Math.min(drag.y,e.clientY),right:Math.max(drag.x,e.clientX),bottom:Math.max(drag.y,e.clientY)},b);cancel();if(!a||a.right-a.left<5||a.bottom-a.top<5){toast(L_highlights_js.t("5px 이상의 영역을 선택하세요."));return}pending=anchors(a);pendingArea={...a,width:a.right-a.left,height:a.bottom-a.top};sourceKind='region';if(!pending.length){toast(L_highlights_js.t("책 본문 위에서 영역을 선택하세요."));return}showPalette(a)};c.onpointercancel=cancel;
  E('highlightLayer').addEventListener('wheel',e=>{if(!epub)return;e.preventDefault();e.stopPropagation();E('epubInput').dispatchEvent(new WheelEvent('wheel',{deltaX:e.deltaX,deltaY:e.deltaY,deltaMode:e.deltaMode,clientX:e.clientX,clientY:e.clientY,cancelable:true}))},{passive:false});document.addEventListener('keydown',e=>{if(e.key==='Escape'){cancel()}},true);document.addEventListener('scroll',()=>{if(!E('highlightPalette').hidden)closePalette();requestDraw()},true);window.addEventListener('resize',()=>{cancel();requestDraw()});new ResizeObserver(requestDraw).observe(E('viewport'));load('demo:v2');}
- root.Highlights={anchors,locate,surfaceFor,available,context,records,protectedMark,updateText,pageNumber,position,sourceFor,cancel,identify,load,refresh,canvasSurfaces,views,remember,blocks,blockRecord,applyMask,draw:requestDraw,reset,isActive:()=>choosing||!E('highlightPalette').hidden,prepareSheet(){sheetRects=currentRects()},init};init();
+ root.Highlights={markerRecord,markerHit,changeMarker,anchors,locate,surfaceFor,available,context,records,protectedMark,updateText,pageNumber,position,sourceFor,cancel,identify,load,refresh,canvasSurfaces,views,remember,blocks,blockRecord,applyMask,draw:requestDraw,reset,isActive:()=>choosing||!E('highlightPalette').hidden,prepareSheet(){sheetRects=currentRects()},init};init();
 })(globalThis);

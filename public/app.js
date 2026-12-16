@@ -100,9 +100,9 @@ function demo(number){
  }else{
   text(tr('읽은 문장에 표시해 보세요','Mark up a sentence','読んだ文に印を付けよう'),217,54,84,ink,700);
   heading('01   '+tr('빠른 형광펜으로 칠하기','Use the quick highlighter','クイック蛍光ペンを使う'),302);
-  paragraph(tr('빠른 형광펜을 누르고 아래 문장의 in the shade를 드래그한 뒤 원하는 색을 선택하세요.','Choose the quick highlighter, drag over in the shade below, then pick a color.','クイック蛍光ペンを選び、下の in the shade をドラッグして色を選びます。'),365);
+  paragraph(tr('빠른 형광펜을 누르고 색을 선택한 뒤 in the shade를 따라 그어 보세요.','Open the quick highlighter, pick a color and draw over in the shade.','クイック蛍光ペンで色を選び、下の in the shade をなぞりましょう。'),365);
   rule(459);text('We rest in the shade of a tall tree.',540,47,108,ink,400,884,'Georgia, serif');rule(590);
-  paragraph(tr('영역 선택으로 a tall tree를 감싼 뒤 결과 창에서 형광펜을 누르고 색을 골라도 됩니다.','Alternatively, select the area around a tall tree. Choose the highlighter in the results and pick a color.','範囲選択で a tall tree を囲み、結果画面の蛍光ペンから色を選ぶこともできます。'),650);
+  paragraph(tr('점선 사각형 아이콘으로 바꿔 a tall tree를 감싸 보세요. 표시를 마치면 완료를 누르세요.','Switch to the dashed rectangle and drag around a tall tree. Choose Done.','点線の四角に切り替え、a tall tree を囲んで完了を押します。'),650);
   text(tr('형광펜 숨기기와 숨김 해제를 차례로 눌러 표시를 비교해 보세요.','Hide the highlights, then show them again.','蛍光ペンを隠してから再表示してみましょう。'),772,28,84,muted);
   heading('02   '+tr('내 말로 풀어 쓰기','Write in your own words','自分の言葉で書く'),854);
   paragraph(tr('텍스트 메모를 누르고 빈 줄에 영역을 지정한 뒤 해석을 적어 보세요.','Choose a text note, drag over the lines and write your translation.','テキストメモで空欄を囲み、訳を書きましょう。'),913);
