@@ -11,6 +11,9 @@ const status=(s,keepCount=false)=>{$('status').textContent=s;if(!keepCount)$('re
 function showPageCount(){
  $('foldCurrent').textContent=viewCount===2&&page<total?page+'–'+(page+1):String(page);
  $('foldTotal').textContent=total;
+ const label=$('readerBookTitle');
+ const name=($('filename').textContent||'').replace(/\.(?:pdf|epub|png|jpe?g|webp)$/i,'');
+ if(label.textContent!==name)label.textContent=label.title=name;
  $('readerTopbar').classList.add('page-ready');
 }
 function resolveDirection(){

@@ -1,5 +1,6 @@
 /* Release history is backfilled from the development conversation before 0.9.0. */
-const APP_RELEASE={version:'1.25.1',history:[
+const APP_RELEASE={version:'1.26.0',history:[
+ {version:'1.26.0',date:'2026-12-17',kind:'페이지 표시줄',changes:['페이지 표시줄 가운데에 현재 읽는 책 이름을 표시합니다.']},
  {version:'1.25.1',date:'2026-12-17',kind:'시작 화면 개선',changes:['로딩 화면과 메뉴에 처음부터 같은 서체를 표시합니다.']},
  {version:'1.25.0',date:'2026-12-17',kind:'앱 이름 서체',changes:['영문과 일본어 서체 24종을 실행마다 바꾸거나 메뉴 UI에서 하나로 고정할 수 있습니다.']},
  {version:'1.24.1',date:'2026-12-17',kind:'그리기 도구 표시 개선',changes:['그리기 모드와 빠른 형광펜에 학습 시트 색상으로 활성 상태를 표시하고 모바일 탭의 점을 제거했습니다.']},
