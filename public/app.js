@@ -46,7 +46,12 @@ resolveDirection();
 function mask(data,level){return sheetOriginalActive()?SheetColors.mask(data,sessionSensitivities,sheetColors):data}
 function paint(){globalThis.Highlights?.prepareSheet();globalThis.Highlights?.draw();globalThis.ReaderSelection?.protect();if(epubSecond)epubSecond.paint(sheetOriginalActive(),sessionSensitivities);if(epub)epub.paint(sheetOriginalActive(),sessionSensitivities);if(!raw&&!epub)return;if(!epub){const copy=new ImageData(new Uint8ClampedArray(raw.data),raw.width,raw.height);ctx.putImageData(hidden?mask(copy,sheetSensitivity()):copy,0,0);}$('toggle').textContent=hidden&&sheetMode==='highlight'?L_app_js.t("숨김 해제"):L_app_js.t("형광펜 숨기기");$('toggle').setAttribute('aria-pressed',String(hidden&&sheetMode==='highlight'));$('hideAll').textContent=hidden&&sheetMode==='all'?L_app_js.t("숨김 해제"):L_app_js.t("색상 숨기기");$('hideAll').setAttribute('aria-pressed',String(hidden&&sheetMode==='all'));$('badge').textContent=hidden?'Sheet ON':'Sheet OFF';globalThis.AppLayout?.sheetState();globalThis.HighlightNavigator?.changed();globalThis.NoteNavigator?.changed();}
 function applyDirection(){if(epub)epub.frame.style.order=readingDirection==='rtl'&&epubSecond?'2':'0';if(epubSecond)epubSecond.frame.style.order=readingDirection==='rtl'?'1':'2';$('readingDirection').disabled=total<2;}
-function size(){$('epubInput').hidden=!epub;$('epubInput').style.top=($('readerTopbar').offsetHeight+($('vocabReaderBar')?.offsetHeight||0))+'px';applyDirection();if(epub)epub.size(zoom);if(epubSecond)epubSecond.size(zoom);const w=Math.max(150,$('viewport').clientWidth);canvas.style.width=Math.round(w*zoom)+'px';canvas.style.height='auto';$('zoomLabel').textContent=Math.round(zoom*100)+'%';globalThis.ReaderSelection?.resize();globalThis.Highlights?.draw()}
+function positionEpubInput(){
+ const input=$('epubInput');
+ if(input)input.style.top=(($('drawingTools')?.offsetHeight||0)+$('readerTopbar').offsetHeight+($('vocabReaderBar')?.offsetHeight||0))+'px';
+}
+if(globalThis.ResizeObserver&&$('drawingTools'))new ResizeObserver(positionEpubInput).observe($('drawingTools'));
+function size(){$('epubInput').hidden=!epub;positionEpubInput();applyDirection();if(epub)epub.size(zoom);if(epubSecond)epubSecond.size(zoom);const w=Math.max(150,$('viewport').clientWidth);canvas.style.width=Math.round(w*zoom)+'px';canvas.style.height='auto';$('zoomLabel').textContent=Math.round(zoom*100)+'%';globalThis.ReaderSelection?.resize();globalThis.Highlights?.draw()}
 // Draw plain book pages so selection, masking and annotation use the normal reader.
 function demo(number){
  const sheet=document.createElement('canvas');

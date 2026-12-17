@@ -17,3 +17,7 @@ store.set('akai.settings.v1',JSON.stringify({menuOrder:['translation','invalid',
 console.log('기존 설정 이관·메뉴 순서/전체 숨김 저장·손상/중복 순서 복구·표시/펼침/크기 독립 검사 통과');
 
 store.clear();assert.equal(api.read().regionDrawing,false);let drawingPrefs=api.read();drawingPrefs.regionDrawing=true;api.write(drawingPrefs);assert.equal(api.read().regionDrawing,true);drawingPrefs.regionDrawing=false;api.write(drawingPrefs);assert.equal(api.read().regionDrawing,false);assert.equal(api.normalize({regionDrawing:'true'}).regionDrawing,false);
+
+assert.equal(api.read().autoPenStart,false);
+api.write({...api.read(),autoPenStart:true});
+assert.equal(api.read().autoPenStart,true);

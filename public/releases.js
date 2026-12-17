@@ -1,5 +1,6 @@
 /* Release history is backfilled from the development conversation before 0.9.0. */
-const APP_RELEASE={version:'1.26.3',history:[
+const APP_RELEASE={version:'1.27.0',history:[
+ {version:'1.27.0',date:'2026-12-17',kind:'그리기 도구와 펜 입력',changes:['페이지 표시줄 아래에 필기 도구를 배치했습니다. 메뉴 UI에서 펜으로 그리기 모드 자동 시작을 켤 수 있습니다.']},
  {version:'1.26.3',date:'2026-12-17',kind:'모바일 제목 정렬',changes:['메뉴를 접었을 때 책 이름을 표시줄 전체의 정중앙에 맞췄습니다.']},
  {version:'1.26.2',date:'2026-12-17',kind:'모바일 페이지 표시줄',changes:['메뉴를 접으면 페이지 번호와 책 이름을 한 줄로 표시하고 표시줄 높이를 줄입니다.']},
  {version:'1.26.1',date:'2026-12-17',kind:'형광펜 기본색',changes:['영역 선택형과 그리기형 형광펜의 기본색을 빨간색으로 통일했습니다. 도구별로 저장된 색상은 유지됩니다.']},
