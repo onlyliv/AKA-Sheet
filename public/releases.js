@@ -1,5 +1,6 @@
 /* Release history is backfilled from the development conversation before 0.9.0. */
-const APP_RELEASE={version:'1.26.1',history:[
+const APP_RELEASE={version:'1.26.2',history:[
+ {version:'1.26.2',date:'2026-12-17',kind:'모바일 페이지 표시줄',changes:['메뉴를 접으면 페이지 번호와 책 이름을 한 줄로 표시하고 표시줄 높이를 줄입니다.']},
  {version:'1.26.1',date:'2026-12-17',kind:'형광펜 기본색',changes:['영역 선택형과 그리기형 형광펜의 기본색을 빨간색으로 통일했습니다. 도구별로 저장된 색상은 유지됩니다.']},
  {version:'1.26.0',date:'2026-12-17',kind:'페이지 표시줄',changes:['페이지 표시줄 가운데에 현재 읽는 책 이름을 표시합니다.']},
  {version:'1.25.1',date:'2026-12-17',kind:'시작 화면 개선',changes:['로딩 화면과 메뉴에 처음부터 같은 서체를 표시합니다.']},

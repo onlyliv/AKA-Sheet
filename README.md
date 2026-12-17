@@ -14,7 +14,7 @@
 
 | 구분 | 버전 및 기능 |
 |---|---|
-| `main` | **1.26.1** · Google Drive 동기화 및 인증, 펜 필압, 책 방향 자동 인식, 모바일 페이지 표시 |
+| `main` | **1.26.2** · Google Drive 동기화 및 인증, 펜 필압, 책 방향 자동 인식, 모바일 페이지 표시 |
 | [Light](https://github.com/onlyliv/AKA-Sheet/tree/Light) | **1.2.2** · 기존 공개판 소스 보존, 로컬 저장 지원 |
 | [beta/google-drive-sync](https://github.com/onlyliv/AKA-Sheet/tree/beta/google-drive-sync) | Drive 기능 개발 및 검증 |
 
