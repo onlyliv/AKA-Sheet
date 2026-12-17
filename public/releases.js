@@ -1,5 +1,6 @@
 /* Release history is backfilled from the development conversation before 0.9.0. */
-const APP_RELEASE={version:'1.29.0',history:[
+const APP_RELEASE={version:'1.29.1',history:[
+ {version:'1.29.1',date:'2026-12-17',kind:'모바일',changes:['메뉴를 접었을 때 초기 화면 버튼 및 책 제목이 동기화 상태와 겹치는 문제 수정']},
  {version:'1.29.0',date:'2026-12-17',kind:'다중 탭',changes:['책과 단어장 탭, 좌우 및 상하 분할 보기','지원되는 펜 측면 버튼 두 번 누르기로 지우개 전환']},
  {version:'1.28.1',date:'2026-12-17',kind:'페이지 전환과 표시줄',changes:['페이지 전환 중 이전 메모가 보이는 문제를 수정하고 PC 표시줄 왼쪽에 현재 페이지와 전체 페이지를 표시합니다.']},
  {version:'1.28.0',date:'2026-12-17',kind:'필기 중 페이지 이동',changes:['그리기와 형광펜 모드에서 좌우 탭, 두 손가락 좌우 스와이프, 키보드 방향키로 페이지를 넘깁니다.']},

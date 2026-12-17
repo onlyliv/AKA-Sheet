@@ -48,4 +48,28 @@ assert.equal(await p.locator('#filename').textContent(),'Vocab')
 await p.click('#vocabReaderBack')
 await p.waitForTimeout(350)
 assert.notEqual(await p.locator('#filename').textContent(),'Vocab')
+await p.reload()
+for(const width of [320,393,768]){
+ await p.setViewportSize({width,height:850});await p.waitForTimeout(120)
+ const ok=await p.evaluate(()=>{
+  document.body.dataset.uiLayout='mobile';document.body.classList.add('menu-collapsed')
+  const sync=document.getElementById('driveSidebarStatus')
+  sync.textContent='클라우드 동기화 완료 · 오후 10:25'.repeat(5)
+  const r=sync.getBoundingClientRect()
+  return r.width>0 && r.right<=document.getElementById('foldTools').getBoundingClientRect().left && r.bottom<=document.getElementById('welcome').getBoundingClientRect().top
+ })
+ assert(ok,'welcome controls overlap at '+width)
+}
+await p.click('#welcomeDemo');await p.waitForTimeout(350)
+for(const width of [393,320,430,640,768]){
+ await p.setViewportSize({width,height:850});await p.waitForTimeout(120)
+ const boxes=await p.evaluate(()=>{
+ document.body.dataset.uiLayout='mobile';document.body.classList.add('menu-collapsed')
+ document.getElementById('readerBookTitle').textContent='아주 긴 제목의 책'.repeat(10)
+ document.getElementById('driveSidebarStatus').textContent='클라우드 동기화에 실패했습니다'.repeat(5)
+ return ['readerTopbar','foldPages','readerBookTitle','driveSidebarStatus'].map(id=>{const {left,right,top,height}=document.getElementById(id).getBoundingClientRect();return [left,right,top,height]})})
+ const [bar,pages,title,sync]=boxes
+ assert(pages[1]<=title[0]&&title[1]<=sync[0]&&sync[1]<=bar[1], 'folded indicator overlap at '+width)
+ assert(Math.abs(title[0]+title[1]-bar[0]-bar[1])<1,'off-center title at '+width)
+}
 }finally{await b.close()}})()

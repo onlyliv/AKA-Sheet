@@ -481,20 +481,10 @@ body[data-ui-layout="mobile"] .brand > span > svg { width: auto; max-width:100%;
 .reader-topbar.page-ready .drive-sidebar-status{grid-column:3;grid-row:1;justify-self:end;min-width:0;max-width:calc(100% - 12px)}
 body[data-ui-layout="mobile"] .page-ready #foldPages{grid-column:1;grid-row:1;min-width:0;overflow:hidden;text-overflow:ellipsis;padding:0 4px 0 8px}
 body[data-ui-layout="mobile"] .page-ready #readerBookTitle{font-size:12px}
-/* Mirror the three fixed buttons (3 × 44px + 8px) across the full bar. */
-body[data-ui-layout="mobile"].menu-collapsed .reader-topbar.page-ready{
- padding-right:0;
- grid-template-columns:var(--fold-controls) minmax(0,1fr) min(40%,calc(50% - var(--fold-controls))) minmax(0,1fr) var(--fold-controls);
-}
-body[data-ui-layout="mobile"].menu-collapsed .page-ready #readerBookTitle{grid-column:3}
-body[data-ui-layout="mobile"].menu-collapsed .reader-topbar.page-ready .drive-sidebar-status{grid-column:4}
+/* Folded actions live in the tab strip. Keep the same three tracks as expanded mode. */
+body[data-ui-layout="mobile"].menu-collapsed .reader-topbar.page-ready{padding-inline:5px}
 @media(max-width:640px){
- /* Place sync beside the page counter to leave the center clear. */
- body[data-ui-layout="mobile"].menu-collapsed .reader-topbar.page-ready{
-  grid-template-columns:calc(var(--fold-controls) - 36px) 36px minmax(0,1fr) var(--fold-controls);
- }
  body[data-ui-layout="mobile"].menu-collapsed .reader-topbar.page-ready .drive-sidebar-status{
-  grid-column:2;
   font-size:0;margin:0;padding:0;width:36px;max-width:100%;height:40px;display:grid;place-items:center;
  }
  body[data-ui-layout="mobile"].menu-collapsed .page-ready .drive-sidebar-status::before{content:"☁";font-size:17px}
@@ -533,6 +523,13 @@ body[data-ui-layout=mobile].menu-collapsed .bookTabs{padding-right:138px}
 .otherPage{position:relative;container-type:inline-size}body.drawing-mode .otherPane{opacity:.65}
 
 body:not([data-ui-layout=mobile]).menu-collapsed .bookTabs{padding-left:54px}
-body[data-ui-layout=mobile].menu-collapsed .tabPanes .reader-topbar.page-ready{grid-template-columns:auto minmax(0,1fr) auto;padding-inline:5px}
-body[data-ui-layout=mobile].menu-collapsed .tabPanes .reader-topbar.page-ready .drive-sidebar-status{grid-column:3}
 .tabPanes[data-split=row] #drawingTools{overflow-x:auto;max-width:100%}
+/* On the welcome screen the floating controls share the status row. */
+body[data-ui-layout=mobile].menu-collapsed .bookTabs[hidden]+.tabPanes #readerTopbar{
+ display:flex;justify-content:flex-start;padding:0 calc(var(--fold-controls) + var(--app-safe-right,0px)) 0 5px
+}
+body[data-ui-layout=mobile].menu-collapsed .bookTabs[hidden]+.tabPanes :is(#readerBookTitle,#foldPages,#status){display:none}
+body[data-ui-layout=mobile].menu-collapsed .bookTabs[hidden]+.tabPanes #driveSidebarStatus{
+ display:block;font-size:11px;line-height:1.5;width:auto;max-width:100%;margin:0;padding:0 5px;height:40px;text-align:left
+}
+body[data-ui-layout=mobile].menu-collapsed .bookTabs[hidden]+.tabPanes #driveSidebarStatus::before{content:none}
