@@ -459,3 +459,8 @@ body[data-ui-layout=mobile] #drawingTools{width:min(366px,calc(100vw - 16px))}
  #drawingTools .note-inks{gap:6px;padding-left:4px}
  #drawingTools .note-inks button{width:20px;height:20px}
 }
+
+/* Preserve the wordmark proportions when reader controls share the row. */
+.brand > span > svg { display:block; max-width:100%; height:auto; max-height:30px }
+body[data-ui-layout="mobile"] .brand > span > svg { width: auto; max-width:100%; max-height:21px }
+#wordmarkChoice { min-width:0; max-width:100% }

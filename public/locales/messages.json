@@ -1,4 +1,6 @@
 {
+  "앱 이름 서체": {"en":"App name lettering","ja":"アプリ名の書体"},
+  "실행할 때마다 변경": {"en":"Change on every launch","ja":"起動するたびに変更"},
   "클라우드 데이터 관리": {
     "en": "Cloud data management",
     "ja": "クラウドデータの管理"

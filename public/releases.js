@@ -1,5 +1,6 @@
 /* Release history is backfilled from the development conversation before 0.9.0. */
-const APP_RELEASE={version:'1.24.1',history:[
+const APP_RELEASE={version:'1.25.0',history:[
+ {version:'1.25.0',date:'2026-12-17',kind:'앱 이름 서체',changes:['영문과 일본어 서체 24종을 실행마다 바꾸거나 메뉴 UI에서 하나로 고정할 수 있습니다.']},
  {version:'1.24.1',date:'2026-12-17',kind:'그리기 도구 표시 개선',changes:['그리기 모드와 빠른 형광펜에 학습 시트 색상으로 활성 상태를 표시하고 모바일 탭의 점을 제거했습니다.']},
  {version:'1.24.0',date:'2026-12-16',kind:'그리기 도구 통합',changes:['그리기, 영역 선택형 형광펜, 자유형 형광펜을 같은 도구 모음에서 전환합니다.']},
  {version:'1.23.0',date:'2026-12-15',kind:'클라우드 관리와 야간 필기',changes:['Drive 동기화 파일 용량 확인과 삭제 기능을 추가했습니다.','다크 모드에서 책 색상 반전 시 검은 메모와 필기가 흰색으로 표시됩니다.']},
