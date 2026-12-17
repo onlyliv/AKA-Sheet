@@ -40,13 +40,25 @@ async function draw(x,y,type='pen'){element('drawingCanvas').onpointerdown({...p
  }
  await c.DrawingMode.marker();checkActiveButton('quickHighlight');assert.equal(element('drawingTools').dataset.tool,'marker');
  await draw(rect.left+40,rect.top+80);assert.equal(marks.size,1);
- const mark=structuredClone([...marks.values()][0]);assert.equal(mark.color,'green');assert(mark.anchors[0].ink.widths.length>1);
+ const mark=structuredClone([...marks.values()][0]);assert.equal(mark.color,'red');assert(mark.anchors[0].ink.widths.length>1);
  mark.anchors[0].ink.widths=[-1];assert(!c.HighlightStore.valid(mark));
  element('tool-area').onclick();checkActiveButton('quickHighlight');assert(element('drawingSize').disabled);
- await draw(rect.left+40,rect.top+180);assert.equal(marks.size,2);assert(![...marks.values()][1].anchors[0].ink);
+ await draw(rect.left+40,rect.top+180);assert.equal(marks.size,2);assert(![...marks.values()][1].anchors[0].ink);assert.equal([...marks.values()][1].color,'red');
  element('drawingUndo').onclick();await c.DrawingMode.flush();assert.equal(marks.size,1);
  element('drawingRedo').onclick();await c.DrawingMode.flush();assert.equal(marks.size,2);
  element('tool-pen').onclick();checkActiveButton('quickDrawing');assert(!element('drawingSize').disabled);
  await c.DrawingMode.close();checkActiveButton(null);
+ const swatch=color=>swatches.find(b=>b.dataset.drawingColor===color);
+ await c.DrawingMode.marker();
+ swatch('green').onclick();
+ element('tool-area').onclick();
+ swatch('blue').onclick();
+ await c.DrawingMode.close();
+ vm.runInContext(fs.readFileSync('public/drawing-mode.js','utf8'),c);
+ await c.DrawingMode.marker();
+ assert.equal(swatch('green')['aria-pressed'],'true');
+ element('tool-area').onclick();
+ assert.equal(swatch('blue')['aria-pressed'],'true');
+ await c.DrawingMode.close();
  console.log('drawing-mode: default toggle/legacy option, durable pen/mouse strokes, page geometry, separate spreads, undo/redo, cancel, touch pan, save failure, draggable tools, concurrent fork/erase protection and EPUB layout guard passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

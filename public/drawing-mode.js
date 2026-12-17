@@ -9,7 +9,7 @@
  const dirty=e=>e.version!==e.savedVersion,hasDirty=()=>[...entries.values()].some(dirty);
  const modes=['pen','area','marker'],labels=['그리기','형광펜 · 영역 선택','형광펜 · 자유 그리기'];
  const tips=['펜으로 글씨를 쓰거나 그림을 그리세요.','드래그한 사각형에 선택한 색을 칠합니다.','펜이나 손가락이 지나간 자리에 색을 칠합니다.'];
- const presets={pen:['black','6'],area:['red','6'],marker:['green','6']};
+ const presets={pen:['black','6'],area:['red','6'],marker:['red','6']};
  const markerColors={red:'#df5146',green:'#42965b',blue:'#3977d5'};
  let mode='pen',markerBusy=false;
  const pendingMarks=[],histories=new Map();
