@@ -12,3 +12,25 @@ input.down(p(6,100,100,'pen'));input.down(p(7,110,110));const during=target.scro
 selector.value='finger';selector.onchange();events.length=0;input.down(p(8,100,100));input.up(p(8,100,100));assert.deepEqual(events,[['begin',8],['end',false]],'finger override works after disconnecting pen');
 input.down(p(9,100,100));input.up(p(9,100,100),true);assert.deepEqual(events.at(-1),['end',true]);input.down(p(10,100,100));input.reset();assert.deepEqual(events.at(-1),['end',true]);input.down(p(11,100,100));input.up(p(11,100,100));assert.deepEqual(events.at(-1),['end',false],'reset clears contacts');
 console.log('finger ink, two-finger rollback/pan, remaining-contact suppression, pen/palm, manual finger override and cancellation passed');
+
+// Navigation runs after the tentative ink has been rolled back.
+const turns=[];
+const nav=c.DrawingInput.create({
+ begin(){events.push('ink')},move(){},end(e,cancel){events.push(cancel?'rollback':'save')},
+ panTarget:()=>target,navigate:action=>()=>{turns.push(action);events.push('turn')}
+});
+nav.down(p(1,160,110));nav.up(p(1,161,111));
+assert.deepEqual(events.slice(-3),['ink','rollback','turn']);
+nav.down(p(1,160,110));nav.move(p(1,200,110));nav.up(p(1,160,110));
+assert.equal(events.at(-1),'save','returning to the start of a stroke is not a tap');
+function pair(a,b,y=0){
+ nav.down(p(1,160,110));nav.down(p(2,240,110));
+ nav.move(p(1,160+a,110+y));nav.move(p(2,240+b,110+y));
+ nav.up(p(1,160+a,110+y));nav.up(p(2,240+b,110+y));
+}
+pair(0,0);assert.equal(turns.at(-1).x,200);
+pair(-90,-80);assert.equal(turns.at(-1).dx,-85);
+pair(-90,90);pair(0,0,90);pair(100,0);
+nav.down(p(1,160,110));nav.up(p(1,160,110),true);
+nav.down(p(4,150,100,'pen'));nav.down(p(5,120,100));nav.up(p(4,150,100,'pen'));nav.up(p(5,120,100));
+assert.equal(turns.length,3,'pinch, vertical pan, stationary contact, cancel and palm do not turn pages');

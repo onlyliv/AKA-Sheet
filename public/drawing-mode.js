@@ -147,13 +147,13 @@
   stroke={marker:true,id:e.pointerId,surface:s,removed:new Map(),gain:NoteDrawing.pressureGain(e),path:{color,size:3*Number(E('drawingSize').value),points:[]}};
   markerPoint(e);previewMarker();status();return true;
  }
- const entry=entryFor(s);if(entry.note.strokes.length>=1900||entry.note.strokes.reduce((n,s)=>n+s.points.length,0)>=90000){toast(T('이 페이지의 필기 한도에 도달했습니다.'));return false}e.preventDefault();e.stopPropagation();preferredId=entry.note.id;checkpoint(entry);stroke={id:e.pointerId,gain:NoteDrawing.pressureGain(e),entry,surface:s};E('drawingCanvas').setPointerCapture(e.pointerId);if(!eraser)entry.note.strokes.push({color,size:Math.max(.0001,Math.min(.2,Number(E('drawingSize').value)/s.width)),points:[]});inputPoint(e);status();return true}
+ const entry=entryFor(s);if(entry.note.strokes.length>=1900||entry.note.strokes.reduce((n,s)=>n+s.points.length,0)>=90000){toast(T('이 페이지의 필기 한도에 도달했습니다.'));return false}e.preventDefault();e.stopPropagation();preferredId=entry.note.id;const redo=entry.redo;checkpoint(entry);stroke={redo,id:e.pointerId,gain:NoteDrawing.pressureGain(e),entry,surface:s};E('drawingCanvas').setPointerCapture(e.pointerId);if(!eraser)entry.note.strokes.push({color,size:Math.max(.0001,Math.min(.2,Number(E('drawingSize').value)/s.width)),points:[]});inputPoint(e);status();return true}
  function move(e){if(stroke?.id===e.pointerId){e.preventDefault();e.stopPropagation();const samples=e.getCoalescedEvents?.();for(const sample of samples?.length?samples:[e])stroke.marker?markerPoint(sample):inputPoint(sample);if(stroke.marker)previewMarker()}}
  function up(e,cancelled=false){if(!stroke)return;e.preventDefault();e.stopPropagation();if(stroke.marker){
   try{if(!cancelled){markerPoint(e);finishMarker()}}finally{stroke=null;requestRender();status()}
   return;
  }
- const entry=stroke.entry;if(cancelled){entry.note.strokes=entry.undo.pop()||[];entry.redo=[]}else{inputPoint(e);entry.version++}stroke=null;requestRender();if(!cancelled)persist(entry).catch(failed)}
+ const entry=stroke.entry;if(cancelled){entry.note.strokes=entry.undo.pop()||[];entry.redo=stroke.redo}else{inputPoint(e);entry.version++}stroke=null;requestRender();if(!cancelled)persist(entry).catch(failed)}
  function undo(redo=false){if(stroke||closing)return;if(mode!=='pen')return markerUndo(redo);const e=currentEntry(),from=redo?e?.redo:e?.undo,to=redo?e?.undo:e?.redo;if(!from?.length)return;to.push(copy(e.note.strokes));e.note.strokes=from.pop();e.version++;render();persist(e).catch(failed)}
  // Capture the original pen contact on the ink canvas, without moving the page yet.
  function startFromPen(e){
@@ -166,6 +166,21 @@
   input.down(e);
   if(!stroke)E('drawingTools').hidden=false;
  }
+ function pageGesture(action){
+  if(!active||closing||busy||typeof go!=='function'||pageNavigation)return;
+  const v=E('viewport').getBoundingClientRect();
+  const swipe=action.dx!==undefined;
+  if(swipe&&zoom>1.05)return; // retain two-finger panning when zoomed
+  if(!swipe&&action.count===1&&eraser)return;
+  const step=swipe?swipePageStep(action.dx,action.dy,action.duration,readingDirection)
+                  :tapPageStep(action.x,v.left,v.width,readingDirection);
+  if(!step)return;
+  // Run only after rolling back the tentative finger stroke.
+  return ()=>{
+   tapSuppressedUntil=Date.now()+500;
+   go(page+step*viewCount);
+  };
+ }
  function init(){
   try{
    const saved=JSON.parse(localStorage.getItem('aka.tools.presets'));
@@ -174,7 +189,7 @@
   for(const key of modes)E('tool-'+key).onclick=()=>selectMode(key);
   E('drawingSize').onchange=remember;
   E('quickDrawing').onclick=toggle;E('inlineDrawingNote').onclick=()=>legacy()?Notes.startInlineDrawing():enter();E('drawingDone').onclick=close;E('drawingUndo').onclick=()=>undo();E('drawingRedo').onclick=()=>undo(true);E('drawingEraser').onclick=()=>{if(!stroke){eraser=!eraser;status()}};for(const b of document.querySelectorAll('[data-drawing-color]'))b.onclick=()=>{if(stroke)return;color=b.dataset.drawingColor;eraser=false;remember();status()};
-  const c=E('drawingCanvas');input=DrawingInput.create({begin:down,move,end:up,panTarget(x,y){return views().find(s=>x>=s.view.box.left&&x<=s.view.box.right&&y>=s.view.box.top&&y<=s.view.box.bottom)?.scroll||E('viewport')},changed:requestRender});DrawingInput.bind(E('drawingInputMode'));c.onpointerdown=e=>{if(active&&!closing)input.down(e)};c.onpointermove=input.move;function finishPointer(e,cancelled){
+  const c=E('drawingCanvas');input=DrawingInput.create({navigate:pageGesture,begin:down,move,end:up,panTarget(x,y){return views().find(s=>x>=s.view.box.left&&x<=s.view.box.right&&y>=s.view.box.top&&y<=s.view.box.bottom)?.scroll||E('viewport')},changed:requestRender});DrawingInput.bind(E('drawingInputMode'));c.onpointerdown=e=>{if(active&&!closing&&!busy&&!(typeof pageNavigation!=='undefined'&&pageNavigation))input.down(e)};c.onpointermove=input.move;function finishPointer(e,cancelled){
    input.up(e,cancelled);
    if(active&&!stroke&&E('drawingTools').hidden){
     E('drawingTools').hidden=false;

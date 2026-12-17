@@ -311,7 +311,12 @@ $('plus').onclick=()=>{if(globalThis.DrawingMode?.penDown())return;globalThis.Re
  if(busy||!key||globalThis.DrawingMode&&await DrawingMode.flush()===false||key!==fileKey){resolveDirection();return}
  prefs('direction:'+key,choice);
  resolveDirection();
- if(pdf||imageBook)render();else{globalThis.ReaderSelection?.invalidate(L_app_js.t("책 방향이 변경되어 선택을 해제했습니다."));applyDirection()}};window.addEventListener('keydown',e=>{if(e.defaultPrevented||e.isComposing)return;if(e.target.closest?.('#quickTranslation,#storageDialog,#cacheConfirm,#settingsDialog'))return;if(document.querySelector('dialog[open]')||(typeof BetaTranslation!=='undefined'&&BetaTranslation.isActive()))return;if((e.target.id!=='showMenu'&&/INPUT|BUTTON|SELECT|TEXTAREA/.test(e.target.tagName))||e.target.isContentEditable)return;const step=arrowStep(e.key,readingDirection);if(step){e.preventDefault();go(page+step*viewCount)}});render();
+ if(pdf||imageBook)render();else{globalThis.ReaderSelection?.invalidate(L_app_js.t("책 방향이 변경되어 선택을 해제했습니다."));applyDirection()}};window.addEventListener('keydown',e=>{if(e.defaultPrevented||e.isComposing)return;if(e.target.closest?.('#quickTranslation,#storageDialog,#cacheConfirm,#settingsDialog'))return;if(document.querySelector('dialog[open]')||(typeof BetaTranslation!=='undefined'&&BetaTranslation.isActive()))return;const drawing=globalThis.DrawingMode?.active();
+ const toolButton=drawing&&e.target.closest?.('#drawingTools button,#quickDrawing,#quickHighlight,#inlineDrawingNote');
+ if((!toolButton&&e.target.id!=='showMenu'&&/INPUT|BUTTON|SELECT|TEXTAREA/.test(e.target.tagName))||e.target.isContentEditable)return;
+ if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+ const step=arrowStep(e.key,readingDirection);
+ if(step){e.preventDefault();if(!drawing||!DrawingMode.penDown())go(page+step*viewCount)}});render();
 initializeReleaseLog();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 // Refresh received records in place: keep Google session and the opened book alive.

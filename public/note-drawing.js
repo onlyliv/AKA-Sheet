@@ -61,8 +61,36 @@
  const observe=e=>{if(e.pointerType==='pen')penSeen=true};
  for(const name of ['pointerover','pointerdown'])root.document?.addEventListener?.(name,observe,true);
  function bind(control){if(!control)return;controls.add(control);control.value=mode;control.onchange=()=>{if(!['auto','finger','pen'].includes(control.value))return;mode=control.value;for(const c of controls)c.value=mode}}
- function create({begin,move,end,panTarget,changed=()=>{}}){
+ function create({begin,move,end,panTarget,changed=()=>{},navigate}){
   const touches=new Map();let drawing=null,pan=null,multi=false;
+  // Only the full-page reader opts into navigation. Keep finger positions
+  // until both lift, so a pinch or one moving finger cannot turn a page.
+  let gesture=null;
+  function track(e){
+   const f=gesture?.points.get(e.pointerId);
+   if(!f)return;
+   f.dx=e.clientX-f.x;f.dy=e.clientY-f.y;
+   if(Math.hypot(f.dx,f.dy)>7)gesture.moved=true;
+  }
+  function startContact(e){
+   if(!navigate||drawing&&drawing.type!=='touch'||multi||touches.size>=2){gesture=null;return}
+   if(!touches.size)gesture={points:new Map(),start:Date.now(),moved:false};
+   if(!gesture)return;
+   if(touches.size&&gesture.moved){gesture=null;return}
+   gesture.points.set(e.pointerId,{x:e.clientX,y:e.clientY,dx:0,dy:0});
+  }
+  function release(e,cancelled){
+   if(!gesture||!touches.has(e.pointerId))return;
+   if(cancelled){gesture=null;return}
+   track(e);
+   if(touches.size!==1)return;
+   const {points,start,moved}=gesture;gesture=null;
+   const fingers=[...points.values()],duration=Date.now()-start;
+   if(!moved&&duration<=280)return {x:fingers.reduce((n,f)=>n+f.x,0)/fingers.length,count:fingers.length};
+   if(fingers.length===2&&fingers.every(f=>Math.abs(f.dx)>=40&&Math.abs(f.dx)>Math.abs(f.dy)*1.4)&&fingers[0].dx*fingers[1].dx>0){
+    return {dx:(fingers[0].dx+fingers[1].dx)/2,dy:(fingers[0].dy+fingers[1].dy)/2,duration,count:2};
+   }
+  }
   const consume=e=>{e.preventDefault();e.stopPropagation()};
   const center=()=>{const points=[...touches.values()].slice(0,2);return {x:points.reduce((n,p)=>n+p.x,0)/points.length,y:points.reduce((n,p)=>n+p.y,0)/points.length}};
   const rebase=()=>{if(!touches.size){pan=null;return}const p=center();pan={...p,target:panTarget(p.x,p.y)}};
@@ -70,12 +98,13 @@
   function down(e){
    observe(e);
    if(e.pointerType==='touch'){
-    consume(e);touches.set(e.pointerId,{x:e.clientX,y:e.clientY});e.currentTarget.setPointerCapture(e.pointerId);
+    startContact(e);consume(e);touches.set(e.pointerId,{x:e.clientX,y:e.clientY});e.currentTarget.setPointerCapture(e.pointerId);
     if(drawing&&drawing.type!=='touch')return; // palm during pen/mouse stroke
     if(touches.size>1){if(drawing)finish(e,true);multi=true;rebase();return}
     if(multi)return;
     if(mode==='pen'||mode==='auto'&&penSeen){rebase();return}
    }else{
+    gesture=null;
     if(e.button!==0)return;
     if(drawing?.type==='touch')finish(e,true);
     if(drawing)return;
@@ -84,17 +113,21 @@
    if(begin(e)!==false)drawing={id:e.pointerId,type:e.pointerType};
   }
   function motion(e){
+   track(e);
    if(touches.has(e.pointerId)){consume(e);touches.set(e.pointerId,{x:e.clientX,y:e.clientY})}
    if(drawing?.id===e.pointerId){move(e);return}
    if(drawing||!pan||!touches.has(e.pointerId)||multi&&touches.size<2)return;
    const p=center();if(pan.target){pan.target.scrollLeft+=pan.x-p.x;pan.target.scrollTop+=pan.y-p.y}pan.x=p.x;pan.y=p.y;changed();
   }
   function up(e,cancelled=false){
-   if(drawing?.id===e.pointerId)finish(e,cancelled);
+   const action=release(e,cancelled);
+   const turn=action&&navigate(action);
+   if(drawing?.id===e.pointerId)finish(e,cancelled||!!turn);
+   if(turn)turn();
    if(touches.has(e.pointerId)){consume(e);touches.delete(e.pointerId);if(!touches.size){multi=false;pan=null}else if(multi&&touches.size<2)pan=null;else rebase()}
    else if(touches.size){multi=true;pan=null} // don't turn a resting palm into ink/pan
   }
-  function reset(){if(drawing)finish({pointerId:drawing.id,preventDefault(){},stopPropagation(){}},true);touches.clear();pan=null;multi=false}
+  function reset(){gesture=null;if(drawing)finish({pointerId:drawing.id,preventDefault(){},stopPropagation(){}},true);touches.clear();pan=null;multi=false}
   return {down,move:motion,up,reset};
  }
  root.DrawingInput={bind,create};
