@@ -33,14 +33,20 @@ async function draw(x,y,type='pen'){element('drawingCanvas').onpointerdown({...p
  const marks=new Map();
  c.Highlights.markerRecord=(box,color,ink)=>({id:crypto.randomUUID(),book:'file-v1:test',color,anchors:[{kind:'page',page:'1',rect:c.HighlightStore.normalize(box,rect),...(ink?{ink}:{})}]});
  c.Highlights.changeMarker=async(r,add)=>{assert(c.HighlightStore.valid(r));if(add)marks.set(r.id,r);else marks.delete(r.id)};
- await c.DrawingMode.marker();assert.equal(element('drawingTools').dataset.tool,'marker');
+ function checkActiveButton(activeId){
+  for(const id of ['quickDrawing','quickHighlight']){
+   assert.equal(element(id).dataset.drawingMode,String(id===activeId),id);
+  }
+ }
+ await c.DrawingMode.marker();checkActiveButton('quickHighlight');assert.equal(element('drawingTools').dataset.tool,'marker');
  await draw(rect.left+40,rect.top+80);assert.equal(marks.size,1);
  const mark=structuredClone([...marks.values()][0]);assert.equal(mark.color,'green');assert(mark.anchors[0].ink.widths.length>1);
  mark.anchors[0].ink.widths=[-1];assert(!c.HighlightStore.valid(mark));
- element('tool-area').onclick();assert(element('drawingSize').disabled);
+ element('tool-area').onclick();checkActiveButton('quickHighlight');assert(element('drawingSize').disabled);
  await draw(rect.left+40,rect.top+180);assert.equal(marks.size,2);assert(![...marks.values()][1].anchors[0].ink);
  element('drawingUndo').onclick();await c.DrawingMode.flush();assert.equal(marks.size,1);
  element('drawingRedo').onclick();await c.DrawingMode.flush();assert.equal(marks.size,2);
- element('tool-pen').onclick();assert(!element('drawingSize').disabled);await c.DrawingMode.close();
+ element('tool-pen').onclick();checkActiveButton('quickDrawing');assert(!element('drawingSize').disabled);
+ await c.DrawingMode.close();checkActiveButton(null);
  console.log('drawing-mode: default toggle/legacy option, durable pen/mouse strokes, page geometry, separate spreads, undo/redo, cancel, touch pan, save failure, draggable tools, concurrent fork/erase protection and EPUB layout guard passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

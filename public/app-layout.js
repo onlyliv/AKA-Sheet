@@ -35,7 +35,7 @@
   visibility(settings);buttons();sheetState();
  }
  function select(key,persist=true){if(!groups[key])return;const v=E('viewport'),ratio=v.scrollTop/Math.max(1,v.scrollHeight-v.clientHeight);tab=key;visibility(AppSettings.read());if(persist){try{const s=AppSettings.read();s.mobileTab=key;AppSettings.write(s)}catch{SettingsUI.toast(t('화면 설정을 저장하지 못했습니다. 현재 화면에는 적용했습니다.'))}}size();requestAnimationFrame(()=>{v.scrollTop=ratio*Math.max(0,v.scrollHeight-v.clientHeight);root.Notes?.draw();root.DrawingMode?.render()})}
- function sheetState(){const brand=document.querySelector('.brand');if(!brand)return;const on=typeof hidden!=='undefined'&&hidden,theme=typeof sheetColors!=='undefined'?SheetColors.theme(sheetColors):null;document.body.dataset.sheetActive=String(on);if(theme)document.body.style.setProperty('--brand-indicator',theme.accent);brand.setAttribute('aria-label','AKA Sheet · '+t(on?'학습 시트 켜짐':'학습 시트 꺼짐'));E('mobileTab-notes')?.setAttribute('data-drawing',String(!!root.DrawingMode?.active()));}
+ function sheetState(){const brand=document.querySelector('.brand');if(!brand)return;const on=typeof hidden!=='undefined'&&hidden,theme=typeof sheetColors!=='undefined'?SheetColors.theme(sheetColors):null;document.body.dataset.sheetActive=String(on);if(theme)document.body.style.setProperty('--brand-indicator',theme.accent);brand.setAttribute('aria-label','AKA Sheet · '+t(on?'학습 시트 켜짐':'학습 시트 꺼짐'));}
  async function setMode(value,persist=true){
   if(!['pc','mobile'].includes(value)||switching)return false;
   if(value===mode){if(persist){const s=AppSettings.read();s.uiLayout=value;AppSettings.write(s)}buttons();return true}
