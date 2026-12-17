@@ -3,7 +3,7 @@ const BookOpenUI=(()=>{
  const E=id=>document.getElementById(id);let candidate=null,listStart=0,controller=null,working=false;
  let anchor; function showMenu(button=E('openBook')){anchor=button;const r=anchor.getBoundingClientRect(),m=E('bookOpenMenu'),width=Math.min(320,Math.max(220,r.width));m.style.width=width+'px';m.style.left=Math.max(8,Math.min(r.left,innerWidth-width-8))+'px';m.style.right='auto';m.style.top=Math.max(8,Math.min(r.bottom+5,innerHeight-160))+'px';m.hidden=false;anchor.setAttribute('aria-expanded','true')}
  function closeMenu(){anchor?.setAttribute('aria-expanded','false');E('bookOpenMenu').hidden=true;E('openBook').setAttribute('aria-expanded','false')}
- function allowed(){if(busy||working||BetaTranslation.isActive()){SettingsUI.toast(L_book_open_js.t("현재 작업을 완료하거나 취소한 뒤 책을 열어 주세요."));return false}return true}
+ globalThis.showBookTabMenu=showMenu; function allowed(){if(globalThis.ReaderTabs?.locked()||busy||working||BetaTranslation.isActive()){SettingsUI.toast(L_book_open_js.t("현재 작업을 완료하거나 취소한 뒤 책을 열어 주세요."));return false}return true}
  function disposeCandidate(){if(candidate){candidate.dispose();candidate=null}}
  function progress(text){E('bookProgressText').textContent=text}
  function begin(){working=true;busy=true;controller=new AbortController();E('bookOpenCancel').disabled=false;progress(L_book_open_js.t("이미지 목록을 확인하고 있습니다…"));E('bookOpenProgress').showModal();return controller.signal}

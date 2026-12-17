@@ -19,7 +19,7 @@
  }
  function selectMode(next){
   if(stroke||closing)return;
-  mode=next;eraser=false;
+  clearPress();mode=next;eraser=false;
   [color,E('drawingSize').value]=presets[next];
   E('drawingSize').disabled=mode==='area';
   E('drawingTools').dataset.tool=mode;
@@ -181,6 +181,8 @@
    go(page+step*viewCount);
   };
  }
+ let lastBarrel=null,heldBarrel=false;
+ function clearPress(){lastBarrel=null;heldBarrel=false}
  function init(){
   try{
    const saved=JSON.parse(localStorage.getItem('aka.tools.presets'));
@@ -198,6 +200,27 @@
   }
   c.onpointerup=e=>finishPointer(e,false);
   c.onpointercancel=c.onlostpointercapture=e=>finishPointer(e,true);
+  // Only physical barrel transitions. Never cancel a single press or count tip taps.
+
+  function bodyDoubleTap(){
+   lastBarrel=null;
+   if(active&&!stroke&&!closing&&!markerBusy&&!document.querySelector('dialog[open]'))E('drawingEraser').click();
+  }
+  function barrel(e){
+   if(e.pointerType!=='pen')return;
+   if(e.button===0&&e.type==='pointerdown')lastBarrel=null;
+   if(!(e.buttons&2)){heldBarrel=false;return}
+   if(heldBarrel)return;
+   heldBarrel=true;
+   if(e.button!==2||!active||stroke||closing||e.buttons&1){lastBarrel=null;return}
+   const now=performance.now();
+   if(lastBarrel&&lastBarrel.mode===mode&&now-lastBarrel.time<=400)bodyDoubleTap();
+   else lastBarrel={mode,time:now};
+  }
+  for(const name of ['pointerdown','pointermove','pointerup'])document.addEventListener(name,barrel,true);
+  document.addEventListener('pointercancel',clearPress,true);
+  root.addEventListener?.('blur',clearPress);
+  root.addEventListener?.('aka:pen-body-double-tap',bodyDoubleTap);
   document.addEventListener('pointerdown',startFromPen,true);
   document.addEventListener('touchstart',e=>{
    if(stroke&&active&&E('drawingTools').hidden&&e.cancelable)e.preventDefault();

@@ -504,3 +504,35 @@ body[data-ui-layout="mobile"].menu-collapsed .reader-topbar.page-ready .drive-si
  body[data-ui-layout="mobile"] .page-ready #foldPages{font-size:11px;letter-spacing:-.2px}
  body[data-ui-layout="mobile"] .page-ready #foldCurrent{font-size:12px}
 }
+
+.tabShell,.tabPanes,.otherPane,.otherPage,.bookTabs,.bookTabList,.bookTabList>div,.splitActions,.otherHeader{display:flex;min-width:0;min-height:0}
+.tabShell,.otherPane{flex-direction:column;overflow:hidden}
+.menu-collapsed .tabShell{grid-area:1/1}
+.tabPanes,.tabPanes>.workspace,.otherPane,.otherPage,.bookTabList,.otherHeader strong{flex:1}
+.tabPanes[data-split]:not([data-split=""])>.firstPane{flex:0 0 calc(var(--first) - 3px)}
+.paneDivider{flex:0 0 6px;background:var(--ui-line,#ccc);touch-action:none;cursor:col-resize}
+[data-split=column] .paneDivider{cursor:row-resize}
+.bookTabs,.otherHeader{align-items:center;background:var(--ui-panel,#fffdf7);border-bottom:1px solid var(--ui-line,#ccc);flex:none;position:relative}
+.bookTabs button,.otherHeader button{font-size:12px;background:transparent;color:inherit;border:0;padding:0 8px;height:32px;white-space:nowrap}
+.bookTabList,.otherPage{overflow:auto}
+.bookTabList>div{flex:none;border-right:1px solid var(--ui-line,#ccc)}
+.bookTabList button:first-child,.otherHeader strong{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bookTabList .selectedTab{box-shadow:inset 0 -3px #b13c33;background:#b13c331a}
+.bookTabList .visibleTab,.tabPanes:not([data-split=""]) #readerTopbar{background:#49867030}
+.otherHeader{font-size:11px;padding-left:5px;gap:4px}
+.otherHeader button{padding:0 5px;font-size:16px}
+.otherPage{align-items:flex-start;cursor:pointer}
+.otherPage canvas{flex:none;max-width:none}
+.otherPage iframe{flex:1;min-width:0;height:100%;border:none;pointer-events:none}
+.splitMenu,body[data-ui-layout=mobile] .splitActions{display:none}
+body[data-ui-layout=mobile] .splitMenu{display:block;font-size:20px}
+body[data-ui-layout=mobile] .splitActions.expanded{display:flex;position:absolute;right:4px;top:100%;z-index:3000;background:var(--ui-panel,#fffdf7);box-shadow:0 3px 14px #0003}
+body[data-ui-layout=mobile] .bookTabList button:first-child{max-width:26vw}
+body[data-ui-layout=mobile].menu-collapsed .bookTabs{padding-right:138px}
+.tabShell [hidden]{display:none!important}
+.otherPage{position:relative;container-type:inline-size}body.drawing-mode .otherPane{opacity:.65}
+
+body:not([data-ui-layout=mobile]).menu-collapsed .bookTabs{padding-left:54px}
+body[data-ui-layout=mobile].menu-collapsed .tabPanes .reader-topbar.page-ready{grid-template-columns:auto minmax(0,1fr) auto;padding-inline:5px}
+body[data-ui-layout=mobile].menu-collapsed .tabPanes .reader-topbar.page-ready .drive-sidebar-status{grid-column:3}
+.tabPanes[data-split=row] #drawingTools{overflow-x:auto;max-width:100%}

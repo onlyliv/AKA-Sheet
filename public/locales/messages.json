@@ -1,4 +1,10 @@
 {
+  "한 화면": {"en": "Single view", "ja": "単一表示"},
+  "좌우 분할": {"en": "Side by side", "ja": "左右分割"},
+  "상하 분할": {"en": "Stacked", "ja": "上下分割"},
+  "화면 교환": {"en": "Swap panes", "ja": "入れ替え"},
+  "분할 보기": {"en": "Split view", "ja": "分割表示"},
+  "편집을 완료하거나 취소해 주세요.": {"en": "Finish or cancel editing first.", "ja": "編集を完了またはキャンセルしてください。"},
   "펜으로 그리기 모드 자동 시작": {"en":"Start drawing automatically with a pen","ja":"ペンで描画モードを自動開始"},
   "책 본문에 펜을 대면 첫 획부터 바로 필기합니다.": {"en":"Touch the page with a pen to write from the first stroke.","ja":"本文にペンを置くと、最初の一画から書き込めます。"},
   "앱 이름 서체": {"en":"App name lettering","ja":"アプリ名の書体"},
