@@ -206,19 +206,29 @@
    lastBarrel=null;
    if(active&&!stroke&&!closing&&!markerBusy&&!document.querySelector('dialog[open]'))E('drawingEraser').click();
   }
+  let signals=0;
   function barrel(e){
    if(e.pointerType!=='pen')return;
-   if(e.button===0&&e.type==='pointerdown')lastBarrel=null;
-   if(!(e.buttons&2)){heldBarrel=false;return}
-   if(heldBarrel)return;
-   heldBarrel=true;
-   if(e.button!==2||!active||stroke||closing||e.buttons&1){lastBarrel=null;return}
+   // A hovering stylus can report only the buttons bitmask, with button=-1.
+   // Count a rising edge once. Tip contact, eraser and mouse events never count.
+   const pressed=(e.buttons&2)!==0;
+   const rising=pressed&&!heldBarrel;
+   heldBarrel=pressed;
+   if((e.buttons&1)||e.button===0&&e.type==='pointerdown'){
+    lastBarrel=null;return
+   }
+   if(!rising||e.type==='pointerup'||e.buttons!==2)return;
+   const counter=E('penBarrelCount');
+   if(counter)counter.textContent=String(++signals);
+   if(!active||stroke||closing||markerBusy||document.querySelector('dialog[open]')){
+    lastBarrel=null;return
+   }
    const now=performance.now();
-   if(lastBarrel&&lastBarrel.mode===mode&&now-lastBarrel.time<=400)bodyDoubleTap();
+   if(lastBarrel&&lastBarrel.mode===mode&&now-lastBarrel.time<=500)bodyDoubleTap();
    else lastBarrel={mode,time:now};
   }
   for(const name of ['pointerdown','pointermove','pointerup'])document.addEventListener(name,barrel,true);
-  document.addEventListener('pointercancel',clearPress,true);
+  document.addEventListener('pointercancel',e=>{if(e.pointerType==='pen')clearPress()},true);
   root.addEventListener?.('blur',clearPress);
   root.addEventListener?.('aka:pen-body-double-tap',bodyDoubleTap);
   document.addEventListener('pointerdown',startFromPen,true);

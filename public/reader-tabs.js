@@ -69,6 +69,9 @@
   switching=true;
   try{
    capture();
+   // Never move the outgoing pixel buffer or annotation layers into the new pane.
+   work.classList.add('switching-book');
+   raw=null;ctx.clearRect(0,0,canvas.width,canvas.height);
    if(tab===peer){peer=active;reverse=!reverse}
    releasePreview(tab);active=tab;tab.marks=tab.capturedMarks=null;
    ({pdf,img,imageBook,epub,epubSecond,fileKey,page,total,viewCount,zoom}=tab);
@@ -80,7 +83,9 @@
    viewport.scrollTo(tab.x,tab.y);
    [epub,epubSecond].forEach((b,i)=>{if(b&&tab.offsets[i])b.frame.contentWindow.scrollTo(...tab.offsets[i])});
    return true
-  }finally{switching=false}
+  }finally{
+   work.classList.remove('switching-book');switching=false
+  }
  }
  function dispose(tab){
   releasePreview(tab);

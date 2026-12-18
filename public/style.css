@@ -543,3 +543,5 @@ body[data-ui-layout=mobile].menu-collapsed .bookTabs[hidden]+.tabPanes #driveSid
  display:block;font-size:11px;line-height:1.5;width:auto;max-width:100%;margin:0;padding:0 5px;height:40px;text-align:left
 }
 body[data-ui-layout=mobile].menu-collapsed .bookTabs[hidden]+.tabPanes #driveSidebarStatus::before{content:none}
+
+.workspace.switching-book :is(#viewport,#epubInput,#drawingCanvas,#noteLayer,#highlightLayer){visibility:hidden;pointer-events:none}

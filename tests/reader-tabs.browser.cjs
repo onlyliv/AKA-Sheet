@@ -11,11 +11,14 @@ const test=await p.evaluate(async()=>{
  await DrawingMode.enter('',mode)
  for(const kind of ['touch','pen','mouse'])for(let i=0;i<2;i++)press(kind,0,1)
  check();press('pen',2,2);check();press('pen',2,2);check();press('pen',2,2);press('pen',2,2);check()
+ const hover=buttons=>document.body.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,pointerType:'pen',button:-1,buttons}))
+ hover(2);hover(2);hover(2);hover(0);check()
+ hover(2);hover(0);check()
  await DrawingMode.close()
  }
  return out
 })
-console.log(test);assert.deepEqual(test,Array(2).fill(['false','false','true','false']).flat())
+console.log(test);assert.deepEqual(test,Array(2).fill(['false','false','true','false','false','true']).flat())
 await p.evaluate(async()=>{
 for(const name of ['one.png','two.png']){
 const c=document.createElement('canvas');c.width=name.length*12;c.height=120;c.getContext('2d').fillText(name,10,20)
@@ -85,7 +88,18 @@ assert(await p.evaluate(()=>DrawingMode.active()&&page===1&&filename.textContent
 await p.click('.otherPage',{position:{x:285,y:60}})
 await p.waitForFunction(()=>document.querySelector('.otherHeader span').textContent.startsWith('3 /'))
 const previous=await p.evaluate(()=>DrawingMode.toolState())
+await p.evaluate(()=>{
+ const load=Highlights.load
+ Highlights.load=async(...args)=>{
+  const view=document.getElementById('viewport')
+  window.noGhost=getComputedStyle(view).visibility==='hidden'&&ctx.getImageData(0,0,1,1).data[3]===0
+  await new Promise(r=>setTimeout(r,70))
+  Highlights.load=load
+  return load(...args)
+ }
+})
 await strokeAt('.otherPage',false)
+assert(await p.evaluate(()=>window.noGhost&&getComputedStyle(document.getElementById('viewport')).visibility==='visible'))
 assert.deepEqual(await p.evaluate(()=>[page,fileKey,DrawingMode.toolState(),Notes.records().length]),[3,'',previous,0])
 await strokeAt('.otherPage',false)
 assert.deepEqual(await p.evaluate(()=>[page,filename.textContent,DrawingMode.toolState(),Notes.records().length]),[1,'paper.png',previous,1])
