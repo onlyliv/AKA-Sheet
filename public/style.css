@@ -545,3 +545,14 @@ body[data-ui-layout=mobile].menu-collapsed .bookTabs[hidden]+.tabPanes #driveSid
 body[data-ui-layout=mobile].menu-collapsed .bookTabs[hidden]+.tabPanes #driveSidebarStatus::before{content:none}
 
 .workspace.switching-book :is(#viewport,#epubInput,#drawingCanvas,#noteLayer,#highlightLayer){visibility:hidden;pointer-events:none}
+#welcomeIdentity{display:flex;align-items:center;justify-content:center;gap:8px;flex:1 0 100%;order:-3}
+#welcomeIdentity .brand{display:flex;align-items:center;gap:8px;max-width:65%;pointer-events:none}
+#welcomeIdentity img,#welcomeIdentity svg{max-height:38px;max-width:140px}
+#welcomeIdentity small{opacity:.7}
+#quickStatus,#vocabQuickStatus,#vocabEditor.hasLanguages :is(.vocab-word-row,.vocab-languages,label[for=vocabMeaning],#vocabMeaning,#vocabExampleFields){display:none!important}
+.vGrid,.vLine{display:flex;align-items:flex-end;gap:6px}.vGrid label,.vLine label{flex:1;min-width:0}
+.vFields textarea,.vCsv select{display:block;width:100%;box-sizing:border-box;padding:6px;border:1px solid #aaa;border-radius:6px;font:16px system-ui;margin:3px 0}
+.vFields img{max-width:100%;max-height:76px}.vCsv{max-height:88dvh;width:min(420px,94vw);overflow:auto}.vCsv pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#vDisplay{display:grid;gap:6px}.vLine button{min-width:35px}.vTerm{font-weight:600}
+#vocabReaderOptions{flex-wrap:wrap;height:auto}#vMix[aria-pressed=true]{background:#31574b;color:white}
+body.vEditing #epubInput{pointer-events:none!important}body.vEditing .epub-frame{pointer-events:auto!important}body.vEditing :is(#vocabReaderBar,#vocabReaderOptions){pointer-events:none;opacity:.55}

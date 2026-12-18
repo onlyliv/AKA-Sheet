@@ -5,7 +5,7 @@ var L_highlight_store_js=globalThis.I18n||{t:(s,v)=>v?s.replace(/\{(\w+)\}/g,(m,
  function clip(a,b){const r={left:Math.max(a.left,b.left),top:Math.max(a.top,b.top),right:Math.min(a.right,b.right),bottom:Math.min(a.bottom,b.bottom)};return r.right>r.left&&r.bottom>r.top?r:null}
  function normalize(a,b){const r=clip(a,b);return r?{x:(r.left-b.left)/(b.right-b.left),y:(r.top-b.top)/(b.bottom-b.top),w:(r.right-r.left)/(b.right-b.left),h:(r.bottom-r.top)/(b.bottom-b.top)}:null}
  function project(r,b){return {left:b.left+r.x*(b.right-b.left),top:b.top+r.y*(b.bottom-b.top),right:b.left+(r.x+r.w)*(b.right-b.left),bottom:b.top+(r.y+r.h)*(b.bottom-b.top)}}
- function vocabAnchor(a){const v=a.vocabulary;return v===undefined||!!(v&&typeof v.entry==='string'&&v.entry.length<=100&&['word','meaning','example','exampleMeaning','row'].includes(v.field)&&typeof v.signature==='string'&&v.signature.length<=24000&&(v.field==='row'||Array.isArray(v.offsets)&&v.offsets.length>0&&v.offsets.length<=30000&&v.offsets.every(n=>Number.isInteger(n)&&n>=0&&n<24000)))}
+ function vocabAnchor(a){const v=a.vocabulary;return v===undefined||!!(v&&typeof v.entry==='string'&&v.entry.length<=100&&['word','meaning','example','exampleMeaning','ja','ko','en','jaExample','koExample','enExample','row'].includes(v.field)&&typeof v.signature==='string'&&v.signature.length<=24000&&(v.field==='row'||Array.isArray(v.offsets)&&v.offsets.length>0&&v.offsets.length<=30000&&v.offsets.every(n=>Number.isInteger(n)&&n>=0&&n<24000)))}
  function validInk(s){
   return s===undefined||!!(s&&Number.isFinite(s.size)&&s.size>0&&s.size<=2&&Array.isArray(s.points)&&s.points.length>0&&s.points.length<=10000&&
    s.points.every(p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&v>=0&&v<=1))&&

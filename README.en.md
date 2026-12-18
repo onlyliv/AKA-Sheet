@@ -1,12 +1,14 @@
 # AKA Sheet
 
+**v1.32.0** · Japanese, Korean and English vocabulary with CSV import, inline editing and shuffle. Manage language order, readings and examples per notebook. Hiding a language keeps its data.
+
 [한국어](README.md) · English · [日本語](README.ja.md)
 
 An offline-first study reader for PDF, DRM-free EPUB and image books. Hide colored answers, recognize selected text on your device, translate, highlight, take text or drawing notes, look up dictionaries and collect vocabulary.
 
 **[Open AKA Sheet](https://aka-sheet.g-flow.chatgpt.site/)** · [Open Light](https://aka-sheet-light.g-flow.chatgpt.site/) · [Restricted test app](https://aka-sheet-drive-beta-7k29.g-flow.chatgpt.site/)
 
-The `main` branch contains **1.31.0**, including Google Drive sync and authentication, pressure-sensitive drawing, automatic reading direction and mobile page counts. [Light](https://github.com/onlyliv/AKA-Sheet/tree/Light) preserves **1.2.2**. Reading works without login. Optional Drive sync requires only a Google account. Export your data from the [previous app](https://akai-sheet-beta-local-7k29.g-flow.chatgpt.site/) before switching sites. Browser storage is separate for each address.
+The `main` branch contains **1.32.0**, including Google Drive sync and authentication, pressure-sensitive drawing, automatic reading direction and mobile page counts. [Light](https://github.com/onlyliv/AKA-Sheet/tree/Light) preserves **1.2.2**. Reading works without login. Optional Drive sync requires only a Google account. Export your data from the [previous app](https://akai-sheet-beta-local-7k29.g-flow.chatgpt.site/) before switching sites. Browser storage is separate for each address.
 
 ## Interface languages
 

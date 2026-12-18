@@ -21,7 +21,7 @@
  const header=element('div','otherHeader',other),count=element('span','',header),title=element('strong','',header);
  const preview=element('div','otherPage',other);
  const tabs=[];let active=null,peer=null,reverse=false,switching=false,layout='',ratio=50;
- function locked(){return transferring||turning||switching||busy||pageNavigation||Notes.isActive()||Highlights.isActive()||ReaderSelection.isSelect()||ReaderSelection.isPreparing()||BetaTranslation.isActive()}
+ function locked(){return !!globalThis.VocabPlus?.editing||transferring||turning||switching||busy||pageNavigation||Notes.isActive()||Highlights.isActive()||ReaderSelection.isSelect()||ReaderSelection.isPreparing()||BetaTranslation.isActive()}
  function allowed(){
   if(!locked())return true;
   SettingsUI.toast(t('편집을 완료하거나 취소해 주세요.'));return false
@@ -94,7 +94,21 @@
   tab.pdf?.destroy().catch(()=>{});tab.imageBook?.dispose();tab.epub?.destroy();tab.epubSecond?.destroy()
  }
  async function close(tab){
-  if(!allowed()||tabs.length<2)return;
+  if(!allowed())return;
+  if(tabs.length===1){
+   switching=true;
+   try{
+    VocabularyReader.persist();capture();dispose(tab);active=null;
+    ReaderSelection.documentChanged();VocabularyReader.controls();
+    fileKey='';page=lastRenderedPage=1;total=3;zoom=1;canvas.hidden=false;
+    E('filename').textContent=t('체험용 학습지');E('welcome').hidden=false;viewport.inert=true;
+    E('readerHome').hidden=true;globalThis.readerWake?.stop?.();
+    const label=E('welcomeDemo').querySelector('span');
+    if(label){label.dataset.i18nText='체험용 학습지';label.textContent=t('체험용 학습지')}
+    await Highlights.load('demo:v2');await render();refresh()
+   }finally{switching=false}
+   return
+  }
   if(tab===active&&!await focusTab(peer||tabs.find(x=>x!==active)))return;
   dispose(tab);refresh();size()
  }
@@ -257,7 +271,7 @@
    const item=element('div',tab===active?'selectedTab':tab===peer?'visibleTab':'',list);
    const b=button(item,'책 열기',()=>focusTab(tab));b.textContent=b.title=tab.title||'…';b.setAttribute('aria-label',b.title);
    b.setAttribute('aria-pressed',String(tab===active));
-   if(tabs.length>1)button(item,'닫기',()=>close(tab),'×')
+   button(item,'닫기',()=>close(tab),'×')
   }
   list.querySelector('.selectedTab')?.scrollIntoView({inline:'nearest',block:'nearest'});
   if(peer){count.textContent=peer.page+' / '+peer.total;title.textContent=peer.title;repaint()}

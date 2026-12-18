@@ -2,6 +2,8 @@
 
 # AKA Sheet
 
+**v1.32.0** · 다국어 단어장(일본어·한국어·영어), CSV 불러오기, 본문에서 행 편집과 무작위 학습을 지원합니다. 단어장 관리에서 표시 언어와 순서, 읽기, 예문을 선택하세요. 숨긴 언어는 삭제되지 않습니다.
+
 한국어 · [English](README.en.md) · [日本語](README.ja.md)
 
 **책의 정답을 가리고, 선택한 부분을 읽고 기록하는 오프라인 지향 학습 리더.**
@@ -14,7 +16,7 @@
 
 | 구분 | 버전 및 기능 |
 |---|---|
-| `main` | **1.31.0** · Google Drive 동기화 및 인증, 펜 필압, 책 방향 자동 인식, 모바일 페이지 표시 |
+| `main` | **1.32.0** · Google Drive 동기화 및 인증, 펜 필압, 책 방향 자동 인식, 모바일 페이지 표시 |
 | [Light](https://github.com/onlyliv/AKA-Sheet/tree/Light) | **1.2.2** · 기존 공개판 소스 보존, 로컬 저장 지원 |
 | [beta/google-drive-sync](https://github.com/onlyliv/AKA-Sheet/tree/beta/google-drive-sync) | Drive 기능 개발 및 검증 |
 

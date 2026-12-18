@@ -2,7 +2,7 @@
 export function createEngine(){
 const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);
 const normalize=s=>String(s).normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
-const scope={UserDataCore:{canonical,hash:async v=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(typeof v==='string'?v:canonical(v)))),b=>b.toString(16).padStart(2,'0')).join('')},VocabularyStore:{dedupe:r=>JSON.stringify([r.notebook,normalize(r.word),r.sourceLang,r.targetLang,normalize(r.meaning),String(r.example||'').trim(),String(r.exampleMeaning||'').trim()])}};
+const scope={UserDataCore:{canonical,hash:async v=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(typeof v==='string'?v:canonical(v)))),b=>b.toString(16).padStart(2,'0')).join('')},VocabularyStore:{dedupe:r=>JSON.stringify([r.notebook,normalize(r.word),r.sourceLang,r.targetLang,normalize(r.meaning),String(r.example||'').trim(),String(r.exampleMeaning||'').trim(),...Object.entries(r.expressions||{}).filter(([k])=>k!==r.sourceLang&&k!==r.targetLang).sort().map(([k,v])=>[k,normalize(v.text),v.reading||'',v.example||''])])}};
 var L_sync_core_js=globalThis.I18n||{t:(s,v)=>v?s.replace(/\{(\w+)\}/g,(m,k)=>v[k]??m):s,error:s=>s,locale:undefined};
 /* Immutable operation graph. Parents supersede only versions actually observed. */
 (function(root){
