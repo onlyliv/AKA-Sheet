@@ -1,5 +1,6 @@
 /* Release history is backfilled from the development conversation before 0.9.0. */
-const APP_RELEASE={version:'1.30.1',history:[
+const APP_RELEASE={version:'1.31.0',history:[
+ {version:'1.31.0',date:'2026-12-18',kind:'저장 최적화',changes:['새 필기 좌표 경량화와 백업 압축','학습 데이터 용량 표시 및 Drive 저장 최적화']},
  {version:'1.30.1',date:'2026-12-18',kind:'필기와 분할 보기',changes:['펜 측면 버튼 입력 감지 개선 및 설정에 신호 횟수 표시','분할 화면 전환 중 이전 페이지 잔상 방지']},
  {version:'1.30.0',date:'2026-12-18',kind:'다중 탭과 필기',changes:['학습 시트 색상과 활성 탭 연동','필기 중 반대쪽 페이지 이동 및 펜으로 필기 화면 전환','접힌 모바일 메뉴에 그리기 버튼 추가']},
  {version:'1.29.1',date:'2026-12-17',kind:'모바일',changes:['메뉴를 접었을 때 초기 화면 버튼 및 책 제목이 동기화 상태와 겹치는 문제 수정']},

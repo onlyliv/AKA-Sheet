@@ -12,9 +12,10 @@
   const prefs=root.AppSettings?.read();
   return prefs?.penPressure===false?0:(prefs?.pressureSensitivity??50)/50;
  }
- function append(s,p,e,gain){
+ function append(s,p,e,gain,normalized=true){
   const n=s.points.length;
-  s.points.push(p);
+  // Only new normalized samples. Never rewrite earlier strokes or pixel-space markers.
+  s.points.push(normalized&&p.every(v=>v>=0&&v<=1)?p.map(v=>Math.round(v*1e6)/1e6):p);
   if(!gain)return;
   const last=s.widths?.[n-1]??2048;
   // Pointer-up and missing pressure retain the last width. A constant 0.5 stays fixed.

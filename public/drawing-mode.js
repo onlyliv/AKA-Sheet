@@ -73,7 +73,7 @@
   }
   const path=stroke.path,prev=path.points.at(-1);
   if(path.points.length>=10000||prev&&Math.hypot(x-prev[0],y-prev[1])<.3)return;
-  NoteDrawing.append(path,[x,y],e,stroke.gain);
+  NoteDrawing.append(path,[x,y],e,stroke.gain,false);
  }
  function previewMarker(){
   const c=E('drawingCanvas'),v=c.getBoundingClientRect(),x=c.getContext('2d'),path=stroke.path;

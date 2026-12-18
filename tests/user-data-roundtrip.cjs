@@ -8,7 +8,7 @@ const original=await a.C.snapshot(),text=await a.C.encode(original),decoded=awai
 // A second restore is idempotent; preferences can be excluded.
 await b.C.merge(decoded.data,true);assert.equal(b.C.canonical(restored),b.C.canonical(await b.C.snapshot()));b.values.set('page:test.pdf:42:1','9');await b.C.merge(decoded.data,false);assert.equal(b.values.get('page:test.pdf:42:1'),'9');
 // Reject corrupted or unsupported backups before any data changes.
-const before=b.C.canonical(await b.C.snapshot());for(const bad of [text.replace('Apple','Orange'),text.replace('"schema": 1','"schema": 99')])await assert.rejects(b.C.decode(bad));assert.equal(b.C.canonical(await b.C.snapshot()),before);
+const before=b.C.canonical(await b.C.snapshot());for(const bad of [text.replace('Apple','Orange'),JSON.stringify({...JSON.parse(text),schema:99})])await assert.rejects(b.C.decode(bad));assert.equal(b.C.canonical(await b.C.snapshot()),before);
 // Preference failure after DB writes rolls back newly restored records, not existing ones.
 const incoming=structuredClone(decoded.data);incoming.marks[0].id='new-mark';incoming.marks[0].color='green';incoming.notes[0].id='new-note';incoming.notes[0].text='new';incoming.preferences['page:missing-failure-book']='11';const set=b.c.localStorage.setItem;let failed=false;b.c.localStorage.setItem=(k,v)=>{if(!failed&&k==='page:missing-failure-book'){failed=true;throw Error('quota')}set(k,v)};await assert.rejects(b.C.merge(incoming,true),/quota/);b.c.localStorage.setItem=set;assert.equal(b.C.canonical(await b.C.snapshot()),before);
 console.log('새 저장소 전체 복원·선택 필드 JSON 무결성·그리기/사전 출처/이미지 읽기 위치·반복 병합·설정 제외·손상 거부·설정 쓰기 실패 롤백 검사 통과');})().catch(e=>{console.error(e);process.exit(1)});
