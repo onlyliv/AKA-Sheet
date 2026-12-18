@@ -41,7 +41,10 @@ var L_vocabulary_js=globalThis.I18n||{t:(s,v)=>v?s.replace(/\{(\w+)\}/g,(m,k)=>v
    row.className='vLibraryRow';row.setAttribute('aria-current',String(current===b.id));
    open.onclick=()=>root.VocabularyReader?.open(b.id);
    gear.setAttribute('aria-label',b.name+' '+L_vocabulary_js.t('설정'));
-   gear.onclick=()=>settings(b.id);row.append(open,count,gear);host.append(row)
+   gear.onclick=()=>settings(b.id);const launch=node('button',({en:'Open',ja:'開く'})[root.I18n?.locale]||'열기');
+   launch.type='button';launch.className='vLibraryOpen quick-primary';launch.onclick=open.onclick;
+   launch.setAttribute('aria-label',b.name+' '+launch.textContent);
+   row.append(open,count,launch,gear);host.append(row)
   }
   E('vocabEmpty').hidden=!!host.children.length;
   E('vocabEmpty').textContent=L_vocabulary_js.t(q?'검색 결과가 없습니다.':'단어장을 만들어 단어를 모아보세요.')

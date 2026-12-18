@@ -98,8 +98,8 @@
   if(tabs.length===1){
    switching=true;
    try{
-    VocabularyReader.persist();capture();dispose(tab);active=null;
-    ReaderSelection.documentChanged();VocabularyReader.controls();
+    VocabularyReader.persist();ReaderSelection.documentChanged();
+    capture();dispose(tab);active=null;VocabularyReader.controls();
     fileKey='';page=lastRenderedPage=1;total=3;zoom=1;canvas.hidden=false;
     E('filename').textContent=t('체험용 학습지');E('welcome').hidden=false;viewport.inert=true;
     E('readerHome').hidden=true;globalThis.readerWake?.stop?.();
