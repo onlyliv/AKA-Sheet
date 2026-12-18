@@ -1,4 +1,6 @@
 {
+  "열기": {"en":"Open","ja":"開く"},
+  "＋ 열기": {"en":"＋ Open","ja":"＋ 開く"},
   "학습 데이터 및 설정 (압축 전)": {"en":"Study data and settings (uncompressed)","ja":"学習データと設定（圧縮前）"},
   "이번 실행에서 감지한 펜 측면 버튼 신호": {"en":"Pen side button signals detected this session","ja":"今回の起動中に検出したペンのサイドボタン信号数"},
   "한 화면": {"en": "Single view", "ja": "単一表示"},

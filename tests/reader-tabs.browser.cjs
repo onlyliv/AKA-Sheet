@@ -100,7 +100,7 @@ await p.evaluate(()=>{
 })
 await strokeAt('.otherPage',false)
 assert(await p.evaluate(()=>window.noGhost&&getComputedStyle(document.getElementById('viewport')).visibility==='visible'))
-assert.deepEqual(await p.evaluate(()=>[page,fileKey,DrawingMode.toolState(),Notes.records().length]),[3,'',previous,0])
+assert.deepEqual(await p.evaluate(()=>[page,fileKey,DrawingMode.toolState(),Notes.records().length]),[3,'demo:v2',previous,0])
 await strokeAt('.otherPage',false)
 assert.deepEqual(await p.evaluate(()=>[page,filename.textContent,DrawingMode.toolState(),Notes.records().length]),[1,'paper.png',previous,1])
 await p.evaluate(()=>DrawingMode.close())

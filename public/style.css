@@ -587,3 +587,8 @@ body.vEditing #epubInput{pointer-events:none!important}body.vEditing .epub-frame
 #vocabManager .vocab-export-actions button{flex:1;padding:6px;font-size:12px}
 #vocabCopyTable{order:3}#vocabDeleteBook{margin-right:auto;color:var(--sheet-accent)}
 #vocabManager .vLibraryOpen{flex:none;min-height:36px;padding:5px 12px;background:var(--sheet);color:var(--sheet-ink);border-color:var(--sheet-border)}
+.layout-switch button:is([id^=layout-],[id^=welcomeLayout-]){display:grid;place-items:center;min-width:40px;padding:6px 9px}
+.layout-switch button[aria-pressed=true]:is([id^=layout-],[id^=welcomeLayout-]){background:var(--sheet);color:var(--sheet-ink);border-color:var(--sheet-border)}
+body:has(#welcome:not([hidden])) :is(#readerBookTitle,#foldPages,#filename,.bookTabs,.page-nav){display:none!important}
+body:has(#welcome:not([hidden])) #status:not(.error):empty{display:none}
+#bookOpenMenu{max-height:calc(100dvh - 16px);overflow:auto}

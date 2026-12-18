@@ -11,7 +11,7 @@
  }
  const shell=element('div','tabShell');work.before(shell);
  const bar=element('div','bookTabs',shell),list=element('div','bookTabList',bar);
- const plus=button(bar,'책 열기',e=>{e.stopPropagation();if(allowed())showBookTabMenu(plus)},'＋');
+ const plus=button(bar,'열기',e=>{e.stopPropagation();if(allowed())showBookTabMenu(plus)},'＋');
  const menu=button(bar,'분할 보기',()=>{actions.classList.toggle('expanded')},'◫');
  menu.className='splitMenu';
  const actions=element('div','splitActions',bar);
@@ -98,14 +98,14 @@
   if(tabs.length===1){
    switching=true;
    try{
-    VocabularyReader.persist();ReaderSelection.documentChanged();
+    VocabularyReader.persist();ReaderSelection.documentChanged(false);
     capture();dispose(tab);active=null;VocabularyReader.controls();
     fileKey='';page=lastRenderedPage=1;total=3;zoom=1;canvas.hidden=false;
-    E('filename').textContent=t('체험용 학습지');E('welcome').hidden=false;viewport.inert=true;
+    E('filename').textContent='';E('readerBookTitle').textContent='';status('');E('welcome').hidden=false;viewport.inert=true;
     E('readerHome').hidden=true;globalThis.readerWake?.stop?.();
     const label=E('welcomeDemo').querySelector('span');
     if(label){label.dataset.i18nText='체험용 학습지';label.textContent=t('체험용 학습지')}
-    await Highlights.load('demo:v2');await render();refresh()
+    raw=null;ctx.clearRect(0,0,canvas.width,canvas.height);refresh()
    }finally{switching=false}
    return
   }

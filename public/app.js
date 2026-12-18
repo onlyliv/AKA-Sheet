@@ -330,7 +330,7 @@ $('plus').onclick=()=>{if(globalThis.DrawingMode?.penDown())return;globalThis.Re
  if((!toolButton&&e.target.id!=='showMenu'&&/INPUT|BUTTON|SELECT|TEXTAREA/.test(e.target.tagName))||e.target.isContentEditable)return;
  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
  const step=arrowStep(e.key,readingDirection);
- if(step){e.preventDefault();if(!drawing||!DrawingMode.penDown())go(page+step*viewCount)}});render();
+ if(step&&fileKey){e.preventDefault();if(!drawing||!DrawingMode.penDown())go(page+step*viewCount)}});
 initializeReleaseLog();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 // Refresh received records in place: keep Google session and the opened book alive.
@@ -431,9 +431,31 @@ function initWelcome(){
   $('viewport').inert=false;
   mirrors.forEach(update=>update());
  };
- $('welcomeDemo').onclick=globalThis.enterReader;
+ globalThis.openDemoBookTab=async()=>{
+  if(busy||globalThis.ReaderTabs?.locked())return false;
+  const key='demo:v2';
+  const existing=globalThis.ReaderTabs?.focusExisting(key);
+  if(existing){globalThis.enterReader();return existing}
+  if(globalThis.DrawingMode&&await DrawingMode.close()===false)return false;
+  globalThis.ReaderTabs?.park(key);
+  globalThis.ReaderSelection?.documentChanged();
+  fileKey=key;total=3;page=lastRenderedPage=Math.min(total,Math.max(1,parseInt(prefs('page:'+key),10)||1));
+  zoom=1;canvas.hidden=false;$('filename').textContent=t('체험용 학습지');
+  globalThis.VocabularyReader?.controls();
+  globalThis.enterReader();
+  busy=true;try{await Highlights.load(key)}finally{busy=false}
+  return render()
+ };
+ $('welcomeDemo').onclick=()=>fileKey?globalThis.enterReader():globalThis.openDemoBookTab();
  document.addEventListener('click',event=>{
-  if(!home.hidden&&event.target.closest?.('#highlightRegion,#quickHighlight,#quickNote,#quickDrawing,#quickVocabulary,#quickTranslate,#extractText,#hideAll,#toggle,#plus,#minus,#fit'))globalThis.enterReader();
+  if(!home.hidden&&event.target.closest?.('#highlightRegion,#quickHighlight,#quickNote,#quickDrawing,#quickVocabulary,#quickTranslate,#extractText,#hideAll,#toggle,#plus,#minus,#fit')){
+   if(fileKey)globalThis.enterReader();
+   else{
+    event.preventDefault();event.stopImmediatePropagation();
+    const action=event.target.closest('button');
+    globalThis.openDemoBookTab().then(ok=>{if(ok)action?.click()})
+   }
+  }
  },true);
 }
 initWelcome();

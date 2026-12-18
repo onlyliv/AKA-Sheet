@@ -1,4 +1,8 @@
-# Android file picker · 1.33.2
+# Android file picker · 1.34.0
+
+Prefer showOpenFilePicker whenever the API exists, including tablets reporting desktop Linux. Select one document with explicit supported types. Cancel stops the flow. If unavailable or blocked, use the file input with a binary filter on identified Android and touch Linux devices. Other browsers retain their input filters. Android and the browser decide which providers appear. Test on Y700 in desktop mode and in the installed PWA, with local and Drive documents.
+
+## Android file picker · 1.33.2
 
 On Android, call showOpenFilePicker directly from the file button when supported. Read one File through getFile and reuse the existing validator. Cancellation does not open a second picker. Unsupported browsers use the previous binary input. Chrome and Android control the available providers. Test on an actual tablet with local storage and Drive after browser updates.
 

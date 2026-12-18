@@ -31,6 +31,14 @@ function boot(navigator){
   await E('file').onchange({target:{files:[],value:''}});assert.equal(opened.length,3);
   await E('file').onchange({target:{files:[{name:'other.txt',type:'text/plain'}],value:'selected'}});assert.equal(opened.length,3);assert.equal(errors.length,1);
  }
+ for(const maxTouchPoints of [0,5]){
+  const masked=boot({userAgent:'Mozilla/5.0 (X11; Linux x86_64) Chrome/144',maxTouchPoints});
+  let native=false;
+  masked.ctx.showOpenFilePicker=async opts=>{native=true;assert.equal(opts.multiple,false);return [{getFile:async()=>({name:'test.pdf',type:'application/pdf'})}]};
+  await masked.E('openBookFile').onclick();
+  assert(native&&!masked.E('file').clicked);assert.equal(masked.opened.length,1);
+  if(maxTouchPoints)assert.equal(masked.E('file').attrs.accept,'application/octet-stream')
+ }
  const pending=boot({userAgent:'Android'});let finish;
  pending.ctx.openBookFile=()=>new Promise(resolve=>{finish=resolve});
  const input={files:[{name:'pending.pdf',type:'application/pdf'}],value:'selected'};
