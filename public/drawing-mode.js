@@ -21,6 +21,7 @@
   if(stroke||closing)return;
   clearPress();mode=next;eraser=false;
   [color,E('drawingSize').value]=presets[next];
+  E('inkValue').textContent=E('drawingSize').value;
   E('drawingSize').disabled=mode==='area';
   E('drawingTools').dataset.tool=mode;
   E('drawingToolName').textContent=T(labels[modes.indexOf(mode)]);
@@ -155,16 +156,15 @@
  }
  const entry=stroke.entry;if(cancelled){entry.note.strokes=entry.undo.pop()||[];entry.redo=stroke.redo}else{inputPoint(e);entry.version++}stroke=null;requestRender();if(!cancelled)persist(entry).catch(failed)}
  function undo(redo=false){if(stroke||closing)return;if(mode!=='pen')return markerUndo(redo);const e=currentEntry(),from=redo?e?.redo:e?.undo,to=redo?e?.undo:e?.redo;if(!from?.length)return;to.push(copy(e.note.strokes));e.note.strokes=from.pop();e.version++;render();persist(e).catch(failed)}
- // Capture the original pen contact on the ink canvas, without moving the page yet.
+ // Consume the activation contact without creating a stroke.
  function startFromPen(e){
   if(active||closing||busy||e.defaultPrevented||e.pointerType!=='pen'||e.button!==0||
      !e.target.closest?.('#viewport,#epubInput')||e.target.closest('button,a,input,select,textarea,[role=button],.book-note')||
      !root.AppSettings?.read().autoPenStart||Notes.isActive?.()||Highlights.isActive?.()||
      ReaderSelection.isSelect?.()||BetaTranslation.isSelecting?.()||document.querySelector('dialog[open]'))return;
   const hit=views().some(({view:{box:b}})=>e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom);
-  if(!hit||!activate('','pen',true))return;
-  input.down(e);
-  if(!stroke)E('drawingTools').hidden=false;
+  if(!hit||!activate('','pen',false))return;
+  e.preventDefault();e.stopImmediatePropagation?.();
  }
  function pageGesture(action){
   if(!active||closing||busy||typeof go!=='function'||pageNavigation)return;
@@ -186,9 +186,10 @@
  function init(){
   try{
    const saved=JSON.parse(localStorage.getItem('aka.tools.presets'));
-   for(const k of modes)if(Array.isArray(saved?.[k])&&([...Object.keys(markerColors),...(k==='pen'?['black']:[])]).includes(saved[k][0])&&['3','6','12'].includes(saved[k][1]))presets[k]=saved[k];
+   for(const k of modes)if(Array.isArray(saved?.[k])&&([...Object.keys(markerColors),...(k==='pen'?['black']:[])]).includes(saved[k][0])&&Number.isInteger(+saved[k][1])&&+saved[k][1]>=1&&+saved[k][1]<=20)presets[k]=saved[k];
   }catch{}
   for(const key of modes)E('tool-'+key).onclick=()=>selectMode(key);
+  E('drawingSize').oninput=()=>{E('inkValue').textContent=E('drawingSize').value};
   E('drawingSize').onchange=remember;
   E('quickDrawing').onclick=toggle;E('inlineDrawingNote').onclick=()=>legacy()?Notes.startInlineDrawing():enter();E('drawingDone').onclick=close;E('drawingUndo').onclick=()=>undo();E('drawingRedo').onclick=()=>undo(true);E('drawingEraser').onclick=()=>{if(!stroke){eraser=!eraser;status()}};for(const b of document.querySelectorAll('[data-drawing-color]'))b.onclick=()=>{if(stroke)return;color=b.dataset.drawingColor;eraser=false;remember();status()};
   const c=E('drawingCanvas');input=DrawingInput.create({navigate:pageGesture,begin:down,move,end:up,panTarget(x,y){return views().find(s=>x>=s.view.box.left&&x<=s.view.box.right&&y>=s.view.box.top&&y<=s.view.box.bottom)?.scroll||E('viewport')},changed:requestRender});DrawingInput.bind(E('drawingInputMode'));c.onpointerdown=e=>{if(active&&!closing&&!busy&&!(typeof pageNavigation!=='undefined'&&pageNavigation))input.down(e)};c.onpointermove=input.move;function finishPointer(e,cancelled){
@@ -244,7 +245,7 @@
   toolState:()=>active?{mode,color,eraser,width:E('drawingSize').value}:null,
   async resume(tool){
    if(!tool||!await enter('',tool.mode))return false;
-   color=tool.color;eraser=tool.eraser;E('drawingSize').value=tool.width;status();return true
+   color=tool.color;eraser=tool.eraser;E('drawingSize').value=tool.width;E('inkValue').textContent=tool.width;status();return true
   },
   marker:()=>active&&mode!=='pen'?close():enter('','marker'),active:()=>active,penDown:()=>!!stroke,owns,render:requestRender,updateButton,toggle,enter,close,flush,async preferencesChanged(){if(active&&legacy())await close();updateButton()}};init();
 })(globalThis);

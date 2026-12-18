@@ -592,3 +592,6 @@ body.vEditing #epubInput{pointer-events:none!important}body.vEditing .epub-frame
 body:has(#welcome:not([hidden])) :is(#readerBookTitle,#foldPages,#filename,.bookTabs,.page-nav){display:none!important}
 body:has(#welcome:not([hidden])) #status:not(.error):empty{display:none}
 #bookOpenMenu{max-height:calc(100dvh - 16px);overflow:auto}
+#drawingTools .inkRange{display:flex;align-items:center;gap:4px;min-width:0}
+#drawingTools #drawingSize{width:clamp(64px,10vw,126px);min-width:0;margin:0;padding:0;height:32px;accent-color:var(--sheet);touch-action:none}
+#inkValue{font-size:12px;font-variant-numeric:tabular-nums;min-width:2ch}

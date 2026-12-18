@@ -1,6 +1,6 @@
 /* Release history is backfilled from the development conversation before 0.9.0. */
 const APP_RELEASE={version:'1.34.0',history:[
- {version:'1.34.0',date:'2026-12-18',kind:'열기',changes:['체험용 학습지 독립 탭, 화면 전환 아이콘과 태블릿 파일 열기 개선']},
+ {version:'1.34.0',date:'2026-12-19',kind:'열기',changes:['펜 첫 접촉은 도구만 열기, 굵기 1~20 슬라이더','체험용 학습지 독립 탭, 화면 전환 아이콘과 태블릿 파일 열기 개선']},
  {version:'1.33.2',date:'2026-12-18',kind:'단어장과 파일 열기',changes:['단어장 선택과 열기 분리, 단어 추가 영역 정렬 및 Android 파일 선택 개선']},
  {version:'1.33.1',date:'2026-12-18',kind:'단어장',changes:['목록에 열기 버튼 추가 및 마지막 단어장 닫기 오류 수정']},
  {version:'1.33.0',date:'2026-12-18',kind:'단어장',changes:['본문 전용 도구 모음과 단어장 목록, 설정 분리']},

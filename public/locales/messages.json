@@ -10,7 +10,7 @@
   "분할 보기": {"en": "Split view", "ja": "分割表示"},
   "편집을 완료하거나 취소해 주세요.": {"en": "Finish or cancel editing first.", "ja": "編集を完了またはキャンセルしてください。"},
   "펜으로 그리기 모드 자동 시작": {"en":"Start drawing automatically with a pen","ja":"ペンで描画モードを自動開始"},
-  "책 본문에 펜을 대면 첫 획부터 바로 필기합니다.": {"en":"Touch the page with a pen to write from the first stroke.","ja":"本文にペンを置くと、最初の一画から書き込めます。"},
+  "처음 펜을 대면 그리기 도구가 열립니다. 펜을 뗐다가 다시 대면 필기가 시작됩니다.": {"en":"Touch once to open drawing tools. Lift the pen and touch again to write.","ja":"最初のペン操作で描画ツールを開きます。一度離してから書き始めてください。"},
   "앱 이름 서체": {"en":"App name lettering","ja":"アプリ名の書体"},
   "실행할 때마다 변경": {"en":"Change on every launch","ja":"起動するたびに変更"},
   "클라우드 데이터 관리": {

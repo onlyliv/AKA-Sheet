@@ -65,7 +65,9 @@ async function draw(x,y,type='pen'){element('drawingCanvas').onpointerdown({...p
  autoDown(onPage('pen'));assert(!c.DrawingMode.active());
  autoPenStart=true;
  autoDown(onPage('touch'));autoDown(onPage('mouse'));assert(!c.DrawingMode.active());
- autoDown(onPage('pen'));assert(c.DrawingMode.penDown());assert(element('drawingTools').hidden);
+ autoDown(onPage('pen'));assert(c.DrawingMode.active());assert(!c.DrawingMode.penDown());assert(!element('drawingTools').hidden);
+ element('drawingSize').value='9';element('drawingSize').oninput();assert.equal(element('inkValue').textContent,'9');
+ surface.onpointerdown(pointer(110,140));assert(c.DrawingMode.penDown());
  surface.onpointermove(pointer(160,170));surface.onpointerup(pointer(185,180));
  assert(!element('drawingTools').hidden);assert(!c.DrawingMode.penDown());
  assert(await c.DrawingMode.close());
