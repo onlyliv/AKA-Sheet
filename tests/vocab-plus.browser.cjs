@@ -14,7 +14,7 @@ const opened=await p.evaluate(async()=>{
 assert(opened);
 const frame=p.frameLocator('.epub-frame:not([hidden])');
 assert.equal(await frame.locator('rt').first().textContent(),'しゅっぱつ');
-await p.click('#mobileTab-book');await p.click('#vAdd');const fields=frame.locator('.vGrid textarea');
+assert(await p.isVisible('#vocabBookOrder'));assert(await p.isVisible('#vMix'));await p.click('#vAdd');const fields=frame.locator('.vGrid textarea');
 await fields.nth(1).fill('水');await fields.nth(2).fill('물');await fields.nth(3).fill('water');
 await frame.locator('.vLine button').last().click();
 await p.waitForFunction(()=>epub.model.rows.length===2);

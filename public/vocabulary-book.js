@@ -47,7 +47,10 @@
  function persist(){const b=current();if(!b)return;const entry=b.model.groups[page-1]?.[0]?.id;if(entry)prefs(positionKey(b.model.notebook.id),JSON.stringify({entry,...b.model.config}));controls()}
  async function open(id){
   if(opening||busyEditor()){SettingsUI.toast(t('현재 작업을 저장하거나 취소한 뒤 단어장을 여세요.'));return false}opening=true;
-  try{const notebook=(await VocabularyStore.books()).find(b=>b.id===id),rows=await VocabularyStore.entries(id);if(!notebook||(!rows.length&&!root.VocabPlus))throw Error(t('책으로 열 단어가 없습니다.'));if(root.DrawingMode&&await DrawingMode.close()===false)return false;
+  try{
+   const reused=root.ReaderTabs?.focusExisting?.('vocabulary-v1:'+id);
+   if(reused){const ok=await reused;if(ok){E('vocabManager').close();await refresh()}return ok}
+   const notebook=(await VocabularyStore.books()).find(b=>b.id===id),rows=await VocabularyStore.entries(id);if(!notebook||(!rows.length&&!root.VocabPlus))throw Error(t('책으로 열 단어가 없습니다.'));if(root.DrawingMode&&await DrawingMode.close()===false)return false;
    const saved=positionValue(prefs(positionKey(id))),data=model(notebook,rows,saved||{}),next=new VocabularyBook(data);
    if(root.ReaderTabs){root.ReaderTabs.park('vocabulary-v1:'+id);held=null}else if(!held)held={epub,epubSecond,pdf,img,imageBook,fileKey,page,total,zoom,title:E('filename').textContent};else{epub?.destroy();epubSecond?.destroy()}
    if(held?.epub)held.epub.frame.hidden=true;if(held?.epubSecond)held.epubSecond.frame.hidden=true;
@@ -79,7 +82,7 @@
  function pageNumber(anchor){const b=current();if(!b)return null;return anchor.vocabulary?b.model.entryPage(anchor.vocabulary.entry):b.model.keys.indexOf(anchor.page)+1}
  root.VocabularyReader={open,back,refresh,changed,current,controls,persist,discardHeld,character,anchor,locate,surfaceFor,blocks,pageNumber,positionValue};
  E('openBookVocabulary').onclick=()=>{E('bookOpenMenu').hidden=true;E('openBook').setAttribute('aria-expanded','false');VocabularyUI.open()};
- E('vocabReaderBack').onclick=back;E('vocabReaderManage').onclick=()=>VocabularyUI.open(current()?.model.notebook.id);E('vocabReaderRefresh').onclick=()=>refresh();
- for(const id of ['vocabBookFormat','vocabBookOrder','vocabBookPageSize'])E(id).onchange=async()=>{const b=current();if(!b)return;const config={shuffle:b.model.config.shuffle,format:E('vocabBookFormat').value,order:E('vocabBookOrder').value,pageSize:+E('vocabBookPageSize').value};if(!await refresh(config))controls()};
+ E('vocabReaderSettings').onclick=()=>VocabularyUI.settings(current().model.notebook.id);E('vocabReaderBack').onclick=back;E('vocabReaderManage').onclick=()=>VocabularyUI.open(current()?.model.notebook.id);E('vocabReaderRefresh').onclick=()=>refresh();
+ for(const id of ['vocabBookFormat','vocabBookOrder','vocabBookPageSize'])E(id).onchange=async()=>{const b=current();if(!b)return;const config={shuffle:id==='vocabBookOrder'?0:b.model.config.shuffle,format:E('vocabBookFormat').value,order:E('vocabBookOrder').value,pageSize:+E('vocabBookPageSize').value};if(!await refresh(config))controls()};
  window.addEventListener('storage',e=>{if(e.key==='aka.vocabulary.changed')changed()});
 })(globalThis);

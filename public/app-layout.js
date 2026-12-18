@@ -20,7 +20,7 @@
     if(merge)move(E(id),E('toggle').parentNode,E('toggle'));
     else restore(E(id));
    }
-   move(toolbar,E('mobilePanel-book'));if(E('vocabReaderOptions')?.parentNode)move(E('vocabReaderOptions'),E('mobilePanel-book'));
+   move(toolbar,E('mobilePanel-book'));
    const layoutRow=toolbar.querySelector('.layout-row');move(toolbar.querySelector('.zoom'),layoutRow);
    move(E('highlightCount'),E('mobileCounterHighlight'));move(E('noteCount'),E('mobileCounterNote'));
    move(E('openSettings'),document.querySelector('.brand-row'));

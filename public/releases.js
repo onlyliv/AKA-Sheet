@@ -1,5 +1,6 @@
 /* Release history is backfilled from the development conversation before 0.9.0. */
-const APP_RELEASE={version:'1.32.0',history:[
+const APP_RELEASE={version:'1.33.0',history:[
+ {version:'1.33.0',date:'2026-12-18',kind:'단어장',changes:['본문 전용 도구 모음과 단어장 목록, 설정 분리']},
  {version:'1.32.0',date:'2026-12-18',kind:'편집과 참조',changes:['다국어 단어장, CSV 가져오기, 행 편집과 무작위 학습','첫 화면과 마지막 탭 닫기, 노트 및 번역 메뉴 개선']},
  {version:'1.31.0',date:'2026-12-18',kind:'저장 최적화',changes:['새 필기 좌표 경량화와 백업 압축','학습 데이터 용량 표시 및 Drive 저장 최적화']},
  {version:'1.30.1',date:'2026-12-18',kind:'필기와 분할 보기',changes:['펜 측면 버튼 입력 감지 개선 및 설정에 신호 횟수 표시','분할 화면 전환 중 이전 페이지 잔상 방지']},

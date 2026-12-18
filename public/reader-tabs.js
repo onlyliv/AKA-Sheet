@@ -285,6 +285,9 @@
   panes.style.setProperty('--first',ratio+'%');size()
  };
  new MutationObserver(refresh).observe(E('welcome'),{attributes:true,attributeFilter:['hidden']});
- globalThis.ReaderTabs={park,ready,locked,repaint,multiple:()=>tabs.length>1,back:()=>close(active)};
+ globalThis.ReaderTabs={
+  focusExisting(key){const tab=tabs.find(t=>t.fileKey===key);return tab?focusTab(tab):null},
+  async closeKey(key){const tab=tabs.find(t=>t.fileKey===key);if(tab)await close(tab)},
+  park,ready,locked,repaint,multiple:()=>tabs.length>1,back:()=>close(active)};
  refresh()
 })();

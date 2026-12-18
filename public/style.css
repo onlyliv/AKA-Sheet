@@ -554,5 +554,35 @@ body[data-ui-layout=mobile].menu-collapsed .bookTabs[hidden]+.tabPanes #driveSid
 .vFields textarea,.vCsv select{display:block;width:100%;box-sizing:border-box;padding:6px;border:1px solid #aaa;border-radius:6px;font:16px system-ui;margin:3px 0}
 .vFields img{max-width:100%;max-height:76px}.vCsv{max-height:88dvh;width:min(420px,94vw);overflow:auto}.vCsv pre{white-space:pre-wrap;overflow-wrap:anywhere}
 #vDisplay{display:grid;gap:6px}.vLine button{min-width:35px}.vTerm{font-weight:600}
-#vocabReaderOptions{flex-wrap:wrap;height:auto}#vMix[aria-pressed=true]{background:#31574b;color:white}
+#vocabReaderOptions{flex-wrap:wrap;height:auto}
 body.vEditing #epubInput{pointer-events:none!important}body.vEditing .epub-frame{pointer-events:auto!important}body.vEditing :is(#vocabReaderBar,#vocabReaderOptions){pointer-events:none;opacity:.55}
+/* Notebook controls stay with the reading pane, including split view. */
+#vocabReaderBar{container-type:inline-size;gap:5px;padding:7px 10px}
+#vocabReaderBar .vocab-reader-title{flex-wrap:nowrap}
+#vocabReaderName{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vocabReaderOptions:not([hidden]){display:flex;align-items:center;gap:6px}
+#vocabReaderOptions label{display:flex}
+#vocabReaderOptions button{white-space:nowrap}
+#vocabReaderOptions :is(#vMix[aria-pressed=true],#vAdd),#vocabManager #vocabCreate,#vocabBookEditor #vocabBookSave{background:var(--sheet);border-color:var(--sheet-border);color:var(--sheet-ink)}
+@container(max-width:650px){
+ #vocabReaderBar #vocabReaderOptions:not([hidden]){display:grid;grid-template-columns:1fr 1.25fr .72fr 36px 36px;gap:4px}
+ #vocabReaderOptions :is(button,label)>span{display:none}
+ #vocabReaderOptions select{width:100%;min-width:0;padding:3px;font-size:12px}
+ #vocabReaderOptions #vocabReaderRefresh{grid-column:1/-1}
+ #vocabReaderOptions button{padding:2px;font-size:17px}
+}
+@container(max-width:300px){
+ #vocabReaderBar #vocabReaderOptions:not([hidden]){grid-template-columns:1fr 1fr 1fr}
+ #vocabReaderOptions button span{display:inline;font-size:11px}
+}
+#vocabManager{width:min(460px,94vw);max-height:90dvh;overflow:auto}
+#vocabSearch,#vocabCreate{width:100%;margin:9px 0}
+.vLibraryRow,.vTarget{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--ui-line,#ddd)}
+.vLibraryRow[aria-current=true]{background:var(--sheet-soft)}
+.vLibraryRow button:first-child{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere;background:transparent;border:0;font-weight:600}
+.vLibraryRow button:last-child,#vocabReaderSettings{min-width:36px;font-size:17px}
+.vLibraryRow small{white-space:nowrap}
+.vTarget{font-size:12px}.vTarget select{flex:1;min-width:0}
+#vocabManager .vocab-export-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#vocabManager .vocab-export-actions button{flex:1;padding:6px;font-size:12px}
+#vocabCopyTable{order:3}#vocabDeleteBook{margin-right:auto;color:var(--sheet-accent)}

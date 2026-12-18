@@ -69,27 +69,27 @@
   api.read=legacy?null:fields(host,seed,book);
   if(seed.crop){const img=el('img',host);img.src=seed.crop;img.alt=I18n.t('선택 영역');host.prepend(img)}
  };
- api.manager=(r,book,cells)=>{
-  const d=defaults(book,r),ex=S.expressions(r);
-  if(r.sourceLang===r.targetLang)return;
-  cells.forEach(c=>c.replaceChildren());
-  visible(d).forEach((k,i)=>{
-   const c=cells[Math.min(i,1)],v=ex[k];
-   const line=el('div',c,null,'vTerm');
-   if(k==='ja'&&v?.reading&&d.ruby)el('rt',el('ruby',line,v.text),v.reading);else line.textContent=v?.text||'—';
-   if(d.examples&&v?.example)el('small',c,v.example)
-  });cells[2].textContent=visible(d).map(k=>names[k]).join(' · ')
- };
- const heads=document.querySelectorAll('.vocab-table thead th');
- if(heads.length>=3){
-  heads[0].textContent=T('첫 언어','First language','第1言語');heads[1].textContent=T('다른 언어','Other languages','その他の言語');
- }
  const old=E('vocabBookOrder');
  const options=['번호 오름차순|Number ↑|番号順','번호 내림차순|Number ↓|番号逆順','이름 오름차순|Name ↑|名前順','이름 내림차순|Name ↓|名前逆順'];
  old.replaceChildren();['saved','reverse','word','desc'].forEach((v,i)=>old.add(new Option(T(...options[i].split('|')),v)));
  for(const n of [8,10,12,14,16])E('vocabBookPageSize').add(new Option(n,n));
  E('vMix').textContent='⤨ '+labels.mix;E('vAdd').textContent='＋ '+labels.add;E('vImport').textContent=labels.csv;
- E('vocabRename').textContent=T('단어장 관리','Manage notebook','単語帳管理');
+ api.settingsTitle=T('단어장 설정','Notebook settings','単語帳設定');
+ const listTitle=T('단어장 목록','Notebooks','単語帳一覧');
+ for(const id of ['vocabTitle','openVocabulary']){const n=E(id);n.removeAttribute('data-i18n-text');n.textContent=listTitle}
+ E('vocabReaderManage').textContent=T('목록','List','一覧');
+ E('vocabReaderSettings').title=api.settingsTitle;
+ E('vocabReaderSettings').setAttribute('aria-label',api.settingsTitle);
+ E('vocabSearch').placeholder=T('단어장 및 단어 검색','Search notebooks and words','単語帳・単語を検索');
+ E('vocabNotebook').before(T('파일 작업 대상','File target','ファイル操作対象'));
+ for(const [id,icon] of [['vMix','⇄'],['vAdd','＋']]){
+  const n=E(id);n.title=id==='vMix'?labels.mix:labels.add;n.setAttribute('aria-label',n.title);
+  n.textContent=icon;el('span',n,' '+n.title)
+ }
+ E('vAdd').classList.add('quick-primary');
+ for(const [i,k] of ['saved','reverse','word','desc'].entries()){
+  old.options[i].textContent=T((i<2?'번호순':'이름순')+(i%2?' ↓':' ↑'),options[i].split('|')[1],options[i].split('|')[2])
+ }
  let currentEdit;
  function inline(b,r,anchor){
   if(api.editing||busy||DrawingMode.active()||ReaderSelection.isSelect()||BetaTranslation.isActive())return;
@@ -117,6 +117,7 @@
  }
  api.attach=b=>{
   const doc=b.frame.contentDocument;
+  if(doc)for(const key of ['--sheet','--sheet-ink','--sheet-soft','--sheet-accent'])doc.documentElement.style.setProperty(key,getComputedStyle(document.body).getPropertyValue(key));
   if(!doc||b.background)return;
   for(const node of doc.querySelectorAll('[data-vocab-entry]')){
    const r=b.model.entryMap.get(node.dataset.vocabEntry),tools=node.querySelector('[data-tools]');
@@ -161,7 +162,7 @@
    return '<section class="vRow '+(single?'vSingle':'')+'" data-vocab-entry="'+esc(r.id)+'">'+(single?'':'<small>'+r.number+'</small>')+cols.map((k,i)=>'<b>'+line(k,i,false)+'</b>').join('')+(d.examples?'<div class="vEx">'+cols.map((k,i)=>ex[k]?.example?'<div>'+line(k,i,true)+'</div>':'').join('')+'</div>':'')+'<div data-tools></div></section>'
   }).join('')
  };
- api.css='[hidden]{display:none!important}.vRow{display:flex;align-items:center;gap:12px;border-bottom:1px solid #ddd;padding:6px 0;line-height:1.45;overflow-wrap:anywhere}.vRow>b{flex:1}.vRow small{color:#768576}.vEx{flex:2;font-size:14px}.vSingle{flex-direction:column;font-size:28px;padding:8vh 0}.vSingle .vEx{font-size:19px}[data-tools]{display:flex;position:relative}.vConfirm{position:absolute;right:0;display:flex;background:#fff;white-space:nowrap}.vRow button,.vLine button{border:0;background:#edf1ed;color:#31574b;min-height:32px;min-width:32px;cursor:pointer}.vFields{width:100%;padding:8px;background:#f6f1e9;font-size:14px}.vGrid,.vLine{display:flex;gap:6px;align-items:end}.vGrid label{flex:1;min-width:0}.vFields textarea{display:block;font:16px system-ui;width:100%;padding:6px;border-radius:6px;border:1px solid #ccc;margin:3px 0}.vLine{justify-content:flex-end}@media(max-width:600px){.vRow{flex-wrap:wrap;gap:7px}.vEx{order:5;flex-basis:100%;padding-left:24px}.vRow button{min-height:38px}}';
+ api.css='[hidden]{display:none!important}.vRow{display:flex;align-items:center;gap:12px;border-bottom:1px solid #ddd;padding:6px 0;line-height:1.45;overflow-wrap:anywhere}.vRow>b{flex:1}.vRow small{color:#768576}.vEx{flex:2;font-size:14px}.vSingle{flex-direction:column;font-size:28px;padding:8vh 0}.vSingle .vEx{font-size:19px}[data-tools]{display:flex;position:relative}.vConfirm{position:absolute;right:0;display:flex;background:#fff;white-space:nowrap}.vRow button,.vLine button{border:0;background:var(--sheet-soft,#f4eee6);color:var(--sheet-accent,#aa3c35);min-height:32px;min-width:32px;cursor:pointer}.vFields{width:100%;padding:8px;background:#f6f1e9;font-size:14px}.vGrid,.vLine{display:flex;gap:6px;align-items:end}.vGrid label{flex:1;min-width:0}.vFields textarea{display:block;font:16px system-ui;width:100%;padding:6px;border-radius:6px;border:1px solid #ccc;margin:3px 0}.vLine{justify-content:flex-end}@media(max-width:600px){.vRow{flex-wrap:wrap;gap:7px}.vEx{order:5;flex-basis:100%;padding-left:24px}.vRow button{min-height:38px}}';
  function parse(s){
   const rows=[];let row=[],v='',quoted=false;
   for(let i=0;i<=s.length;i++){
