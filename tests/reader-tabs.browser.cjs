@@ -37,17 +37,59 @@ for(const width of [393,1250]){
 }
 const result=await p.evaluate(async()=>{
 VocabularyStore.books=async()=>[{id:'test',name:'Vocab',icon:'📗'}]
-VocabularyStore.entries=async()=>[{id:'123',notebook:'test',word:'試験',meaning:'test',reading:'',sourceLang:'ja',targetLang:'ko',createdAt:1}]
+VocabularyStore.entries=async()=>Array.from({length:40},(_,i)=>({id:String(i+1),notebook:'test',word:'試験',meaning:'test',reading:'',sourceLang:'ja',targetLang:'ko',createdAt:i+1}))
 return await VocabularyReader.open('test')
 })
 assert(result)
 await p.click('.otherPage');await p.waitForTimeout(350)
 assert(await p.locator('.otherPage iframe').count())
-await p.click('.otherPage');await p.waitForTimeout(350)
+await p.evaluate(()=>DrawingMode.enter('','marker'))
+await p.click('.otherHeader button:nth-of-type(2)')
+await p.waitForFunction(()=>document.querySelector('.otherHeader span').textContent.startsWith('2 /'))
+assert(await p.evaluate(()=>DrawingMode.active()&&!canvas.hidden))
+await p.dispatchEvent('.otherPage','pointerdown',{pointerType:'pen',button:0})
+await p.waitForFunction(()=>DrawingMode.active()&&page===2&&DrawingMode.toolState().mode==='marker')
+await p.evaluate(()=>DrawingMode.close())
 assert.equal(await p.locator('#filename').textContent(),'Vocab')
 await p.click('#vocabReaderBack')
 await p.waitForTimeout(350)
 assert.notEqual(await p.locator('#filename').textContent(),'Vocab')
+await p.setViewportSize({width:393,height:850})
+await p.reload();await p.click('#welcomeDemo');await p.waitForTimeout(350)
+await p.evaluate(async()=>{
+ const c=document.createElement('canvas');c.width=400;c.height=700;
+ await openBookFile(new File([await new Promise(r=>c.toBlob(r))],'paper.png',{type:'image/png'}))
+ document.querySelector('.splitActions button:nth-child(3)').click()
+ document.body.classList.add('menu-collapsed')
+ sheetColors=['blue'];syncSheet()
+})
+await p.waitForTimeout(200)
+for(const theme of ['light','dark']){
+ const colors=await p.evaluate(theme=>{
+  document.documentElement.dataset.appearance=theme
+  return ['.selectedTab','#readerTopbar','.visibleTab','.otherHeader'].map(sel=>getComputedStyle(document.querySelector(sel)).backgroundColor)
+ },theme)
+ assert.equal(colors[0],colors[1]);assert.equal(colors[2],colors[3]);assert.notEqual(colors[0],colors[2])
+}
+await p.click('#foldTools [data-mirror=quickDrawing]')
+const session=await p.context().newCDPSession(p)
+async function strokeAt(selector,draw){
+ const box=await p.locator(selector).boundingBox()
+ const pen=(type,d)=>session.send('Input.dispatchMouseEvent',{type,pointerType:'pen',x:box.x+55+d,y:box.y+40+d,button:'left',buttons:type==='mouseReleased'?0:1,force:.6})
+ await pen('mousePressed',0);if(draw)await pen('mouseMoved',25);await pen('mouseReleased',draw?40:0);await p.waitForTimeout(330)
+}
+await strokeAt('#drawingCanvas',true)
+await p.click('.otherHeader button:nth-of-type(2)')
+await p.waitForFunction(()=>document.querySelector('.otherHeader span').textContent.startsWith('2 /'))
+assert(await p.evaluate(()=>DrawingMode.active()&&page===1&&filename.textContent==='paper.png'))
+await p.click('.otherPage',{position:{x:285,y:60}})
+await p.waitForFunction(()=>document.querySelector('.otherHeader span').textContent.startsWith('3 /'))
+const previous=await p.evaluate(()=>DrawingMode.toolState())
+await strokeAt('.otherPage',false)
+assert.deepEqual(await p.evaluate(()=>[page,fileKey,DrawingMode.toolState(),Notes.records().length]),[3,'',previous,0])
+await strokeAt('.otherPage',false)
+assert.deepEqual(await p.evaluate(()=>[page,filename.textContent,DrawingMode.toolState(),Notes.records().length]),[1,'paper.png',previous,1])
+await p.evaluate(()=>DrawingMode.close())
 await p.reload()
 for(const width of [320,393,768]){
  await p.setViewportSize({width,height:850});await p.waitForTimeout(120)

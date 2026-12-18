@@ -1,5 +1,6 @@
 /* Release history is backfilled from the development conversation before 0.9.0. */
-const APP_RELEASE={version:'1.29.1',history:[
+const APP_RELEASE={version:'1.30.0',history:[
+ {version:'1.30.0',date:'2026-12-18',kind:'다중 탭과 필기',changes:['학습 시트 색상과 활성 탭 연동','필기 중 반대쪽 페이지 이동 및 펜으로 필기 화면 전환','접힌 모바일 메뉴에 그리기 버튼 추가']},
  {version:'1.29.1',date:'2026-12-17',kind:'모바일',changes:['메뉴를 접었을 때 초기 화면 버튼 및 책 제목이 동기화 상태와 겹치는 문제 수정']},
  {version:'1.29.0',date:'2026-12-17',kind:'다중 탭',changes:['책과 단어장 탭, 좌우 및 상하 분할 보기','지원되는 펜 측면 버튼 두 번 누르기로 지우개 전환']},
  {version:'1.28.1',date:'2026-12-17',kind:'페이지 전환과 표시줄',changes:['페이지 전환 중 이전 메모가 보이는 문제를 수정하고 PC 표시줄 왼쪽에 현재 페이지와 전체 페이지를 표시합니다.']},

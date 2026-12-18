@@ -294,7 +294,7 @@ body[data-ui-layout="mobile"].menu-collapsed #foldTools{display:flex;position:fi
 body[data-ui-layout="mobile"].menu-collapsed #showMenu{position:fixed;top:var(--app-safe-top)}
 #foldTools button::after,body[data-ui-layout="mobile"].menu-collapsed #showMenu::after{content:"";position:absolute;inset:5px;border:1px solid var(--ui-line,#d8dcd2);border-radius:6px}
 #foldTools button[aria-pressed=true]{color:white;background-color:#ab3933}
-body[data-ui-layout="mobile"].menu-collapsed{--fold-bar-height:44px;--fold-controls:140px}
+body[data-ui-layout="mobile"].menu-collapsed{--fold-bar-height:44px;--fold-controls:184px}
 body[data-ui-layout="mobile"].menu-collapsed .reader-topbar{padding-right:var(--fold-controls);min-height:var(--fold-bar-height)}
 body[data-ui-layout="mobile"].menu-collapsed #status{padding-right:0}
 body[data-ui-layout="mobile"].menu-collapsed #welcome{top:var(--fold-bar-height)}
@@ -507,8 +507,18 @@ body[data-ui-layout="mobile"].menu-collapsed .reader-topbar.page-ready{padding-i
 .bookTabList,.otherPage{overflow:auto}
 .bookTabList>div{flex:none;border-right:1px solid var(--ui-line,#ccc)}
 .bookTabList button:first-child,.otherHeader strong{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bookTabList .selectedTab{box-shadow:inset 0 -3px #b13c33;background:#b13c331a}
-.bookTabList .visibleTab,.tabPanes:not([data-split=""]) #readerTopbar{background:#49867030}
+.bookTabs,.otherHeader,.bookTabList>div{background:#eee;color:#454545}
+.bookTabs button:hover,.splitActions button:not(:disabled):hover{color:var(--sheet-accent)}
+.bookTabList .selectedTab,.tabPanes:not([data-split=""]) #readerTopbar{
+ background:var(--sheet-soft);box-shadow:inset 0 -3px var(--sheet);color:var(--sheet-accent)
+}
+.bookTabList .selectedTab button,.tabPanes:not([data-split=""]) #readerTopbar :is(#readerBookTitle,#foldPages){color:inherit}
+[data-appearance=dark] :is(.bookTabs,.otherHeader,.bookTabList>div){background:#383b3c;color:#eee}
+[data-appearance=dark] .bookTabList .selectedTab,[data-appearance=dark] .tabPanes:not([data-split=""]) #readerTopbar{
+ background:var(--sheet-soft);color:var(--sheet-accent)
+}
+#foldTools [data-mirror=quickDrawing][aria-pressed=true]{background-color:var(--sheet);color:var(--sheet-ink)}
+.otherHeader button:disabled{opacity:.4}
 .otherHeader{font-size:11px;padding-left:5px;gap:4px}
 .otherHeader button{padding:0 5px;font-size:16px}
 .otherPage{align-items:flex-start;cursor:pointer}
@@ -518,9 +528,9 @@ body[data-ui-layout="mobile"].menu-collapsed .reader-topbar.page-ready{padding-i
 body[data-ui-layout=mobile] .splitMenu{display:block;font-size:20px}
 body[data-ui-layout=mobile] .splitActions.expanded{display:flex;position:absolute;right:4px;top:100%;z-index:3000;background:var(--ui-panel,#fffdf7);box-shadow:0 3px 14px #0003}
 body[data-ui-layout=mobile] .bookTabList button:first-child{max-width:26vw}
-body[data-ui-layout=mobile].menu-collapsed .bookTabs{padding-right:138px}
+body[data-ui-layout=mobile].menu-collapsed .bookTabs{padding-right:var(--fold-controls);min-height:44px}
 .tabShell [hidden]{display:none!important}
-.otherPage{position:relative;container-type:inline-size}body.drawing-mode .otherPane{opacity:.65}
+.otherPage{position:relative;container-type:inline-size}body.drawing-mode .otherPage{touch-action:pan-y}
 
 body:not([data-ui-layout=mobile]).menu-collapsed .bookTabs{padding-left:54px}
 .tabPanes[data-split=row] #drawingTools{overflow-x:auto;max-width:100%}

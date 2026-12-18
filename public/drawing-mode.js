@@ -230,5 +230,11 @@
   E('drawingTools').addEventListener('pointerdown',e=>e.stopPropagation());document.addEventListener('keydown',e=>{if(!active||e.defaultPrevented||e.target.closest?.('input,textarea,select,dialog'))return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();e.stopPropagation();undo(e.shiftKey)}},true);
   document.addEventListener('scroll',requestRender,true);window.addEventListener('resize',requestRender);window.visualViewport?.addEventListener('resize',requestRender);if(root.ResizeObserver)new ResizeObserver(requestRender).observe(E('viewport'));window.addEventListener('beforeunload',e=>{if(hasDirty()||stroke||pendingMarks.length){e.preventDefault();e.returnValue=''}});document.addEventListener('visibilitychange',()=>{if(document.hidden&&!stroke)flush()});updateButton();
  }
- root.DrawingMode={marker:()=>active&&mode!=='pen'?close():enter('','marker'),active:()=>active,penDown:()=>!!stroke,owns,render:requestRender,updateButton,toggle,enter,close,flush,async preferencesChanged(){if(active&&legacy())await close();updateButton()}};init();
+ root.DrawingMode={
+  toolState:()=>active?{mode,color,eraser,width:E('drawingSize').value}:null,
+  async resume(tool){
+   if(!tool||!await enter('',tool.mode))return false;
+   color=tool.color;eraser=tool.eraser;E('drawingSize').value=tool.width;status();return true
+  },
+  marker:()=>active&&mode!=='pen'?close():enter('','marker'),active:()=>active,penDown:()=>!!stroke,owns,render:requestRender,updateButton,toggle,enter,close,flush,async preferencesChanged(){if(active&&legacy())await close();updateButton()}};init();
 })(globalThis);

@@ -21,7 +21,7 @@
  const header=element('div','otherHeader',other),count=element('span','',header),title=element('strong','',header);
  const preview=element('div','otherPage',other);
  const tabs=[];let active=null,peer=null,reverse=false,switching=false,layout='',ratio=50;
- function locked(){return switching||busy||pageNavigation||Notes.isActive()||Highlights.isActive()||ReaderSelection.isSelect()||ReaderSelection.isPreparing()||BetaTranslation.isActive()}
+ function locked(){return transferring||turning||switching||busy||pageNavigation||Notes.isActive()||Highlights.isActive()||ReaderSelection.isSelect()||ReaderSelection.isPreparing()||BetaTranslation.isActive()}
  function allowed(){
   if(!locked())return true;
   SettingsUI.toast(t('편집을 완료하거나 취소해 주세요.'));return false
@@ -29,7 +29,7 @@
  function capture(){
   if(!active)return;
   const frames=[epub,epubSecond].filter(Boolean);
-  Object.assign(active,{pdf,img,imageBook,epub,epubSecond,fileKey,page,total,viewCount,zoom,
+  Object.assign(active,{direction:readingDirection,pdf,img,imageBook,epub,epubSecond,fileKey,page,total,viewCount,zoom,
    title:E('filename').textContent,x:viewport.scrollLeft,y:viewport.scrollTop,
    offsets:frames.map(b=>[b.frame.contentWindow.scrollX,b.frame.contentWindow.scrollY])});
   for(const b of frames)b.frame.hidden=true;
@@ -44,6 +44,7 @@
    Object.assign(copy.style,{position:'absolute',left:(rect.left-box.left+viewport.scrollLeft)/box.width*100+'%',top:(rect.top-box.top+viewport.scrollTop)/box.width*100+'cqw',width:rect.width/box.width*100+'%',height:rect.height/box.width*100+'cqw',pointerEvents:'none'});
    active.marks.push(copy)
   }
+  active.capturedPage=page;active.capturedMarks=active.marks;
   pdf=img=imageBook=epub=epubSecond=null;
  }
  function park(key){
@@ -62,14 +63,14 @@
   Object.assign(active,{title:E('filename').textContent,fileKey,page,total});
   VocabularyReader.controls();refresh()
  }
- async function focusTab(tab){
-  if(!tab||!tabs.includes(tab)||!allowed())return false;
+ async function focusTab(tab,fromPen=false){
+  if(!tab||!tabs.includes(tab)||(!fromPen&&!allowed())||busy||pageNavigation||switching)return false;
   if(tab===active)return true;
   switching=true;
   try{
    capture();
    if(tab===peer){peer=active;reverse=!reverse}
-   active=tab;tab.marks=null;
+   releasePreview(tab);active=tab;tab.marks=tab.capturedMarks=null;
    ({pdf,img,imageBook,epub,epubSecond,fileKey,page,total,viewCount,zoom}=tab);
    lastRenderedPage=page;canvas.hidden=!!epub;tab.bitmap=null;
    E('filename').textContent=tab.title;E('viewMode').value=String(viewCount);
@@ -82,6 +83,7 @@
   }finally{switching=false}
  }
  function dispose(tab){
+  releasePreview(tab);
   if(peer===tab){peer=null;layout='';reverse=false}
   tabs.splice(tabs.indexOf(tab),1);
   tab.pdf?.destroy().catch(()=>{});tab.imageBook?.dispose();tab.epub?.destroy();tab.epubSecond?.destroy()
@@ -107,12 +109,105 @@
  button(actions,'상하 분할',()=>split('column'));
  const swap=button(actions,'화면 교환',()=>split('swap'),'⇄');
  async function selectPeer(step=0){
+  if(step&&DrawingMode.active())return turnPeer(step);
   if(!await focusTab(peer))return;
   if(step)await go(page+step*viewCount)
  }
  button(header,'이전',()=>selectPeer(-1),'‹');button(header,'다음',()=>selectPeer(1),'›');
  button(header,'한 화면',async()=>{if(await focusTab(peer))split('')},'⤢');
- preview.onclick=()=>selectPeer();title.onclick=()=>selectPeer();
+ // Render the other pane without borrowing the active reader or its annotation stores.
+ let turning=null,transferring=false;
+ function releasePreview(tab){
+  tab?.previewBooks?.forEach(b=>b.destroy());
+  if(tab)tab.previewBooks=null
+ }
+ async function renderPeer(tab,n){
+  const pages=Array.from({length:Math.min(tab.viewCount,tab.total-n+1)},(_,i)=>n+i);
+  const books=[];
+  try{
+   let bitmap=null;
+   if(tab.epub){
+    for(const number of pages){
+     const base=tab.epub;
+     const b=base.vocabulary?base.copy():new LocalEpub(base.zip,base.chapters,base.types,base.scanIndex);
+     b.background=true;books.push(b);await b.show(number)
+    }
+   }else{
+    const sheets=[];
+    if(tab.pdf){
+     for(const number of pages){
+      const p=await tab.pdf.getPage(number),v=p.getViewport({scale:1});
+      const vp=p.getViewport({scale:Math.min(2,1600/Math.max(v.width,v.height))});
+      const c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);
+      await p.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;sheets.push(c)
+     }
+    }else if(tab.imageBook)sheets.push(...await tab.imageBook.sheets(n-1,tab.viewCount));
+    else sheets.push(...pages.map(demo));
+    const c=document.createElement('canvas'),ctx=c.getContext('2d');
+    c.width=sheets.reduce((w,s)=>w+s.width,0);c.height=Math.max(...sheets.map(s=>s.height));
+    ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);
+    let x=0;
+    if(tab.direction==='rtl')sheets.reverse();
+    for(const s of sheets){ctx.drawImage(s,x,0);x+=s.width}
+    bitmap=ctx.getImageData(0,0,c.width,c.height)
+   }
+   if(peer!==tab)return;
+   releasePreview(tab);
+   Object.assign(tab,{page:n,previewBooks:books.splice(0),bitmap,offsets:[],marks:n===tab.capturedPage?tab.capturedMarks:[],x:0,y:0});
+   preview.ownerTab=null;preview.scrollTo(0,0);
+   count.textContent=n+' / '+tab.total;repaint();
+   if(tab.fileKey)prefs('page:'+tab.fileKey,n);
+   if(tab.epub?.vocabulary){
+    const {groups,notebook,config}=tab.epub.model;
+    prefs('vocabulary-position:'+notebook.id,JSON.stringify({entry:groups[n-1][0].id,...config}))
+   }
+   if(tab.imageBook)ImageBookRegistry.position(tab.imageBook.id,tab.imageBook.pageIds[n-1]).catch(()=>{})
+  }catch(e){SettingsUI.toast(t('페이지를 표시하지 못했습니다: ')+e.message)}
+  finally{books.forEach(b=>b.destroy())}
+ }
+ function turnPeer(step){
+  if(!peer||turning||transferring||switching)return;
+  const n=Math.max(1,peer.page+step*peer.viewCount);
+  if(n===peer.page||n>peer.total)return;
+  turning=renderPeer(peer,n).finally(()=>{turning=null})
+ }
+ async function movePen(){
+  if(transferring||switching||!peer||DrawingMode.penDown())return;
+  const target=peer,tool=DrawingMode.toolState();
+  if(!tool)return;
+  transferring=true;
+  try{
+   if(turning)await turning;
+   if(target!==peer||DrawingMode.penDown()||!DrawingMode.active())return;
+   if(!await DrawingMode.close())return;
+   await focusTab(target,true);
+   if(!await DrawingMode.resume(tool))SettingsUI.toast(t('편집을 완료하거나 취소해 주세요.'))
+  }finally{transferring=false}
+ }
+ let start=null,ignoreClick=false;
+ preview.onpointerdown=e=>{
+  ignoreClick=false;start=null;
+  if(!DrawingMode.active())return;
+  if(e.pointerType==='pen'){
+   ignoreClick=true;
+   if(e.button===0){e.preventDefault();movePen()}
+   return
+  }
+  if(e.button===0)start={id:e.pointerId,x:e.clientX,y:e.clientY}
+ };
+ preview.onpointercancel=()=>{start=null;ignoreClick=true};
+ preview.onpointerup=e=>{
+  if(!start||start.id!==e.pointerId||!DrawingMode.active())return;
+  const dx=e.clientX-start.x,dy=e.clientY-start.y;
+  start=null;ignoreClick=true;
+  if(Math.abs(dy)>Math.max(12,Math.abs(dx)))return;
+  const r=preview.getBoundingClientRect();
+  const next=Math.abs(dx)>35?dx<0:e.clientX>r.left+r.width/2;
+  turnPeer(next!==(peer.direction==='rtl')?1:-1)
+ };
+ preview.onclick=()=>{if(!ignoreClick&&!DrawingMode.active())selectPeer();ignoreClick=false};
+ title.onclick=()=>selectPeer();
+
  function repaint(){
   if(!peer)return;
   const key=JSON.stringify([hidden,sheetMode,sheetColors,sessionSensitivities]);
@@ -124,7 +219,7 @@
    c.width=image.width;c.height=image.height;c.style.width=peer.zoom*100+'%';
    c.getContext('2d').putImageData(sheetOriginalActive()?mask(new ImageData(image.data.slice(),image.width,image.height),sheetSensitivity()):image,0,0);
    preview.scrollTo(peer.x,peer.y)
-  }else for(const [i,b] of [peer.epub,peer.epubSecond].entries()){
+  }else for(const [i,b] of (peer.previewBooks||[peer.epub,peer.epubSecond]).entries()){
    if(!b)continue;
    b.paint(sheetOriginalActive(),sessionSensitivities);
    const f=element('iframe','',preview),offset=peer.offsets[i];

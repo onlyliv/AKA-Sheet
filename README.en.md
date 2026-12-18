@@ -6,7 +6,7 @@ An offline-first study reader for PDF, DRM-free EPUB and image books. Hide color
 
 **[Open AKA Sheet](https://aka-sheet.g-flow.chatgpt.site/)** · [Open Light](https://aka-sheet-light.g-flow.chatgpt.site/) · [Restricted test app](https://aka-sheet-drive-beta-7k29.g-flow.chatgpt.site/)
 
-The `main` branch contains **1.29.1**, including Google Drive sync and authentication, pressure-sensitive drawing, automatic reading direction and mobile page counts. [Light](https://github.com/onlyliv/AKA-Sheet/tree/Light) preserves **1.2.2**. Reading works without login. Optional Drive sync requires only a Google account. Export your data from the [previous app](https://akai-sheet-beta-local-7k29.g-flow.chatgpt.site/) before switching sites. Browser storage is separate for each address.
+The `main` branch contains **1.30.0**, including Google Drive sync and authentication, pressure-sensitive drawing, automatic reading direction and mobile page counts. [Light](https://github.com/onlyliv/AKA-Sheet/tree/Light) preserves **1.2.2**. Reading works without login. Optional Drive sync requires only a Google account. Export your data from the [previous app](https://akai-sheet-beta-local-7k29.g-flow.chatgpt.site/) before switching sites. Browser storage is separate for each address.
 
 ## Interface languages
 
@@ -31,3 +31,7 @@ Open `http://127.0.0.1:8765/`. Browser data is isolated by site and port. Export
 For translation contributions and catalog checks, see [i18n notes](docs/I18N.md). For design decisions, limitations and development history, see the [portfolio](docs/PORTFOLIO.md).
 
 Drawing mode supports full-page ink and movable tools. Settings → Menu UI can switch the button back to regional drawing notes.
+
+### Split view (1.30.0)
+
+The active tab follows the study sheet color. While drawing, tap either side of the other pane or swipe horizontally to turn its pages independently. Touch that pane with a stylus to save and switch tools to it, then start writing. The folded mobile toolbar includes a drawing shortcut.

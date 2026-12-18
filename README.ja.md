@@ -6,7 +6,7 @@ PDF・DRMのないEPUB・画像の本に対応した、オフライン志向の�
 
 **[公開アプリを開く](https://aka-sheet.g-flow.chatgpt.site/)** · [Light を開く](https://aka-sheet-light.g-flow.chatgpt.site/) · [テスト版（アクセス制限あり）](https://aka-sheet-drive-beta-7k29.g-flow.chatgpt.site/)
 
-`main` は **1.29.1** です。Google Drive 同期・認証、筆圧対応、ページ進行方向の自動判定、モバイルでのページ番号表示を含みます。[Light](https://github.com/onlyliv/AKA-Sheet/tree/Light) には **1.2.2** を保存しています。閲覧にはログイン不要です。Drive 同期には Google アカウントのみが必要です。移行前に[旧アプリ](https://akai-sheet-beta-local-7k29.g-flow.chatgpt.site/)からデータを書き出してください。ブラウザの保存領域はサイトごとに分かれています。
+`main` は **1.30.0** です。Google Drive 同期・認証、筆圧対応、ページ進行方向の自動判定、モバイルでのページ番号表示を含みます。[Light](https://github.com/onlyliv/AKA-Sheet/tree/Light) には **1.2.2** を保存しています。閲覧にはログイン不要です。Drive 同期には Google アカウントのみが必要です。移行前に[旧アプリ](https://akai-sheet-beta-local-7k29.g-flow.chatgpt.site/)からデータを書き出してください。ブラウザの保存領域はサイトごとに分かれています。
 
 ## 表示言語
 
@@ -31,3 +31,7 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory public
 翻訳の追加・検証は[i18n資料](docs/I18N.md)、設計と制限は[開発事例](docs/PORTFOLIO.md)を参照してください。
 
 描画モードでページ全体に書き込めます。ツールは移動でき、設定 → メニュー UIで従来の範囲指定の描画メモに切り替えられます。
+
+### 分割表示（1.30.0）
+
+アクティブなタブは学習シートの色に連動します。描画中にもう一方の画面の左右をタップするか、横にスワイプすると、その画面だけページをめくれます。ペン先でタップすると、書き込みを保存して描画先が切り替わります。モバイルの折りたたみメニューにも描画ボタンを追加しました。
