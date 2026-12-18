@@ -1,6 +1,6 @@
 # AKA Sheet
 
-**v1.33.1** · 単語帳の上部で並べ替えとシャッフルを選択できます。一覧から別の単語帳を開き、⚙ で表示を設定できます。 日本語・韓国語・英語の単語帳、CSV 読み込み、行の直接編集とシャッフルに対応。単語帳ごとに言語の表示順、ふりがな、例文を設定できます。非表示のデータも保持します。
+**v1.33.2** · 単語帳の上部で並べ替えとシャッフルを選択できます。一覧から別の単語帳を開き、⚙ で表示を設定できます。 日本語・韓国語・英語の単語帳、CSV 読み込み、行の直接編集とシャッフルに対応。単語帳ごとに言語の表示順、ふりがな、例文を設定できます。非表示のデータも保持します。
 
 [한국어](README.md) · [English](README.en.md) · 日本語
 
@@ -8,7 +8,7 @@ PDF・DRMのないEPUB・画像の本に対応した、オフライン志向の�
 
 **[公開アプリを開く](https://aka-sheet.g-flow.chatgpt.site/)** · [Light を開く](https://aka-sheet-light.g-flow.chatgpt.site/) · [テスト版（アクセス制限あり）](https://aka-sheet-drive-beta-7k29.g-flow.chatgpt.site/)
 
-`main` は **1.33.1** です。Google Drive 同期・認証、筆圧対応、ページ進行方向の自動判定、モバイルでのページ番号表示を含みます。[Light](https://github.com/onlyliv/AKA-Sheet/tree/Light) には **1.2.2** を保存しています。閲覧にはログイン不要です。Drive 同期には Google アカウントのみが必要です。移行前に[旧アプリ](https://akai-sheet-beta-local-7k29.g-flow.chatgpt.site/)からデータを書き出してください。ブラウザの保存領域はサイトごとに分かれています。
+`main` は **1.33.2** です。Google Drive 同期・認証、筆圧対応、ページ進行方向の自動判定、モバイルでのページ番号表示を含みます。[Light](https://github.com/onlyliv/AKA-Sheet/tree/Light) には **1.2.2** を保存しています。閲覧にはログイン不要です。Drive 同期には Google アカウントのみが必要です。移行前に[旧アプリ](https://akai-sheet-beta-local-7k29.g-flow.chatgpt.site/)からデータを書き出してください。ブラウザの保存領域はサイトごとに分かれています。
 
 ## 表示言語
 

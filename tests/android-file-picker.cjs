@@ -17,6 +17,14 @@ function boot(navigator){
   assert.equal(E('folder').attrs.accept,undefined);
   E('openBookFile').onclick();
   assert.equal(E('file').clicked,true);
+  E('file').clicked=false;
+  const picker=boot(navigator);
+  picker.ctx.showOpenFilePicker=async()=>[{getFile:async()=>({name:'drive.pdf',type:'application/pdf'})}];
+  await picker.E('openBookFile').onclick();
+  assert.equal(picker.opened.length,1);assert(!picker.E('file').clicked);
+  picker.ctx.showOpenFilePicker=async()=>{throw {name:'AbortError'}};
+  await picker.E('openBookFile').onclick();assert(!picker.E('file').clicked);
+
   for(const file of [{name:'교재.PDF',type:'application/octet-stream'},{name:'book.epub',type:''},{name:'cloud-document',type:'application/pdf'}]){
    const input={files:[file],value:'selected'};await E('file').onchange({target:input});assert.equal(input.value,'');assert.equal(opened.at(-1),file);
   }

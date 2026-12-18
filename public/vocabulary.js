@@ -39,10 +39,11 @@ var L_vocabulary_js=globalThis.I18n||{t:(s,v)=>v?s.replace(/\{(\w+)\}/g,(m,k)=>v
    if(q&&!VocabularyStore.normalize(b.name).includes(q)&&!filter(items,query).length)continue;
    const row=node('div'),open=node('button',b.icon+'  '+b.name),count=node('small',String(items.length)+(items.length===1&&root.I18n?.locale==='en'?' item':L_vocabulary_js.t('개'))),gear=node('button','⚙︎');
    row.className='vLibraryRow';row.setAttribute('aria-current',String(current===b.id));
-   open.onclick=()=>root.VocabularyReader?.open(b.id);
+   open.setAttribute('aria-pressed',String(current===b.id));
+   open.onclick=()=>{E('vocabNotebook').value=b.id;E('vocabNotebook').onchange()};
    gear.setAttribute('aria-label',b.name+' '+L_vocabulary_js.t('설정'));
    gear.onclick=()=>settings(b.id);const launch=node('button',({en:'Open',ja:'開く'})[root.I18n?.locale]||'열기');
-   launch.type='button';launch.className='vLibraryOpen quick-primary';launch.onclick=open.onclick;
+   launch.type='button';launch.className='vLibraryOpen quick-primary';launch.onclick=()=>root.VocabularyReader?.open(b.id);
    launch.setAttribute('aria-label',b.name+' '+launch.textContent);
    row.append(open,count,launch,gear);host.append(row)
   }

@@ -20,11 +20,16 @@ for(const width of [393,1280]){
  await p.click('#vocabReaderManage');await p.fill('#vocabSearch','출발');assert.equal(await p.locator('.vLibraryRow').count(),1);
  await p.locator('#vocabManager').screenshot({path:'/private/tmp/list'+width+'.png'});
  await p.click('.vLibraryRow button:last-child');await p.waitForSelector('#vDisplay');await p.click('#vocabBookCancel');
- const n=await p.locator('.selectedTab').count();await p.click('.vLibraryRow button:first-child');await p.waitForSelector('#vocabManager',{state:'hidden'});assert.equal(await p.locator('.selectedTab').count(),n)
+ const n=await p.locator('.selectedTab').count();await p.click('.vLibraryOpen');await p.waitForSelector('#vocabManager',{state:'hidden'});assert.equal(await p.locator('.selectedTab').count(),n)
 }
 await p.click('#vocabReaderManage');await p.click('#vocabCreate');await p.fill('#vocabBookName','Travel 2');await p.click('#vocabBookSave');
-await p.fill('#vocabSearch','Travel 2');await p.click('.vLibraryRow button:first-child');await p.waitForFunction(()=>epub.model.notebook.name==='Travel 2'&&!busy);
+await p.fill('#vocabSearch','Travel 2');
+await p.click('.vLibraryRow button:first-child');
+assert(await p.isVisible('#vocabManager'));
+assert.equal(await p.textContent('#vocabNotebook option:checked'),'📘 Travel 2');
+assert.equal(await p.evaluate(()=>epub.model.notebook.id),'default');
+await p.click('.vLibraryOpen');await p.waitForFunction(()=>epub.model.notebook.name==='Travel 2'&&!busy);
 const tabs=()=>p.locator('.selectedTab').evaluate(n=>n.parentElement.children.length);
-const count=await tabs();await p.click('#vocabReaderManage');await p.fill('#vocabSearch','출발');await p.click('.vLibraryRow button:first-child');await p.waitForFunction(()=>epub.model.notebook.id==='default'&&!busy);
+const count=await tabs();await p.click('#vocabReaderManage');await p.fill('#vocabSearch','출발');await p.click('.vLibraryOpen');await p.waitForFunction(()=>epub.model.notebook.id==='default'&&!busy);
 assert.equal(await tabs(),count);console.log('Library and tab reuse passed')
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1})

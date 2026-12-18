@@ -1,5 +1,6 @@
 /* Release history is backfilled from the development conversation before 0.9.0. */
-const APP_RELEASE={version:'1.33.1',history:[
+const APP_RELEASE={version:'1.33.2',history:[
+ {version:'1.33.2',date:'2026-12-18',kind:'단어장과 파일 열기',changes:['단어장 선택과 열기 분리, 단어 추가 영역 정렬 및 Android 파일 선택 개선']},
  {version:'1.33.1',date:'2026-12-18',kind:'단어장',changes:['목록에 열기 버튼 추가 및 마지막 단어장 닫기 오류 수정']},
  {version:'1.33.0',date:'2026-12-18',kind:'단어장',changes:['본문 전용 도구 모음과 단어장 목록, 설정 분리']},
  {version:'1.32.0',date:'2026-12-18',kind:'편집과 참조',changes:['다국어 단어장, CSV 가져오기, 행 편집과 무작위 학습','첫 화면과 마지막 탭 닫기, 노트 및 번역 메뉴 개선']},

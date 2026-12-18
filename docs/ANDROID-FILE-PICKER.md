@@ -1,4 +1,10 @@
-# Android file picker · 1.11.3-beta.1
+# Android file picker · 1.33.2
+
+On Android, call showOpenFilePicker directly from the file button when supported. Read one File through getFile and reuse the existing validator. Cancellation does not open a second picker. Unsupported browsers use the previous binary input. Chrome and Android control the available providers. Test on an actual tablet with local storage and Drive after browser updates.
+
+https://developer.chrome.com/blog/new-in-chrome-132/
+
+## Android file picker · 1.11.3-beta.1
 
 User report: Y700 Chrome showed only camera, camcorder and media picker with the unfiltered file input from 1.11.2.
 
