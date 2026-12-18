@@ -12,10 +12,14 @@ for(const mode of ['pc','mobile']){
  await p.waitForSelector('#welcomeLayout-'+mode+'[aria-pressed=true] svg');
  assert(await p.evaluate(()=>getComputedStyle(document.querySelector('.welcomeSwitches .layout-switch [aria-pressed=true]')).backgroundColor===getComputedStyle(document.querySelector('#openBook')).backgroundColor))
 }
-await p.click('#welcomeOpen');await p.click('#openDemoBook');
+assert.equal(await p.textContent('.welcomeInner h1'),'Read. Write. Hide. Recall.');
+assert.equal(await p.textContent('#mobileTab-notes'),'노트/참조');
+assert.equal(await p.locator('.developerLink[href="https://github.com/onlyliv"]').count(),2);
+assert.equal(await p.locator('.version-policy,#openDemoBook').count(),0);
+await p.click('#welcomeDemo');
 await p.waitForFunction(()=>fileKey==='demo:v2'&&raw&&!ReaderTabs.locked());
 await p.evaluate(()=>go(2));
-await p.click('#openBook');await p.click('#openDemoBook');
+await p.evaluate(()=>openDemoBookTab());
 assert.equal(await p.locator('.bookTabList>div').count(),1);
 await p.click('.selectedTab button:last-child');await p.waitForSelector('#welcome:not([hidden])');
 assert.equal(await p.textContent('#readerBookTitle'),'');

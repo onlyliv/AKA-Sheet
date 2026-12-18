@@ -595,3 +595,8 @@ body:has(#welcome:not([hidden])) #status:not(.error):empty{display:none}
 #drawingTools .inkRange{display:flex;align-items:center;gap:4px;min-width:0}
 #drawingTools #drawingSize{width:clamp(64px,10vw,126px);min-width:0;margin:0;padding:0;height:32px;accent-color:var(--sheet);touch-action:none}
 #inkValue{font-size:12px;font-variant-numeric:tabular-nums;min-width:2ch}
+.developerLink{display:inline-grid;place-items:center;flex:none;width:40px;height:40px;color:inherit;border-radius:8px}
+.developerLink:is(:hover,:focus-visible){background:var(--sheet-soft);color:var(--sheet-accent)}
+#releaseTitle{margin-right:auto}
+.welcomeInner>p:last-of-type{margin-bottom:auto;padding-bottom:12px}
+.welcomeInner h1{font-size:clamp(20px,5.6cqw,44px);letter-spacing:-.035em}
