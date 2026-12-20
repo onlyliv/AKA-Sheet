@@ -1,5 +1,13 @@
 /* Release history is backfilled from the development conversation before 0.9.0. */
-const APP_RELEASE={version:'1.35.0',history:[
+const APP_RELEASE={version:'2.0.0',history:[
+ {version:'2.0.0',date:'2026-12-20',kind:'Release',changes:['메모장과 이미지 첨부·선택 영역 이미지 내보내기','PDF 인쇄 편집 컨트롤 제외, 펜 측면 버튼 입력 개선, PC·모바일 메뉴 설정 구분']},
+ {version:'2.0.0-beta.7',date:'2026-12-20',kind:'Fix',changes:['메모장 손필기 위치 도움말과 모바일 텍스트 추출 메뉴 숨김']},
+ {version:'2.0.0-beta.6',date:'2026-12-20',kind:'Fix',changes:['메모장 PDF 및 인쇄에서 상자 위치 유지, 이미지 크기 조절 아이콘 개선']},
+ {version:'2.0.0-beta.5',date:'2026-12-20',kind:'Feature',changes:['열기 메뉴 통일, 선택 영역 이미지 복사 및 저장, 메모장 이미지 첨부']},
+ {version:'2.0.0-beta.4',date:'2026-12-20',kind:'Fix',changes:['메모장의 저장 페이지와 상자 위치 복원, 필기 다시 그리기 및 가상 키보드 입력 보호']},
+ {version:'2.0.0-beta.3',date:'2026-12-19',kind:'Beta',changes:['메모장 글자 색상과 학습 시트 연동, 파일 저장 확인 후 임시본 정리']},
+ {version:'2.0.0-beta.2',date:'2026-12-19',kind:'UI',changes:['메모장 제목에 임시 저장 상태 표시 및 저장 버튼 아이콘 개선']},
+ {version:'2.0.0-beta.1',date:'2026-12-19',kind:'Beta',changes:['메모장 · 키보드와 펜으로 작성, 기기 자동 저장 및 .akanote 파일 지원']},
  {version:'1.35.0',date:'2026-12-19',kind:'UI',changes:['Read. Write. Hide. Recall.','노트/참조 메뉴와 초기 화면, 개발 로그 개선']},
  {version:'1.34.0',date:'2026-12-19',kind:'열기',changes:['펜 첫 접촉은 도구만 열기, 굵기 1~20 슬라이더','체험용 학습지 독립 탭, 화면 전환 아이콘과 태블릿 파일 열기 개선']},
  {version:'1.33.2',date:'2026-12-18',kind:'단어장과 파일 열기',changes:['단어장 선택과 열기 분리, 단어 추가 영역 정렬 및 Android 파일 선택 개선']},

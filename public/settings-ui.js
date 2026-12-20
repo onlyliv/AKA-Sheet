@@ -3,6 +3,14 @@ var L_settings_ui_js=globalThis.I18n||{t:(s,v)=>v?s.replace(/\{(\w+)\}/g,(m,k)=>
 const SettingsUI=(()=>{
  const E=id=>document.getElementById(id),tabs=['menu','sheet','book','ocr','translation','dictionary','models','shortcuts','data'];let draft,recording=null,toastTimer,resize=null;
  const menuRows=[['sheet','studySheet','Sheet'],['highlight','highlightMenu','Highlight'],['note','noteMenu','Note'],['vocabulary','vocabularyMenu','Vocabulary'],['selection','textSelectionMenu','Selection'],['translation','quickTranslation','Translation']];
+ function configureMenuLayout(){
+  const mobile=!!globalThis.AppLayout?.mobile(),rows=E('menuPreferencesRows');
+  E('menuPreference-selection').hidden=mobile;
+  for(const row of rows.rows)for(const cell of [...row.cells].slice(2))cell.hidden=mobile;
+  for(const cell of [...rows.closest('table').tHead.rows[0].cells].slice(2))cell.hidden=mobile;
+  E('defaultMenuWidth').closest('label').hidden=mobile;
+  E('menuPreference-note').cells[0].textContent=L_settings_ui_js.t('노트');
+ }
  function renderMenuOrder(focusKey='',direction=0){
   const rows=E('menuPreferencesRows'),order=AppSettings.menuOrder(draft.menuOrder);draft.menuOrder=order;
   order.forEach((key,index)=>{rows.append(E('menuPreference-'+key));E('menuUp-'+key).disabled=index===0;E('menuDown-'+key).disabled=index===order.length-1});
@@ -31,7 +39,7 @@ const SettingsUI=(()=>{
  const pressure=E('penPressure'),sensitivity=E('pressureSensitivity');
  pressure.checked=draft.penPressure;sensitivity.value=draft.pressureSensitivity;
  pressure.onchange=sensitivity.oninput=()=>{sensitivity.disabled=!pressure.checked;E('pressureValue').textContent=sensitivity.value+'%'};
- pressure.onchange();E('highlightPageSize').value=draft.highlightPageSize;E('notePageSize').value=draft.notePageSize;for(const [k,id,suffix]of menuRows){E('defaultMenu'+suffix).checked=draft.menus[k];E('visibleMenu'+suffix).checked=draft.menuVisibility[k]}menuChecks();renderMenuOrder();E('defaultMenuWidth').value=draft.width;E('defaultMenuHeight').value=draft.height;for(const c of ['red','green','blue'])E('defaultSheet-'+c).checked=draft.sheet.colors.includes(c);E('defaultReveal').checked=draft.sheet.reveal;E('applySheetNow').checked=false;for(const c of ['red','green','blue'])E('defaultSensitivity-'+c).value=draft.sheet.sensitivity[c];updateOutputs();translationSummary();renderKeys();E('settingsStatus').textContent=''}
+ pressure.onchange();E('highlightPageSize').value=draft.highlightPageSize;E('notePageSize').value=draft.notePageSize;for(const [k,id,suffix]of menuRows){E('defaultMenu'+suffix).checked=draft.menus[k];E('visibleMenu'+suffix).checked=draft.menuVisibility[k]}menuChecks();renderMenuOrder();configureMenuLayout();E('defaultMenuWidth').value=draft.width;E('defaultMenuHeight').value=draft.height;for(const c of ['red','green','blue'])E('defaultSheet-'+c).checked=draft.sheet.colors.includes(c);E('defaultReveal').checked=draft.sheet.reveal;E('applySheetNow').checked=false;for(const c of ['red','green','blue'])E('defaultSensitivity-'+c).value=draft.sheet.sensitivity[c];updateOutputs();translationSummary();renderKeys();E('settingsStatus').textContent=''}
  function open(tab='menu'){if(E('settingsDialog').open){selectTab(tab);return;}releasePeek();globalThis.ReaderSelection?.cancelPending();BetaTranslation.cancelSelection();fill();selectTab(typeof tab==='string'?tab:'menu');E('settingsDialog').showModal()}
  function updateOutputs(){for(const k of ['Width','Height'])E('defaultMenu'+k+'Value').textContent=E('defaultMenu'+k).value+'%';for(const c of ['red','green','blue'])E('sensitivityValue-'+c).textContent=E('defaultSensitivity-'+c).value}
  function orientation(){return (globalThis.AppLayout?AppLayout.mobile():matchMedia('(max-width:600px)').matches)?'horizontal':'vertical'}

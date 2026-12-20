@@ -600,3 +600,10 @@ body:has(#welcome:not([hidden])) #status:not(.error):empty{display:none}
 #releaseTitle{margin-right:auto}
 .welcomeInner>p:last-of-type{margin-bottom:auto;padding-bottom:12px}
 .welcomeInner h1{font-size:clamp(20px,5.6cqw,44px);letter-spacing:-.035em}
+
+.book-open-menu button>svg{flex:0 0 20px}
+
+body[data-ui-layout="mobile"] #textSelectionMenu{display:none!important}
+
+#menuPreferencesRows [hidden],#menuPreferencesRows tr[hidden],
+#settingsPanel-menu thead th[hidden],#settingsPanel-menu label[hidden]{display:none!important}

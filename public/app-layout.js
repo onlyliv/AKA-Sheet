@@ -2,7 +2,7 @@
 (function(root){
  'use strict';
  const E=id=>document.getElementById(id),t=(key,values)=>root.I18n?.t(key,values)??key;
- const groups={sheet:['studySheet','highlightMenu','textSelectionMenu'],notes:['noteMenu','vocabularyMenu','quickTranslation'],book:[]};
+ const groups={sheet:['studySheet','highlightMenu'],notes:['noteMenu','vocabularyMenu','quickTranslation'],book:[]};
  const homes=new Map(),media=matchMedia('(max-width:600px)');let mode='pc',tab='sheet',initialized=false,switching=false,lastMobile=false;
  const mobile=()=>mode==='mobile';
  function move(node,parent,before=null){if(!node||!parent)return;if(!homes.has(node)){const marker=document.createComment('layout-home:'+node.id);node.parentNode.insertBefore(marker,node);homes.set(node,marker)}parent.insertBefore(node,before)}
@@ -20,6 +20,7 @@
     if(merge)move(E(id),E('toggle').parentNode,E('toggle'));
     else restore(E(id));
    }
+   for(const id of ['quickNote','quickDrawing','openVocabulary','quickVocabulary','quickTranslate','openTranslation'])move(E(id),E('mobilePanel-notes'));
    move(toolbar,E('mobilePanel-book'));
    const layoutRow=toolbar.querySelector('.layout-row');move(toolbar.querySelector('.zoom'),layoutRow);
    move(E('highlightCount'),E('mobileCounterHighlight'));move(E('noteCount'),E('mobileCounterNote'));
@@ -28,10 +29,14 @@
   }else{
    // Restore nested controls before returning their containers to the sidebar.
    for(const node of homes.keys())if(node!==toolbar)restore(node);restore(toolbar);
-   for(const [key,ids]of Object.entries(groups))for(const id of ids)E(id).open=settings.menus[{studySheet:'sheet',highlightMenu:'highlight',textSelectionMenu:'selection',noteMenu:'note',vocabularyMenu:'vocabulary',quickTranslation:'translation'}[id]];
+   for(const [key,ids]of Object.entries(groups))for(const id of ids)E(id).open=settings.menus[{studySheet:'sheet',highlightMenu:'highlight',noteMenu:'note',vocabularyMenu:'vocabulary',quickTranslation:'translation'}[id]];
    const aside=E('appMenu');for(const key of settings.menuOrder){const id={sheet:'studySheet',highlight:'highlightMenu',selection:'textSelectionMenu',note:'noteMenu',vocabulary:'vocabularyMenu',translation:'quickTranslation'}[key];aside.insertBefore(E(id),toolbar)}
    document.querySelector('.app-menu').append(E('openSettings'));
   }
+  for(const [section,ids] of Object.entries({note:['quickNote','quickDrawing'],vocabulary:['openVocabulary','quickVocabulary'],translation:['quickTranslate','openTranslation']})){
+   for(const id of ids)E(id).hidden=mobile()&&!settings.menuVisibility[section];
+  }
+  if(!mobile()&&E('nbMenu'))E('vocabularyMenu').before(E('nbMenu'));
   visibility(settings);buttons();sheetState();
  }
  function select(key,persist=true){if(!groups[key])return;const v=E('viewport'),ratio=v.scrollTop/Math.max(1,v.scrollHeight-v.clientHeight);tab=key;visibility(AppSettings.read());if(persist){try{const s=AppSettings.read();s.mobileTab=key;AppSettings.write(s)}catch{SettingsUI.toast(t('화면 설정을 저장하지 못했습니다. 현재 화면에는 적용했습니다.'))}}size();requestAnimationFrame(()=>{v.scrollTop=ratio*Math.max(0,v.scrollHeight-v.clientHeight);root.Notes?.draw();root.DrawingMode?.render()})}

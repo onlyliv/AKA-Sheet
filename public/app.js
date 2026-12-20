@@ -139,7 +139,7 @@ function settlePageLayers(){
   document.body.classList.remove('changing-page');
  });
 }
-async function render(){if(busy)return;resolveDirection();if(pdf||img||imageBook||epub)globalThis.enterReader?.();busy=true;
+async function render(){if(globalThis.ReaderTabs?.notebook)return true;if(busy)return;resolveDirection();if(pdf||img||imageBook||epub)globalThis.enterReader?.();busy=true;
  if(annotationFrame)cancelAnimationFrame(annotationFrame);
  document.body.classList.add('changing-page');
  globalThis.ReaderSelection?.reset();const pdfPages=[];const token=++sequence;$('prev').disabled=$('next').disabled=true;try{if(epub){status(L_app_js.t("EPUB 본문을 준비하고 있습니다…"),true);await epub.show(page);if(viewCount===2&&page<total){if(!epubSecond)epubSecond=epub.vocabulary?epub.copy():new LocalEpub(epub.zip,epub.chapters,epub.types,epub.scanIndex);await epubSecond.show(page+1)}else if(epubSecond){epubSecond.destroy();epubSecond=null;canvas.hidden=true;}}else if(imageBook){status(L_app_js.t("이미지 페이지를 준비하고 있습니다…"),true);composeSheets(await imageBook.sheets(page-1,viewCount));}else if(pdf){status(L_app_js.t("페이지를 준비하고 있습니다…"),true);const sheets=[];for(let n=page;n<=Math.min(total,page+viewCount-1);n++){const p=await pdf.getPage(n);const base=p.getViewport({scale:1});const v=p.getViewport({scale:Math.min(2,1600/Math.max(base.width,base.height))});const c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;sheets.push(c);pdfPages.push({proxy:p,viewport:v,number:n})}composeSheets(sheets)}else if(img){const s=Math.min(1,1800/Math.max(img.width,img.height));canvas.width=Math.round(img.width*s);canvas.height=Math.round(img.height*s);ctx.drawImage(img,0,0,canvas.width,canvas.height);}else{composeSheets(Array.from({length:Math.min(viewCount,total-page+1)},(_,i)=>demo(page+i)))}if(token!==sequence)return;if(!epub)raw=ctx.getImageData(0,0,canvas.width,canvas.height);paint();size();if(globalThis.ReaderSelection)await ReaderSelection.prepare(pdfPages);$('number').value=page;$('number').max=total;$('total').textContent=total;$('viewMode').disabled=total<2;if(fileKey)prefs('page:'+fileKey,page);if(imageBook)ImageBookRegistry.position(imageBook.id,imageBook.pageIds[page-1]).catch(()=>{});globalThis.VocabularyReader?.persist();lastRenderedPage=page;$('number').setAttribute('aria-label',epub?L_app_js.t("본문 번호"):L_app_js.t("페이지 번호"));status(epub||pdf||imageBook?L_app_js.t("좌우 절반 클릭·탭으로 넘기기 · 아래 스크롤: 다음 · 위 스크롤: 이전.")+(viewCount===2?L_app_js.t(" 현재 ")+page+'–'+Math.min(total,page+1)+' / '+total:''):img?L_app_js.t("이미지 학습 페이지"):L_app_js.t("체험용 학습지"));showPageCount();globalThis.ReaderTabs?.ready();return true;}catch(e){if(imageBook)page=lastRenderedPage;status(L_app_js.t("페이지를 표시하지 못했습니다: ")+L_app_js.error(e.message))}finally{busy=false;positionPages(arrivalBottom);settlePageLayers();arrivalBottom=false;scrollLock=Date.now()+150;$('prev').disabled=page<=1;$('next').disabled=page+viewCount>total;}}
@@ -298,20 +298,29 @@ bindPageScroll($('viewport'),()=>$('viewport'));
 function toggleSheet(target){hidden=!(hidden&&sheetMode===target);sheetMode=target;prefs('sheetMode',target);paint()}
 $('toggle').onclick=()=>toggleSheet('highlight');$('hideAll').onclick=()=>toggleSheet('all');
 let pageNavigation=false;
-async function go(n,bottom=false,reason='turn'){if(globalThis.VocabPlus?.editing)return;if(busy||pageNavigation)return;const target=Math.min(total,Math.max(1,n||1));if(target===page)return;pageNavigation=true;try{if(globalThis.DrawingMode&&await DrawingMode.flush()===false){$('number').value=page;return}globalThis.ReaderSelection?.invalidate(L_app_js.t("페이지가 변경되어 선택을 해제했습니다."));const from=page;arrivalBottom=bottom;page=target;scrollLock=Date.now()+1200;scrollSum=0;const ok=await render();if(ok)globalThis.DriveSync?.pageMoved({from,to:target,direct:reason==='jump'})}finally{pageNavigation=false;globalThis.DrawingMode?.render()}} $('prev').onclick=()=>go(page-viewCount);$('next').onclick=()=>go(page+viewCount);$('number').onchange=e=>go(Number(e.target.value),false,'jump');
+async function go(n,bottom=false,reason='turn'){if(globalThis.ReaderTabs?.notebook)return ReaderTabs.notebook.step(n-ReaderTabs.notebook.doc.index-1);if(globalThis.VocabPlus?.editing)return;if(busy||pageNavigation)return;const target=Math.min(total,Math.max(1,n||1));if(target===page)return;pageNavigation=true;try{if(globalThis.DrawingMode&&await DrawingMode.flush()===false){$('number').value=page;return}globalThis.ReaderSelection?.invalidate(L_app_js.t("페이지가 변경되어 선택을 해제했습니다."));const from=page;arrivalBottom=bottom;page=target;scrollLock=Date.now()+1200;scrollSum=0;const ok=await render();if(ok)globalThis.DriveSync?.pageMoved({from,to:target,direct:reason==='jump'})}finally{pageNavigation=false;globalThis.DrawingMode?.render()}} $('prev').onclick=()=>go(page-viewCount);$('next').onclick=()=>go(page+viewCount);$('number').onchange=e=>go(Number(e.target.value),false,'jump');
 function bindPageNumberInput(field){
- let width=0,deferred=false;
- field.addEventListener('focus',()=>{width=window.innerWidth});
- globalThis.keepPageInputOnResize=()=>{
-  if(document.activeElement!==field||Math.abs(window.innerWidth-width)>2)return false;
-  deferred=true;
-  return true;
+ // A virtual keyboard can resize the window twice. Both resize handlers
+ // must skip reader selection cleanup while an editor still owns the caret.
+ const editor=()=>{
+  const n=document.activeElement;
+  return n?.isContentEditable||n?.matches('textarea,input:not([type=button],[type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=submit],[type=reset])')
  };
- field.addEventListener('blur',()=>{
-  if(!deferred)return;
-  deferred=false;
-  requestAnimationFrame(()=>{if(document.activeElement!==field)size()});
- });
+ const angle=()=>window.screen?.orientation?.angle??window.orientation;
+ let width=innerWidth,rotation=angle(),deferred=false;
+ document.addEventListener('focusin',()=>{if(editor()){width=innerWidth;rotation=angle()}},true);
+ globalThis.keepPageInputOnResize=()=>{
+  if(!editor())return false;
+  if(Math.abs(innerWidth-width)>2||angle()!==rotation){
+   // Rebase after both resize listeners have handled a rotation or split-view resize.
+   requestAnimationFrame(()=>{width=innerWidth;rotation=angle()});
+   deferred=false;return false
+  }
+  deferred=true;return true
+ };
+ document.addEventListener('focusout',()=>{
+  if(deferred)requestAnimationFrame(()=>{if(deferred&&!editor()){deferred=false;size()}})
+ },true);
  field.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!e.isComposing){
    e.preventDefault();
@@ -375,6 +384,7 @@ function androidReaderBack(home,t,mirrors){
  async function goHome(event){
   event.preventDefault();
   if(!home.hidden||returning)return;
+  if(globalThis.ReaderTabs?.notebook)return ReaderTabs.back();
   if(globalThis.DrawingMode?.active()&&await DrawingMode.close()===false)return;
   if(globalThis.Notes?.isEditing()){
    if(!Notes.isChoosing()&&!confirm(t('저장하지 않은 메모 편집을 취소할까요?')))return;

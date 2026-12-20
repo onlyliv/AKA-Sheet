@@ -48,6 +48,32 @@ var L_reader_selection_js=globalThis.I18n||{t:(s,v)=>v?s.replace(/\{(\w+)\}/g,(m
   for(const v of views){if(!v.book)continue;const book=v.book,f=book.frame.getBoundingClientRect();if(!TextGeometry.intersects(f,area))continue;for(const svg of book.frame.contentDocument.querySelectorAll('svg')){if(svg.parentElement?.closest('svg'))continue;const b=svg.getBoundingClientRect(),r={left:b.left+f.left,top:b.top+f.top,right:b.right+f.left,bottom:b.bottom+f.top};if(!b.width||!TextGeometry.intersects(r,area))continue;const src=await svgCanvas(v,svg);x.drawImage(src,(r.left-area.left)*scale,(r.top-area.top)*scale,b.width*scale,b.height*scale);src.width=src.height=0}for(const im of book.images){if(im.element.closest('svg'))continue;const b=im.element.getBoundingClientRect(),r={left:b.left+f.left,top:b.top+f.top,right:b.right+f.left,bottom:b.bottom+f.top};if(!b.width||!TextGeometry.intersects(r,area))continue;const src=document.createElement('canvas');src.width=im.raw.width;src.height=im.raw.height;const copy=new ImageData(new Uint8ClampedArray(im.raw.data),im.raw.width,im.raw.height);src.getContext('2d').putImageData(hidden?mask(copy,sheetSensitivity()):copy,0,0);x.drawImage(src,0,0,src.width,src.height,(r.left-area.left)*scale,(r.top-area.top)*scale,b.width*scale,b.height*scale);src.width=src.height=0}for(const r of v.records){if(!permitted(r))continue;const b=currentBox(v,r);if(!TextGeometry.intersects(b,area))continue;x.font=r.font;x.textBaseline='top';x.fillStyle=r.color||'#222';x.save();x.scale(scale,scale);x.fillText(r.char,b.left-area.left,b.top-area.top);x.restore()}}
   root.Highlights?.applyMask(c,area);return c;
  }
- function init(){attachDocument(document);E('recognizeText').onclick=start;E('highlightRegion').onclick=startRegion;E('closeRecognition').onclick=()=>invalidate('');document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')){e.preventDefault();invalidate('')}});document.addEventListener('scroll',place,true);window.visualViewport?.addEventListener('resize',place);new ResizeObserver(place).observe(E('sourceReview'));prepare();}
+ async function selectionImage(area){
+  const c=await capture({...area,width:area.right-area.left,height:area.bottom-area.top});
+  try{return await new Promise((resolve,reject)=>c.toBlob(blob=>blob?resolve(blob):reject(Error('PNG')),'image/png'))}
+  finally{c.width=c.height=0}
+ }
+ function initImageActions(){
+  const labels={ko:['클립보드에 복사','이미지 저장','이미지를 복사했습니다.','이미지를 처리하지 못했습니다.'],en:['Copy to clipboard','Save image','Image copied.','Could not process the image.'],ja:['クリップボードにコピー','画像を保存','画像をコピーしました。','画像を処理できませんでした。']};
+  const t=labels[L_reader_selection_js.locale]||labels.ko;
+  for(const [i,id] of ['inlineImageCopy','inlineImageSave'].entries()){
+   const button=E(id);button.textContent=t[i];
+   button.onclick=async()=>{
+    const area=tracker?.();
+    if(!sourceReady||!area)return;
+    try{
+     if(i===0){
+      if(!navigator.clipboard?.write||!globalThis.ClipboardItem)throw Error('Clipboard');
+      await navigator.clipboard.write([new ClipboardItem({'image/png':selectionImage(area)})]);
+      root.SettingsUI?.toast(t[2]);return
+     }
+     const url=URL.createObjectURL(await selectionImage(area)),link=document.createElement('a');
+     link.href=url;link.download='aka-selection.png';link.click();
+     setTimeout(()=>URL.revokeObjectURL(url),30000)
+    }catch{root.SettingsUI?.toast(t[3])}
+   }
+  }
+ }
+ function init(){initImageActions();attachDocument(document);E('recognizeText').onclick=start;E('highlightRegion').onclick=startRegion;E('closeRecognition').onclick=()=>invalidate('');document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')){e.preventDefault();invalidate('')}});document.addEventListener('scroll',place,true);window.visualViewport?.addEventListener('resize',place);new ResizeObserver(place).observe(E('sourceReview'));prepare();}
  root.ReaderSelection={box:currentBox,setSource(source,hint,show=true){workSource=source;E('inlineSourcePath').textContent=source===L_reader_selection_js.t("OCR 사용")?'OCR':source;E('recognitionStatus').textContent=hint;if(show)showResult()},showPending,showResult,place,setAnchor:track,init,prepare,reset,resize,protect,capture,extract,clear,invalidate,cancelPending,start,startRegion,mode:()=>mode,isSelect:()=>mode==='select',sync,areaStarted(){clear(L_reader_selection_js.t("인식할 영역을 드래그하세요."),false);sync()},areaFinished(){tapSuppressedUntil=Date.now()+700;notice='';sync()},documentChanged(loading=true){root.PageTextExtraction?.cancel();mode='read';reset(loading)},isPreparing:()=>preparing};init();
 })(globalThis);

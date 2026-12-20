@@ -26,7 +26,13 @@
   if(!locked())return true;
   SettingsUI.toast(t('편집을 완료하거나 취소해 주세요.'));return false
  }
+ function mount(tab){
+  work.classList.toggle('nbActive',!!tab?.notebook);
+  if(tab?.notebook){work.append(tab.notebook.root);tab.notebook.refresh();tab.notebook.reflow()}
+ }
  function capture(){
+  if(active?.notebook){active.notebook.root.remove();active.notebook.flush().catch(()=>{});mount(null);return}
+
   if(!active)return;
   const frames=[epub,epubSecond].filter(Boolean);
   Object.assign(active,{direction:readingDirection,pdf,img,imageBook,epub,epubSecond,fileKey,page,total,viewCount,zoom,
@@ -56,6 +62,7 @@
   active={fileKey:key};tabs.push(active);return true
  }
  function ready(){
+  if(active?.notebook){refresh();return}
   if(!E('welcome').hidden){
    bar.hidden=true;return
   }
@@ -65,7 +72,8 @@
  }
  async function focusTab(tab,fromPen=false){
   if(!tab||!tabs.includes(tab)||(!fromPen&&!allowed())||busy||pageNavigation||switching)return false;
-  if(tab===active)return true;
+  if(tab===active){if(!E('welcome').hidden)globalThis.enterReader();return true}
+  if(tab.notebook&&DrawingMode.active()&&await DrawingMode.close()===false)return false;
   switching=true;
   try{
    capture();
@@ -75,6 +83,8 @@
    if(tab===peer){peer=active;reverse=!reverse}
    releasePreview(tab);active=tab;tab.marks=tab.capturedMarks=null;
    ({pdf,img,imageBook,epub,epubSecond,fileKey,page,total,viewCount,zoom}=tab);
+   mount(tab);
+   if(tab.notebook){E('filename').textContent=tab.title;refresh();return true}
    lastRenderedPage=page;canvas.hidden=!!epub;tab.bitmap=null;
    E('filename').textContent=tab.title;E('viewMode').value=String(viewCount);
    ReaderSelection.documentChanged();VocabularyReader.controls();refresh();
@@ -88,6 +98,7 @@
   }
  }
  function dispose(tab){
+  if(tab.notebook){Notebooks.release(tab.notebook);tab.notebook.root.remove()}
   releasePreview(tab);
   if(peer===tab){peer=null;layout='';reverse=false}
   tabs.splice(tabs.indexOf(tab),1);
@@ -95,6 +106,7 @@
  }
  async function close(tab){
   if(!allowed())return;
+  if(tab.notebook&&!await tab.notebook.canClose())return;
   if(tabs.length===1){
    switching=true;
    try{
@@ -130,6 +142,7 @@
  async function selectPeer(step=0){
   if(step&&DrawingMode.active())return turnPeer(step);
   if(!await focusTab(peer))return;
+  if(step&&active.notebook)return active.notebook.step(step);
   if(step)await go(page+step*viewCount)
  }
  button(header,'이전',()=>selectPeer(-1),'‹');button(header,'다음',()=>selectPeer(1),'›');
@@ -186,6 +199,7 @@
  }
  function turnPeer(step){
   if(!peer||turning||transferring||switching)return;
+  if(peer.notebook)return focusTab(peer).then(ok=>{if(ok)active.notebook.step(step)});
   const n=Math.max(1,peer.page+step*peer.viewCount);
   if(n===peer.page||n>peer.total)return;
   turning=renderPeer(peer,n).finally(()=>{turning=null})
@@ -228,7 +242,17 @@
  title.onclick=()=>selectPeer();
 
  function repaint(){
+  active?.notebook?.paintSheet();
   if(!peer)return;
+  preview.classList.toggle('nbPeer',!!peer.notebook);
+  if(peer.notebook){
+   peer.notebook.paintSheet();
+   const paper=peer.notebook.root.querySelector('.nbPaper'),copy=paper.cloneNode(true);
+   preview.replaceChildren(copy);preview.ownerTab=null;
+   copy.style.zoom=Math.max(.15,preview.clientWidth/parseInt(paper.style.width));
+   copy.querySelector('canvas').getContext('2d').drawImage(paper.querySelector('canvas'),0,0);
+   return
+  }
   const key=JSON.stringify([hidden,sheetMode,sheetColors,sessionSensitivities]);
   if(preview.ownerTab===peer&&preview.sheetKey===key&&preview.childElementCount)return;
   preview.ownerTab=peer;preview.sheetKey=key;
@@ -286,6 +310,16 @@
  };
  new MutationObserver(refresh).observe(E('welcome'),{attributes:true,attributeFilter:['hidden']});
  globalThis.ReaderTabs={
+  get notebook(){return active?.notebook},
+  updateNotebook(n){const tab=tabs.find(t=>t.notebook===n);if(tab){tab.page=n.doc.index+1;tab.total=n.doc.pages.length;tab.title=n.doc.title;refresh()}},
+  async addNotebook(n){
+   if(!allowed())return false;
+   if(globalThis.DrawingMode&&await DrawingMode.close()===false)return false;
+   const key='notebook:'+n.doc.id;
+   park(key);active.notebook=n;fileKey=key;page=n.doc.index+1;total=n.doc.pages.length;
+   Object.assign(active,{page,total,viewCount:1,zoom:1,title:n.doc.title,offsets:[],pdf:null,img:null,imageBook:null,epub:null,epubSecond:null});
+   E('filename').textContent=n.doc.title;mount(active);globalThis.enterReader();refresh();return true
+  },
   focusExisting(key){const tab=tabs.find(t=>t.fileKey===key);return tab?focusTab(tab):null},
   async closeKey(key){const tab=tabs.find(t=>t.fileKey===key);if(tab)await close(tab)},
   park,ready,locked,repaint,multiple:()=>tabs.length>1,back:()=>close(active)};

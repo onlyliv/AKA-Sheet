@@ -1,0 +1,98 @@
+.nbEditor,.nbDialog,.nbPrint{--np:#fffdf6;--nf:#303831;--nl:#d9dcd4;--nd:#edeee8;--na:var(--accent,#ac3831);color:var(--nf);background:var(--np);font:14px/1.5 system-ui,sans-serif}
+[data-appearance=dark] :is(.nbEditor,.nbDialog){--np:#252824;--nf:#f4f3ed;--nl:#494e45;--nd:#181b18}
+.workspace.nbActive>:not(.nbEditor){display:none!important}
+.nbEditor{display:flex;flex-direction:column;min-height:0;min-width:0;height:100%;width:100%;flex:1;container-type:inline-size}
+.nbBar,.nbRow,.nbTools{display:flex;align-items:center;gap:5px;padding:6px;flex-wrap:wrap}
+.nbBar,.nbTools{border-bottom:1px solid var(--nl);flex:none}
+.nbBar strong{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;min-width:0}
+.nbBar small{font-size:11px}
+.nbError{color:#df5446}
+.nbTools{flex-wrap:nowrap;overflow:auto;scrollbar-width:thin}
+.nbTools>*{flex:none}
+:is(.nbDialog,.nbEditor) :is(input,select,button){background:var(--np);color:var(--nf);border:1px solid var(--nl);border-radius:6px;min-width:0;width:auto;padding:5px 8px;min-height:32px;font:13px system-ui;white-space:nowrap}
+:is(.nbDialog,.nbEditor) :is(button.quick-primary,button[aria-pressed=true]){background:var(--na);color:white}
+.nbTools input[type=range]{width:74px;padding:1px}.nbTools input[type=color]{width:32px;padding:2px}.nbTools input[type=number]{width:55px}
+.nbFoot{justify-content:safe center}
+.nbDesk{flex:1;min-height:0;overflow:auto;background:var(--nd);padding:8px;overscroll-behavior:contain}
+.nbPaper{position:relative;margin:auto;background-color:var(--np);color:var(--nf);box-sizing:border-box;box-shadow:0 1px 6px #0002;padding:36px 48px 108px;line-height:36px;font-size:21px;isolation:isolate}
+.nbPaper[data-paper=ruled]{background-image:repeating-linear-gradient(transparent 0 34.5px,var(--nl) 34.5px 36px)}
+.nbPaper[data-paper=grid]{background-image:linear-gradient(var(--nl) 1px,transparent 1px),linear-gradient(90deg,var(--nl) 1px,transparent 1px);background-size:18px 18px}
+.nbPaper[data-paper=dots]{background-image:radial-gradient(var(--nl) 1.5px,transparent 1.6px);background-size:18px 18px}
+.nbPaper [contenteditable]{user-select:text;-webkit-user-select:text;white-space:pre-wrap;overflow-wrap:anywhere;min-height:36px;outline:none;cursor:text}
+.nbParagraph:focus{background:#829eb413}
+.nbBox{position:absolute;width:200px;max-width:80%;z-index:2;background:#ffeba4;color:#313323;box-shadow:0 2px 6px #0002;padding:0 10px 5px}
+.nbGrip{touch-action:none;cursor:move;display:flex;justify-content:space-between;align-items:center}
+.nbGrip button{border:0;background:transparent;color:inherit}
+.nbPaper .nbInk{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;max-width:none;z-index:3;display:block}
+.nbDrawing .nbInk{pointer-events:auto;touch-action:none;cursor:crosshair}
+.nbDrawing{touch-action:none;user-select:none}
+.nbDialog{width:min(440px,94vw);max-height:86dvh;overflow:auto;padding:18px;border-radius:14px;border:1px solid var(--nl);margin:auto}
+.nbDialog::backdrop{background:#161a1666}
+.nbDialog[open]{display:flex;flex-direction:column;gap:10px}
+.nbDialog>*{flex:none}.nbDialog .nbRow{justify-content:space-between;padding:0}
+.nbDialog button{min-height:39px;overflow:hidden;text-overflow:ellipsis}
+.nbDialog .nbRow input{flex:1}
+.nbDialog input{font-size:16px}
+.nbDialog small{display:block;margin:4px 0 10px;opacity:.84}
+.nbPrint{display:none}
+@media print{body:has(.nbPrint)>:not(.nbPrint){display:none!important}html,body:has(.nbPrint){height:auto!important;overflow:visible!important;display:block!important}.nbPrint{display:block;print-color-adjust:exact;-webkit-print-color-adjust:exact}.nbPrint .nbPaper{break-after:page;box-shadow:none}}
+@container(max-width:600px){.nbBar small:not(.nbError){display:none}.nbTools button,.nbBar button{padding:4px 6px;font-size:12px}.nbBar strong{font-size:12px}}
+body[data-ui-layout=mobile] #nbMenu{display:none!important}
+body[data-ui-layout=mobile] #mobilePanel-notes:not([hidden]){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px}
+body[data-ui-layout=mobile] #mobilePanel-notes :is(.note-menu-actions,.reader-entry-actions,.quick-body,.quick-actions):not([hidden]){display:contents!important}
+#mobilePanel-notes :is(#quickNote,#quickDrawing,#openVocabulary,#quickVocabulary,#quickTranslate,#openTranslation,.nbMobile){width:100%;min-width:0;padding:3px;font-size:12px;grid-column:auto;overflow-wrap:anywhere}
+#mobilePanel-notes #quickNote{order:1}#mobilePanel-notes #quickDrawing{order:2}#mobilePanel-notes #openVocabulary{order:4}#mobilePanel-notes #quickVocabulary{order:6}#mobilePanel-notes #quickTranslate{order:7}#mobilePanel-notes #openTranslation{order:8}
+#mobilePanel-notes [data-nb-text]{font-size:0!important}#mobilePanel-notes [data-nb-text]::after{content:attr(data-nb-text);font-size:12px}
+#mobilePanel-notes :is(summary,p:empty){display:none!important}
+#mobilePanel-notes p:not(:empty){order:12;grid-column:1/-1}
+.otherPage.nbPeer{display:block;touch-action:pan-x pan-y}
+.otherPage.nbPeer .nbPaper{pointer-events:none;--np:#fffdf6;--nf:#303831;--nl:#dadcd7}
+.nbPaper canvas.nbInk{background:transparent}
+body[data-ui-layout=mobile] #mobilePanel-notes>details{display:none!important}
+body[data-ui-layout=mobile] aside #nbMenu{display:none!important}
+body[data-ui-layout=mobile] #mobilePanel-notes>button{margin:0!important;min-height:36px;padding:5px 2px!important;white-space:normal}
+body[data-ui-layout=mobile] #mobilePanel-notes .nbMobile{background:var(--sheet);color:var(--sheet-ink)}
+.nbBar strong{display:flex;align-items:baseline;justify-content:center;max-width:calc(100% - 235px);position:absolute;left:50%;transform:translateX(-50%)}
+.nbBar strong>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.nbBar .nbSuffix{flex:none;font-size:.9em;font-weight:500}
+.nbBar .nbSave{display:inline-flex;align-items:center;gap:4px}
+.nbBar{position:relative}
+.nbBar>span{margin-right:auto}
+.nbBar small[hidden]{display:none}
+@container(min-width:601px){.nbBar strong:has(.nbSuffix:empty),.nbBar:has(small:not([hidden])) strong{max-width:calc(100% - 485px)}}
+@container(max-width:365px){.nbBar strong{position:static;transform:none;max-width:none}.nbBar{gap:3px}.nbBar>span{font-size:11px}}
+@container(max-width:285px){.nbBar strong{order:5;flex-basis:100%}}
+.nbPalette{display:flex;gap:4px;align-items:center}
+.nbPalette[hidden],.nbPalette button[hidden]{display:none!important}
+:is(.nbPaper,.nbPalette) [data-tone=base]{--tone:#242824}
+:is(.nbPaper,.nbPalette) [data-tone=red]{--tone:#c03430}
+:is(.nbPaper,.nbPalette) [data-tone=green]{--tone:#157342}
+:is(.nbPaper,.nbPalette) [data-tone=blue]{--tone:#235fb6}
+[data-appearance=dark] :is(.nbEditor,.nbPeer) [data-tone=base]{--tone:#f3f4ef}
+[data-appearance=dark] :is(.nbEditor,.nbPeer) [data-tone=red]{--tone:#ff8881}
+[data-appearance=dark] :is(.nbEditor,.nbPeer) [data-tone=green]{--tone:#6cdc9b}
+[data-appearance=dark] :is(.nbEditor,.nbPeer) [data-tone=blue]{--tone:#8abaff}
+[data-appearance=dark] .otherPage.nbPeer .nbPaper{--np:#252824;--nf:#f4f3ed;--nl:#494e45}
+[data-appearance=dark] :is(.nbEditor,.nbPeer) .nbBox{background:#484123;color:#fff6ca}
+.nbEditor .nbPalette button[data-tone]{border-radius:50%;width:29px;height:29px;min-height:29px;padding:0;background:var(--tone);color:var(--np);border:3px solid var(--np);font-weight:bold;touch-action:manipulation}
+.nbEditor .nbPalette button[aria-pressed=true]{outline:2px solid var(--tone);outline-offset:-1px}
+.nbPaper .nbRun{color:var(--tone)}
+.nbPaper[data-hide~=red] [data-tone=red],.nbPaper[data-hide~=green] [data-tone=green],.nbPaper[data-hide~=blue] [data-tone=blue]{color:transparent;text-shadow:none}
+
+.nbImageBox{background:var(--ui-surface,#f5f2e9);padding:0;max-width:95%}
+.nbImageBox img{display:block;width:100%;height:auto;pointer-events:none}
+:is(.nbTools,.nbPaper) .nbImageResize{
+ position:absolute;bottom:2px;right:2px;touch-action:none;cursor:nwse-resize;
+ display:grid;place-items:center;width:26px;height:26px;min-width:0;min-height:0;padding:0;
+ border-radius:4px;background:var(--ui-surface,#faf8f0)
+}
+.nbImageButton{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+body[data-ui-layout="mobile"] .nbImageButton span{display:none}
+
+.nbTools .nbBindingHelp{
+ min-width:24px;min-height:24px;width:24px;height:24px;padding:0;border-radius:50%;
+}
+
+/* Preserve the edited coordinates without painting a toolbar-shaped band. */
+.nbPrint .nbBox:has(.nbPrintGripSpace){clip-path:inset(var(--nb-print-grip,0px) 0 0)}
+.nbPrint :is(.nbGrip,.nbImageResize){visibility:hidden!important}

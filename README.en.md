@@ -1,6 +1,8 @@
 # AKA Sheet
 
-**v1.35.0** · Read. Write. Hide. Recall. Landscape and portrait icons switch desktop and mobile layouts. Use the notebook toolbar to sort or shuffle. Open the list to switch notebooks, or use ⚙ to change display settings. Japanese, Korean and English vocabulary with CSV import, inline editing and shuffle. Manage language order, readings and examples per notebook. Hiding a language keeps its data.
+**v2.0.0** · Read. Write. Hide. Recall. Landscape and portrait icons switch desktop and mobile layouts. Use the notebook toolbar to sort or shuffle. Open the list to switch notebooks, or use ⚙ to change display settings. Japanese, Korean and English vocabulary with CSV import, inline editing and shuffle. Manage language order, readings and examples per notebook. Hiding a language keeps its data.
+
+Notebooks combine text, handwriting, and images and can be saved as .akanote files or exported to PDF.
 
 [한국어](README.md) · English · [日本語](README.ja.md)
 

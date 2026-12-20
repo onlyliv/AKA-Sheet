@@ -203,33 +203,42 @@
   c.onpointercancel=c.onlostpointercapture=e=>finishPointer(e,true);
   // Only physical barrel transitions. Never cancel a single press or count tip taps.
 
+  function penTarget(){
+   if(closing||stroke||markerBusy||document.querySelector('dialog[open]'))return null;
+   return root.ReaderTabs?.notebook||(active?mode:null)
+  }
   function bodyDoubleTap(){
    lastBarrel=null;
-   if(active&&!stroke&&!closing&&!markerBusy&&!document.querySelector('dialog[open]'))E('drawingEraser').click();
+   const target=penTarget();
+   if(target?.penEraser)target.penEraser();
+   else if(target)E('drawingEraser').click()
   }
   let signals=0;
   function barrel(e){
    if(e.pointerType!=='pen')return;
-   // A hovering stylus can report only the buttons bitmask, with button=-1.
-   // Count a rising edge once. Tip contact, eraser and mouse events never count.
-   const pressed=(e.buttons&2)!==0;
-   const rising=pressed&&!heldBarrel;
-   heldBarrel=pressed;
-   if((e.buttons&1)||e.button===0&&e.type==='pointerdown'){
-    lastBarrel=null;return
+   if(e.type==='pointercancel'||e.type==='pointerup'){
+    heldBarrel=false;return
    }
-   if(!rising||e.type==='pointerup'||e.buttons!==2)return;
+   if((e.buttons&1)||e.button===0&&e.type==='pointerdown'){
+    lastBarrel=null;heldBarrel=false;return
+   }
+   // Some Android devices send a discrete secondary-button down without a hover transition.
+   const explicit=e.type==='pointerdown'&&e.button===2;
+   const pressed=explicit||(e.buttons&2)!==0;
+   const rising=pressed&&(explicit||!heldBarrel);
+   heldBarrel=pressed;
+   if(!rising)return;
    const counter=E('penBarrelCount');
    if(counter)counter.textContent=String(++signals);
-   if(!active||stroke||closing||markerBusy||document.querySelector('dialog[open]')){
-    lastBarrel=null;return
+   const target=penTarget(),now=performance.now();
+   if(!target){lastBarrel=null;return}
+   if(lastBarrel?.target===target&&now-lastBarrel.time<=650){
+    if(now-lastBarrel.time>=50)bodyDoubleTap();
+    return
    }
-   const now=performance.now();
-   if(lastBarrel&&lastBarrel.mode===mode&&now-lastBarrel.time<=500)bodyDoubleTap();
-   else lastBarrel={mode,time:now};
+   lastBarrel={target,time:now};
   }
-  for(const name of ['pointerdown','pointermove','pointerup'])document.addEventListener(name,barrel,true);
-  document.addEventListener('pointercancel',e=>{if(e.pointerType==='pen')clearPress()},true);
+  for(const name of ['pointerdown','pointermove','pointerup','pointercancel'])document.addEventListener(name,barrel,true);
   root.addEventListener?.('blur',clearPress);
   root.addEventListener?.('aka:pen-body-double-tap',bodyDoubleTap);
   document.addEventListener('pointerdown',startFromPen,true);
