@@ -83,6 +83,7 @@ globalThis.NoteFiles=(()=>{
    let i=0;
    for(const s of p.ink){
     check(Number.isInteger(s.n)&&s.n>0&&i+s.n*3<=a.length&&s.w>0&&s.w<=40&&/^#[a-f0-9]{6}$/i.test(s.color)&&Number.isFinite(s.y));
+    if(s.subpixels!==undefined)check(typeof s.subpixels==='string'&&s.subpixels.length===s.n&&/^[A-Za-z0-9+/]+$/.test(s.subpixels));
     s.points=[];for(let j=0;j<s.n;j++)s.points.push([a[i++],a[i++],a[i++]])
    }
    check(i===a.length);pages.push(p)

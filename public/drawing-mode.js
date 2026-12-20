@@ -123,7 +123,7 @@
  }
  function failed(error){lastError=T('필기를 저장하지 못했습니다. 완료를 눌러 다시 시도하세요.')+' '+(root.I18n?.error(error.message)||error.message);status();toast(lastError)}
  async function flush(){if(stroke)return false;try{if(markerBusy)await markerTask;if(pendingMarks.length)await saveMarkers();if(pendingMarks.length)return false;for(const e of entries.values())if(dirty(e))await persist(e);await queue;lastError='';status();return true}catch(e){failed(e);return false}}
- function render(){frame=0;if(!active||stroke)return;const c=E('drawingCanvas'),v=E('viewport').getBoundingClientRect(),ratio=Math.min(root.devicePixelRatio||1,2,2000/Math.max(1,v.width),2000/Math.max(1,v.height));Object.assign(c.style,{left:v.left+'px',top:v.top+'px',width:v.width+'px',height:v.height+'px'});c.width=Math.max(1,Math.round(v.width*ratio));c.height=Math.max(1,Math.round(v.height*ratio));let mismatch=false;
+ function render(){frame=0;if(!active||stroke)return;const c=E('drawingCanvas'),v=E('viewport').getBoundingClientRect(),ratio=PageInk.screenPixelRatio(v.width,v.height);Object.assign(c.style,{left:v.left+'px',top:v.top+'px',width:v.width+'px',height:v.height+'px'});c.width=Math.max(1,Math.round(v.width*ratio));c.height=Math.max(1,Math.round(v.height*ratio));let mismatch=false;
   for(const s of views()){if(!HighlightStore.clip(s.view.box,v))continue;const existing=root.Notes.records().filter(n=>n.layout==='page'&&n.anchors[0].page===s.page);if(existing.some(n=>!PageInk.compatible(n,s)))mismatch=true;const e=entryFor(s);PageInk.paint(c,e.note.strokes,s.box,{left:v.left,top:v.top,right:v.right,bottom:v.bottom},Notes.hiddenColor,false)}
   E('drawingLayoutNotice').hidden=!mismatch;status();
  }

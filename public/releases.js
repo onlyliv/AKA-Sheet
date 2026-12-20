@@ -1,5 +1,6 @@
 /* Release history is backfilled from the development conversation before 0.9.0. */
-const APP_RELEASE={version:'2.1.1',history:[
+const APP_RELEASE={version:'2.1.2',history:[
+ {version:'2.1.2',date:'2026-12-20',kind:'Fix',changes:['책과 메모장의 화면 배율 계산 통일, 메모장 필기 좌표 정밀도 향상, 텍스트 상자 조작 버튼 외부 배치']},
  {version:'2.1.1',date:'2026-12-20',kind:'Fix',changes:['메모장 고해상도 필기와 필압 보간, 텍스트 상자 바깥 크기 조절·삭제, 펜 측면 버튼 입력 처리 보완']},
  {version:'2.1.0',date:'2026-12-20',kind:'Feature',changes:['메모장 상자 영역 지정, 이미지 배치 미리보기, 상자 배경색 및 페이지 최상단 배치','PC 첫 화면 라이트·다크 모드 전환']},
  {version:'2.0.0',date:'2026-12-20',kind:'Release',changes:['메모장과 이미지 첨부·선택 영역 이미지 내보내기','PDF 인쇄 편집 컨트롤 제외, 펜 측면 버튼 입력 개선, PC·모바일 메뉴 설정 구분']},

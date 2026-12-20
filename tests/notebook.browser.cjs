@@ -83,12 +83,18 @@ assert.equal((await nb()).pages[0].boxes[0].background,'#d4edfa')
 const textBounds=await p.locator('.nbTextBox').boundingBox();
 const resizeHandle=await p.locator('.nbTextResize').boundingBox();
 const deleteHandle=await p.locator('.nbTextDelete').boundingBox();
-assert(resizeHandle.x>=textBounds.x+textBounds.width-1);
+assert(resizeHandle.y>=textBounds.y+textBounds.height-1);
+for(const selector of ['.nbTextMove','.nbTextActions input[type=color]']){
+ const control=await p.locator(selector).boundingBox();
+ assert(control.x>=textBounds.x+textBounds.width-1);
+}
 assert(deleteHandle.x>=textBounds.x+textBounds.width-1);
 await p.mouse.move(resizeHandle.x+8,resizeHandle.y+8);
 await p.mouse.down();await p.mouse.move(resizeHandle.x+35,resizeHandle.y+35,{steps:4});await p.mouse.up();
 const resized=(await nb()).pages[0].boxes[0];
 assert(resized.width>200&&resized.height>36&&resized.y===0)
+await p.locator('.nbTextMove').press('ArrowRight');
+assert.equal((await nb()).pages[0].boxes[0].x,5)
 await click('.nbPalette [data-tone=green]')
 await p.locator('.nbBox [contenteditable]').press('ControlOrMeta+a')
 await p.keyboard.type('GREEN')
@@ -135,7 +141,9 @@ assert(attachment?.image.startsWith('data:image/'));assert.equal(attachment.y,0)
 await p.evaluate(()=>ReaderTabs.notebook.step(1))
 const d=await nb();console.log(d.pages.map(x=>[x.blocks.map(b=>b.text),x.ink.length,x.boxes.length]))
 assert.equal(d.pages[0].ink.length,2)
-assert(await p.evaluate(async()=>{const d=ReaderTabs.notebook.doc,f=await NoteFiles.pack(d),x=await NoteFiles.unpack(f);return JSON.stringify(d.pages[0].ink[0].points)===JSON.stringify(x.pages[0].ink[0].points)&&x.pages[0].boxes[0].text==='GREEN'&&x.pages[0].boxes[0].colors==='22222'&&x.pages[0].ink[1].tone==='blue'}))
+assert.equal(d.pages[0].ink[0].subpixels.length,d.pages[0].ink[0].points.length)
+assert(/[^A]/.test(d.pages[0].ink[0].subpixels))
+assert(await p.evaluate(async()=>{const d=ReaderTabs.notebook.doc,f=await NoteFiles.pack(d),x=await NoteFiles.unpack(f);return JSON.stringify(d.pages[0].ink[0].points)===JSON.stringify(x.pages[0].ink[0].points)&&x.pages[0].boxes[0].text==='GREEN'&&x.pages[0].boxes[0].colors==='22222'&&x.pages[0].ink[1].tone==='blue'&&x.pages[0].ink[0].subpixels===d.pages[0].ink[0].subpixels}))
 assert(await p.evaluate(async()=>{
  const d=NoteFiles.create('safe','grid','A4',false),a=await NoteFiles.write(d,null,new Set())
  const b=await NoteFiles.write({...d,title:'new'},a,new Set())
@@ -268,7 +276,7 @@ await click('.nbBar button:has-text("⋯")')
 await click('.nbDialog button:has-text("인쇄 / PDF")')
 await p.emulateMedia({media:'print'})
 assert.deepEqual(await boxPositions('.nbPrint .nbPaper:first-child'),beforePrint)
-assert.equal(await p.locator('.nbPrint :is(.nbGrip,.nbImageResize,.nbTextResize,.nbTextDelete)').count(),0)
+assert.equal(await p.locator('.nbPrint :is(.nbGrip,.nbImageResize,.nbTextResize,.nbTextActions)').count(),0)
 assert.equal(await p.locator('.nbPrint .nbBox').first().evaluate(n=>n.style.backgroundColor),'rgb(212, 237, 250)')
 const printable=await p.pdf({printBackground:true,preferCSSPageSize:true});
 assert.equal(printable.subarray(0,5).toString(),'%PDF-');

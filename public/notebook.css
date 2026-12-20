@@ -112,17 +112,20 @@ body[data-ui-layout="mobile"] .nbImageButton span{display:none}
 
 .nbDesk:has(.nbPlacement){overflow-anchor:none}
 
-.nbTextBox{box-sizing:border-box;max-width:100%}
-.nbTextBox:not(.nbOverlayControls) .nbGrip{min-height:32px}
-.nbPaper :is(.nbTextDelete,.nbTextResize){
- position:absolute;left:100%;width:26px;height:26px;min-height:0;padding:0;
- display:grid;place-items:center;z-index:4;background:var(--np);color:var(--nf);
+ .nbTextBox{box-sizing:border-box;max-width:100%}
+.nbLegacyTextSpacer{height:32px}
+.nbPrint .nbTextBox:has(.nbLegacyTextSpacer){clip-path:inset(32px 0 0)}
+.nbTextActions{
+ position:absolute;left:100%;top:0;z-index:4;display:flex;flex-direction:column;gap:2px
 }
-.nbTextDelete{top:0}
-.nbTextResize{bottom:0;cursor:nwse-resize;touch-action:none}
-.nbPaper .nbControlsLeft :is(.nbTextDelete,.nbTextResize){left:auto;right:100%}
-
-.nbPaper .nbControlsBelow :is(.nbTextDelete,.nbTextResize){top:100%;bottom:auto}
-.nbPaper .nbControlsBelow .nbTextDelete{left:0}
-.nbPaper .nbControlsBelow .nbTextResize{left:26px}
-.nbPaper .nbControlsAbove :is(.nbTextDelete,.nbTextResize){top:auto;bottom:100%}
+.nbPaper :is(.nbTextActions button,.nbTextActions input,.nbTextResize){
+ width:26px;height:26px;min-height:0;padding:0;display:grid;place-items:center;
+ background:var(--np);color:var(--nf)
+}
+.nbTextMove{cursor:move;touch-action:none}
+.nbPaper .nbTextResize{
+ position:absolute;right:0;top:100%;cursor:nwse-resize;touch-action:none;z-index:4
+}
+.nbControlsLeft .nbTextActions{left:auto;right:100%}
+.nbControlsBelow .nbTextActions{top:100%;left:0;flex-direction:row}
+.nbControlsAbove .nbTextResize,.nbControlsBelow.nbControlsAbove .nbTextActions{top:auto;bottom:100%}

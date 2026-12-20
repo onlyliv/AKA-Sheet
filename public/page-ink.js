@@ -21,5 +21,8 @@
   const colors={black:root.ImageReadability?.inverted?'#ffffff':'#202020',red:'#c93631',green:'#257342',blue:'#245ebc'},w=bounds.right-bounds.left,h=bounds.bottom-bounds.top;
   x.lineCap=x.lineJoin='round';for(const s of strokes){if(hide(s.color))continue;x.strokeStyle=x.fillStyle=colors[s.color];if(s.widths){root.NoteDrawing.variable(x,s,w,h);continue}x.lineWidth=Math.max(.5,s.size*w);x.beginPath();if(s.points.length===1){x.arc(s.points[0][0]*w,s.points[0][1]*h,x.lineWidth/2,0,Math.PI*2);x.fill()}else{for(const [i,p]of s.points.entries())x[i?'lineTo':'moveTo'](p[0]*w,p[1]*h);x.stroke()}}x.restore();
  }
- root.PageInk={surface,validSize,compatible,placement,focus,create,point,paint};
+ function screenPixelRatio(width,height){
+  return Math.min(root.devicePixelRatio||1,2,2000/Math.max(1,width),2000/Math.max(1,height))
+ }
+ root.PageInk={screenPixelRatio,surface,validSize,compatible,placement,focus,create,point,paint};
 })(globalThis);

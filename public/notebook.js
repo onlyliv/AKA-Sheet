@@ -309,7 +309,7 @@ globalThis.Notebooks=(()=>{
   }
   const width=el(tools,'input');width.type='range';width.min=1;width.max=20;width.value=3;width.ariaLabel=T('굵기|Width|太さ');
   const bind=select(tools,['문단 따라가기|Follow paragraph|段落に追従','종이에 고정|Fix to paper|用紙に固定'],0,i=>{
-   checkpoint();for(const s of pg.ink){const y=origin(s);s.anchor=i?null:near(y+s.points[0][1]-32768);s.y=i?y:y-blockY(s.anchor)}
+   checkpoint();for(const s of pg.ink){const y=origin(s);s.anchor=i?null:near(y+inkSample(s,0)[1]-32768);s.y=i?y:y-blockY(s.anchor)}
    pg.fixed=!!i;draw();change()
   });
   const bindingHelp=button(tools,'?',()=>{},'help-button nbBindingHelp');
@@ -501,6 +501,13 @@ globalThis.Notebooks=(()=>{
    const rgb=s.color.slice(1).match(/../g).map(x=>parseInt(x,16));
    return tones.slice(1).find(c=>SheetColors.matches(...rgb,c,60))||'base'
   }
+  // Keep the existing integer stroke format and store one optional fractional sample per point.
+  const inkFractions='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  function inkSample(s,i){
+   const [x,y,pressure]=s.points[i];
+   const bits=s.subpixels?Math.max(0,inkFractions.indexOf(s.subpixels[i])):0;
+   return [x+(bits>>3)/8,y+(bits&7)/8,pressure]
+  }
   let inkScale=1;
   function stroke(ctx,s,color,cover=false){
    if(!s.points.length)return;
@@ -510,7 +517,7 @@ globalThis.Notebooks=(()=>{
    if(s.marker)ctx.globalAlpha=cover?1:.32;
    const radius=p=>s.w*(s.marker||s.erase?1:p[2]/1024)/2;
    const middle=(a,b)=>a.map((v,i)=>(v+b[i])/2);
-   let prev=s.points[0];
+   let prev=inkSample(s,0);
    ctx.beginPath();
    function cap(p){
     const r=radius(p);ctx.moveTo(p[0]+r,p[1]);ctx.arc(p[0],p[1],r,0,2*Math.PI)
@@ -528,7 +535,7 @@ globalThis.Notebooks=(()=>{
    }
    cap(prev);
    for(let i=1;i<s.points.length-1;i++){
-    const point=s.points[i],start=middle(s.points[i-1],point),end=middle(point,s.points[i+1]);
+    const point=inkSample(s,i),start=middle(inkSample(s,i-1),point),end=middle(point,inkSample(s,i+1));
     if(i===1)join(start);
     const steps=Math.max(1,Math.min(8,Math.ceil(Math.hypot(end[0]-start[0],end[1]-start[1])/5)));
     for(let j=1;j<=steps;j++){
@@ -536,7 +543,7 @@ globalThis.Notebooks=(()=>{
      join(start.map((v,k)=>q*q*v+2*q*t*point[k]+t*t*end[k]))
     }
    }
-   if(s.points.length>1)join(s.points.at(-1));
+   if(s.points.length>1)join(inkSample(s,s.points.length-1));
    ctx.fill();ctx.restore()
   }
   function paperFill(ctx,darkMode){
@@ -584,7 +591,11 @@ globalThis.Notebooks=(()=>{
   }
   session.paintSheet=draw;
   function box(b){
-   const node=el(paper,'div','','nbBox'),head=el(node,'div','','nbGrip');head.textContent='⠿';
+   const node=el(paper,'div','','nbBox');
+   const head=b.image?el(node,'div','','nbGrip'):el(node,'div','','nbTextActions');
+   const mover=b.image?head:button(head,'⠿',()=>{},'nbTextMove');
+   if(b.image)head.textContent='⠿';
+   else mover.ariaLabel=T('텍스트 상자 이동|Move text box|テキストボックスを移動');
    if(b.overlayControls)node.classList.add('nbOverlayControls');
    if(b.width)node.style.width=b.width+'px';
    if(b.height)node.style.minHeight=b.height+'px';
@@ -593,20 +604,26 @@ globalThis.Notebooks=(()=>{
    function move(x,y){b.x=Math.max(0,Math.min(paper.offsetWidth-node.offsetWidth,x));b.y=Math.max(0,Math.min(paper.offsetHeight-node.offsetHeight,y));node.style.left=b.x+'px';node.style.top=b.y+'px';positionControls()}
    // Restoring a box must not write layout-dependent values into the document.
    node.style.left=b.x+'px';node.style.top=b.y+'px';let start;
-   head.onpointerdown=e=>{if(e.target!==head||e.button!==0)return;e.stopPropagation();checkpoint();head.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY,b.x,b.y]};
-   head.onpointermove=e=>{if(start&&head.hasPointerCapture(e.pointerId)){move(start[2]+(e.clientX-start[0])/ratio(),start[3]+(e.clientY-start[1])/ratio());change()}};
+   mover.onpointerdown=e=>{if(e.target!==mover||e.button!==0)return;e.preventDefault();e.stopPropagation();checkpoint();mover.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY,b.x,b.y]};
+   mover.onpointermove=e=>{if(start&&mover.hasPointerCapture(e.pointerId)){move(start[2]+(e.clientX-start[0])/ratio(),start[3]+(e.clientY-start[1])/ratio());change()}};
    function positionControls(){
     if(b.image)return;
     const nearRight=b.x+node.offsetWidth+28>paper.offsetWidth;
     const below=nearRight&&b.x<28;
     node.classList.toggle('nbControlsLeft',nearRight&&!below);
     node.classList.toggle('nbControlsBelow',below);
-    node.classList.toggle('nbControlsAbove',below&&b.y+node.offsetHeight+28>paper.offsetHeight&&b.y>=28)
+    node.classList.toggle('nbControlsAbove',b.y+node.offsetHeight+28>paper.offsetHeight&&b.y>=28)
    }
+   if(!b.image&&!b.overlayControls)el(node,'div','','nbLegacyTextSpacer');
    const text=el(node,'div',b.text);
    if(!b.image){
     node.classList.add('nbTextBox');
-    const removeButton=button(node,'×',remove,'nbTextDelete');
+    mover.onkeydown=e=>{
+     const delta={ArrowLeft:[-5,0],ArrowRight:[5,0],ArrowUp:[0,-5],ArrowDown:[0,5]}[e.key];
+     if(!delta)return;
+     e.preventDefault();checkpoint();move(b.x+delta[0],b.y+delta[1]);change()
+    };
+    const removeButton=button(head,'×',remove,'nbTextDelete');
     removeButton.ariaLabel=T('텍스트 상자 삭제|Delete text box|テキストボックスを削除');
     const resizeButton=button(node,'↘',()=>{},'nbTextResize');
     resizeButton.ariaLabel=T('텍스트 상자 크기 조절|Resize text box|テキストボックスのサイズ変更');
@@ -620,12 +637,12 @@ globalThis.Notebooks=(()=>{
     resizeButton.onpointerdown=e=>{
      if(e.button!==0)return;
      e.preventDefault();e.stopPropagation();checkpoint();
-     resizing=[e.clientX,e.clientY,node.offsetWidth,node.offsetHeight,node.classList.contains('nbControlsLeft')?-1:1];
+     resizing=[e.clientX,e.clientY,node.offsetWidth,node.offsetHeight,node.classList.contains('nbControlsAbove')?-1:1];
      resizeButton.setPointerCapture(e.pointerId)
     };
     resizeButton.onpointermove=e=>{
      if(!resizing||!resizeButton.hasPointerCapture(e.pointerId))return;
-     resizeText(resizing[2]+resizing[4]*(e.clientX-resizing[0])/ratio(),resizing[3]+(e.clientY-resizing[1])/ratio())
+     resizeText(resizing[2]+(e.clientX-resizing[0])/ratio(),resizing[3]+resizing[4]*(e.clientY-resizing[1])/ratio())
     };
     resizeButton.onkeydown=e=>{
      const delta={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];
@@ -696,7 +713,7 @@ globalThis.Notebooks=(()=>{
   function resizeInk(){
    const w=paper.offsetWidth,h=paper.offsetHeight;
    if(!w||!h)return;
-   const desired=exporting?2:Math.max(1,ratio()*devicePixelRatio);
+   const desired=exporting?2:Math.max(1,ratio()*PageInk.screenPixelRatio(desk.clientWidth,desk.clientHeight));
    inkScale=Math.min(desired,3,Math.sqrt(8_000_000/(w*h)),4096/Math.max(w,h));
    const width=Math.max(1,Math.round(w*inkScale)),height=Math.max(1,Math.round(h*inkScale));
    if(layer.width!==width)layer.width=width;
@@ -704,14 +721,17 @@ globalThis.Notebooks=(()=>{
    draw()
   }
   function point(e){
-   const r=paper.getBoundingClientRect(),x=Math.round((e.clientX-r.left)/ratio()),y=Math.round((e.clientY-r.top)/ratio());
-   const last=line.points.at(-1);
+   const r=paper.getBoundingClientRect(),zoom=r.width/paper.offsetWidth||1;
+   const x=Math.max(0,Math.round((e.clientX-r.left)/zoom*8));
+   const y=Math.max(0,Math.min(65535*8,Math.round(((e.clientY-r.top)/zoom-origin(line)+32768)*8)));
+   const last=line.points.length?inkSample(line,line.points.length-1):null;
    const pressure=e.pointerType==='pen'&&lineGain&&e.pressure>0
     ?Math.max(0,Math.min(1,.5+(e.pressure-.5)*lineGain)):null;
    const measured=pressure===null?(last?.[2]??1024):Math.round(512+1024*pressure);
    const level=last?Math.round(last[2]*.45+measured*.55):measured;
-   const v=[Math.max(0,x),Math.max(0,Math.min(65535,y-origin(line)+32768)),level];
-   if(!last||Math.abs(v[0]-last[0])+Math.abs(v[1]-last[1])>=1)line.points.push(v)
+   if(last&&Math.hypot(x/8-last[0],y/8-last[1])<.35)return;
+   line.points.push([x>>3,y>>3,level]);
+   line.subpixels+=inkFractions[(x&7)*8+(y&7)]
 
   }
   let lineGain=0;
@@ -723,7 +743,7 @@ globalThis.Notebooks=(()=>{
     const [a,b]=[...pointers.values()];gesture=[(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2,desk.scrollLeft,desk.scrollTop,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1,scale];return
    }
    checkpoint();const y=(e.clientY-paper.getBoundingClientRect().top)/ratio(),anchor=pg.fixed?null:near(y);
-   line={anchor,y:0,tone:tones[current[tool]||0],color:light[current[tool]||0],w:tool===2?24:tool===3?22:+width.value,erase:tool===3,marker:tool===2,points:[]};
+   line={anchor,y:0,tone:tones[current[tool]||0],color:light[current[tool]||0],w:tool===2?24:tool===3?22:+width.value,erase:tool===3,marker:tool===2,points:[],subpixels:''};
    lineGain=NoteDrawing.pressureGain(e);pg.ink.push(line);point(e);draw();change()
   };
   paper.onpointermove=e=>{
@@ -731,7 +751,7 @@ globalThis.Notebooks=(()=>{
    if(gesture&&pointers.size===2){
     const [a,b]=[...pointers.values()];scale=Math.min(4,Math.max(.5,gesture[5]*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/gesture[4]));fit();
     desk.scrollTo(gesture[2]+gesture[0]-(a.clientX+b.clientX)/2,gesture[3]+gesture[1]-(a.clientY+b.clientY)/2)
-   }else if(line){for(const v of e.getCoalescedEvents?.()||[])point(v);point(e);if(!inkFrame)inkFrame=requestAnimationFrame(draw);change()}
+   }else if(line){const samples=e.getCoalescedEvents?.();for(const sample of samples?.length?samples:[e])point(sample);if(!inkFrame)inkFrame=requestAnimationFrame(draw);change()}
   };
   paper.onpointerup=e=>{if(line&&pointers.has(e.pointerId)){point(e);draw();change()}};
   paper.onlostpointercapture=e=>{pointers.delete(e.pointerId);line=null;if(!pointers.size)gesture=null};
@@ -750,7 +770,7 @@ globalThis.Notebooks=(()=>{
      control.parentElement.style.setProperty('--nb-print-grip',spacer.style.height);
      control.replaceWith(spacer)
     });
-    clone.querySelectorAll('.nbImageResize,.nbTextDelete,.nbTextResize').forEach(control=>control.remove());
+    clone.querySelectorAll('.nbImageResize,.nbTextActions,.nbTextResize').forEach(control=>control.remove());
     result.push(clone)
    }}finally{exporting=false;doc.index=old;render()}return result
   }
