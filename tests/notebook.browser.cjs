@@ -5,7 +5,7 @@ let b
 try{
 b=await chromium.launch({executablePath:process.env.CHROME_PATH})
 for(const width of [1250,393]){
-const p=await b.newPage({viewport:{width,height:850},acceptDownloads:true,locale:'ko-KR',serviceWorkers:'block'})
+const p=await b.newPage({viewport:{width,height:850},deviceScaleFactor:2,acceptDownloads:true,locale:'ko-KR',serviceWorkers:'block'})
 p.setDefaultTimeout(3500)
 p.on('pageerror',e=>{throw e})
 p.on('dialog',d=>{console.log(d.message().slice(0,100));d.accept()})
@@ -60,6 +60,7 @@ await click('.nbTools button:has-text("본문")')
 const inkY=()=>p.evaluate(()=>{const c=document.querySelector('.nbInk');return Math.floor(c.getContext('2d').getImageData(0,0,c.width,c.height).data.findIndex(x=>x)/(c.width*4))})
 const y0=await inkY()
 assert(y0>0)
+assert(await p.locator('.nbInk').evaluate(c=>c.width>=Math.floor(c.getBoundingClientRect().width*devicePixelRatio)&&c.height>=Math.floor(c.getBoundingClientRect().height*devicePixelRatio)));
 await p.evaluate(()=>{sheetColors=['red'];hidden=true;sheetMode='all';paint()})
 assert.equal(await inkY(),-1)
 assert.equal(await p.locator('.nbRun').first().evaluate(n=>getComputedStyle(n).color),'rgba(0, 0, 0, 0)')
@@ -79,6 +80,15 @@ assert.equal((await nb()).pages[0].boxes[0].y,0)
 await p.fill('.nbBox [contenteditable]','BOX')
 await p.locator('.nbBox input[type=color]').fill('#d4edfa')
 assert.equal((await nb()).pages[0].boxes[0].background,'#d4edfa')
+const textBounds=await p.locator('.nbTextBox').boundingBox();
+const resizeHandle=await p.locator('.nbTextResize').boundingBox();
+const deleteHandle=await p.locator('.nbTextDelete').boundingBox();
+assert(resizeHandle.x>=textBounds.x+textBounds.width-1);
+assert(deleteHandle.x>=textBounds.x+textBounds.width-1);
+await p.mouse.move(resizeHandle.x+8,resizeHandle.y+8);
+await p.mouse.down();await p.mouse.move(resizeHandle.x+35,resizeHandle.y+35,{steps:4});await p.mouse.up();
+const resized=(await nb()).pages[0].boxes[0];
+assert(resized.width>200&&resized.height>36&&resized.y===0)
 await click('.nbPalette [data-tone=green]')
 await p.locator('.nbBox [contenteditable]').press('ControlOrMeta+a')
 await p.keyboard.type('GREEN')
@@ -230,10 +240,10 @@ assert.equal(await p.locator('#defaultMenuWidth').isVisible(),width>500);
 assert.equal(await p.locator('#defaultMenuHeight').isVisible(),false);
 await p.evaluate(()=>document.getElementById('settingsDialog').close());
 await click('.nbTools button:has-text("펜"):not(:has-text("형광펜"))');
-const press=async (pointerType,button,buttons)=>{
- await p.evaluate(({pointerType,button,buttons})=>{
-  for(const type of ['pointerdown','pointerup'])document.dispatchEvent(new PointerEvent(type,{pointerType,button,buttons:type==='pointerdown'?buttons:0,bubbles:true}));
- },{pointerType,button,buttons});
+const press=async (pointerType,button,buttons,down='pointerdown')=>{
+ await p.evaluate(({pointerType,button,buttons,down})=>{
+  for(const type of [down,'pointerup'])document.dispatchEvent(new PointerEvent(type,{pointerType,button,buttons:type===down?buttons:0,bubbles:true}));
+ },{pointerType,button,buttons,down});
  await p.waitForTimeout(85)
 };
 const erase=p.locator('.nbTools button:has-text("지우개")').first();
@@ -243,7 +253,7 @@ await press('pen',2,0);
 assert.equal(await erase.getAttribute('aria-pressed'),'false');
 await press('pen',2,0);
 assert.equal(await erase.getAttribute('aria-pressed'),'true');
-await press('pen',2,2);await press('pen',2,2);
+await press('pen',2,0,'pointermove');await press('pen',2,0,'pointermove');
 assert.equal(await erase.getAttribute('aria-pressed'),'false');
 const boxPositions=selector=>p.locator(selector).evaluate(paper=>
  [...paper.querySelectorAll('.nbBox')].map(box=>{
@@ -258,7 +268,7 @@ await click('.nbBar button:has-text("⋯")')
 await click('.nbDialog button:has-text("인쇄 / PDF")')
 await p.emulateMedia({media:'print'})
 assert.deepEqual(await boxPositions('.nbPrint .nbPaper:first-child'),beforePrint)
-assert.equal(await p.locator('.nbPrint :is(.nbGrip,.nbImageResize)').count(),0)
+assert.equal(await p.locator('.nbPrint :is(.nbGrip,.nbImageResize,.nbTextResize,.nbTextDelete)').count(),0)
 assert.equal(await p.locator('.nbPrint .nbBox').first().evaluate(n=>n.style.backgroundColor),'rgb(212, 237, 250)')
 const printable=await p.pdf({printBackground:true,preferCSSPageSize:true});
 assert.equal(printable.subarray(0,5).toString(),'%PDF-');

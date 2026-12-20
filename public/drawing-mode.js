@@ -223,9 +223,9 @@
     lastBarrel=null;heldBarrel=false;return
    }
    // Some Android devices send a discrete secondary-button down without a hover transition.
-   const explicit=e.type==='pointerdown'&&e.button===2;
+   const explicit=e.button===2&&(e.type==='pointerdown'||e.type==='pointermove');
    const pressed=explicit||(e.buttons&2)!==0;
-   const rising=pressed&&(explicit||!heldBarrel);
+   const rising=pressed&&!heldBarrel;
    heldBarrel=pressed;
    if(!rising)return;
    const counter=E('penBarrelCount');

@@ -111,3 +111,18 @@ body[data-ui-layout="mobile"] .nbImageButton span{display:none}
 .nbPaper .nbGrip input[type=color]{width:24px;height:24px;min-height:0;padding:1px}
 
 .nbDesk:has(.nbPlacement){overflow-anchor:none}
+
+.nbTextBox{box-sizing:border-box;max-width:100%}
+.nbTextBox:not(.nbOverlayControls) .nbGrip{min-height:32px}
+.nbPaper :is(.nbTextDelete,.nbTextResize){
+ position:absolute;left:100%;width:26px;height:26px;min-height:0;padding:0;
+ display:grid;place-items:center;z-index:4;background:var(--np);color:var(--nf);
+}
+.nbTextDelete{top:0}
+.nbTextResize{bottom:0;cursor:nwse-resize;touch-action:none}
+.nbPaper .nbControlsLeft :is(.nbTextDelete,.nbTextResize){left:auto;right:100%}
+
+.nbPaper .nbControlsBelow :is(.nbTextDelete,.nbTextResize){top:100%;bottom:auto}
+.nbPaper .nbControlsBelow .nbTextDelete{left:0}
+.nbPaper .nbControlsBelow .nbTextResize{left:26px}
+.nbPaper .nbControlsAbove :is(.nbTextDelete,.nbTextResize){top:auto;bottom:100%}

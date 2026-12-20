@@ -142,7 +142,7 @@ globalThis.Notebooks=(()=>{
   let writing=false;
   let observer,timer,sequence=Promise.resolve(),dirty=new Set(),pending=false,error=false,tool=0,scale=1,handle,unconfirmed=false;
   let pg,layer,undo=[],redo=[],pointers=new Map(),gesture=null,line=null;
-  const session={doc,root,save,flush,change,refresh,step,canClose,render,dispose(){observer.disconnect();cancelAnimationFrame(repaintFrame)},reflow(){
+  const session={doc,root,save,flush,change,refresh,step,canClose,render,dispose(){observer.disconnect();cancelAnimationFrame(repaintFrame);cancelAnimationFrame(inkFrame)},reflow(){
    if(!layer)render();
    fit();resizeInk();
    cancelAnimationFrame(repaintFrame);
@@ -482,7 +482,7 @@ globalThis.Notebooks=(()=>{
   function history(from,to){if(!from.length)return;to.push(pg);doc.pages[doc.index]=from.pop();render();change()}
   function ratio(){return paper.getBoundingClientRect().width/paper.offsetWidth||1}
   function fit(){if(desk.clientWidth)paper.style.zoom=Math.max(.18,scale*(desk.clientWidth-20)/paper.offsetWidth)}
-  let repaintFrame=0;
+  let repaintFrame=0,inkFrame=0;
   observer=new ResizeObserver(()=>{
    if(!root.isConnected||!layer)return;
    fit();resizeInk()
@@ -501,16 +501,43 @@ globalThis.Notebooks=(()=>{
    const rgb=s.color.slice(1).match(/../g).map(x=>parseInt(x,16));
    return tones.slice(1).find(c=>SheetColors.matches(...rgb,c,60))||'base'
   }
+  let inkScale=1;
   function stroke(ctx,s,color,cover=false){
-   ctx.save();ctx.translate(0,origin(s)-32768);ctx.strokeStyle=color;ctx.lineJoin=ctx.lineCap='round';
+   if(!s.points.length)return;
+   ctx.save();ctx.scale(inkScale,inkScale);ctx.translate(0,origin(s)-32768);
+   ctx.fillStyle=color;
    if(s.erase)ctx.globalCompositeOperation='destination-out';
-   if(s.marker){ctx.globalAlpha=cover?1:.32;ctx.lineWidth=s.w;ctx.beginPath()}
+   if(s.marker)ctx.globalAlpha=cover?1:.32;
+   const radius=p=>s.w*(s.marker||s.erase?1:p[2]/1024)/2;
+   const middle=(a,b)=>a.map((v,i)=>(v+b[i])/2);
    let prev=s.points[0];
-   for(const pt of s.points){
-    if(!s.marker){ctx.beginPath();ctx.lineWidth=s.w*(pt[2]/1024);ctx.moveTo(prev[0],prev[1])}
-    ctx.lineTo(pt[0]+.05,pt[1]+.05);if(!s.marker)ctx.stroke();prev=pt
+   ctx.beginPath();
+   function cap(p){
+    const r=radius(p);ctx.moveTo(p[0]+r,p[1]);ctx.arc(p[0],p[1],r,0,2*Math.PI)
    }
-   if(s.marker)ctx.stroke();ctx.restore()
+   function join(next){
+    const dx=next[0]-prev[0],dy=next[1]-prev[1],length=Math.hypot(dx,dy);
+    if(length){
+     const u=-dy/length,v=dx/length,a=radius(prev),b=radius(next);
+     ctx.moveTo(prev[0]+u*a,prev[1]+v*a);
+     ctx.lineTo(prev[0]-u*a,prev[1]-v*a);
+     ctx.lineTo(next[0]-u*b,next[1]-v*b);
+     ctx.lineTo(next[0]+u*b,next[1]+v*b);ctx.closePath()
+    }
+    cap(next);prev=next
+   }
+   cap(prev);
+   for(let i=1;i<s.points.length-1;i++){
+    const point=s.points[i],start=middle(s.points[i-1],point),end=middle(point,s.points[i+1]);
+    if(i===1)join(start);
+    const steps=Math.max(1,Math.min(8,Math.ceil(Math.hypot(end[0]-start[0],end[1]-start[1])/5)));
+    for(let j=1;j<=steps;j++){
+     const t=j/steps,q=1-t;
+     join(start.map((v,k)=>q*q*v+2*q*t*point[k]+t*t*end[k]))
+    }
+   }
+   if(s.points.length>1)join(s.points.at(-1));
+   ctx.fill();ctx.restore()
   }
   function paperFill(ctx,darkMode){
    const tile=document.createElement('canvas');tile.width=tile.height=36;
@@ -521,11 +548,13 @@ globalThis.Notebooks=(()=>{
     if(pg.pattern==='grid'){g.fillRect(v,0,1,36);g.fillRect(0,v,36,1)}
     if(pg.pattern==='dots')for(const u of [9,27]){g.beginPath();g.arc(u,v+9,1.5,0,Math.PI*2);g.fill()}
    }
-   return ctx.createPattern(tile,'repeat')
+   const pattern=ctx.createPattern(tile,'repeat');
+   pattern.setTransform(new DOMMatrix().scale(inkScale));return pattern
   }
-  let exporting=false;
+  let exporting=false,coverCanvas;
   function draw(){
    if(!layer)return;
+   if(inkFrame){cancelAnimationFrame(inkFrame);inkFrame=0}
    const ctx=layer.getContext('2d'),night=!exporting&&document.documentElement.dataset.appearance==='dark';
    const all=!exporting&&hidden&&sheetMode==='all',mask=!exporting&&hidden&&sheetColors.length;
    paper.dataset.hide=all?sheetColors.join(' '):'';
@@ -534,7 +563,13 @@ globalThis.Notebooks=(()=>{
    for(const s of pg.ink){
     const tone=legacy(s),selected=mask&&(sheetColors.includes(tone)||(s.marker&&tone==='base'));
     if(selected&&s.marker){
-     if(!cover){const c=document.createElement('canvas');c.width=layer.width;c.height=layer.height;cover=c.getContext('2d')}
+     if(!cover){
+      coverCanvas??=document.createElement('canvas');
+      if(coverCanvas.width!==layer.width)coverCanvas.width=layer.width;
+      if(coverCanvas.height!==layer.height)coverCanvas.height=layer.height;
+      cover=coverCanvas.getContext('2d');cover.globalCompositeOperation='source-over';
+      cover.clearRect(0,0,layer.width,layer.height)
+     }
      stroke(cover,s,'black',true);continue
     }
     if(s.erase&&cover)stroke(cover,s,'black');
@@ -553,14 +588,51 @@ globalThis.Notebooks=(()=>{
    if(b.overlayControls)node.classList.add('nbOverlayControls');
    if(b.width)node.style.width=b.width+'px';
    if(b.height)node.style.minHeight=b.height+'px';
-   button(head,'×',()=>{checkpoint();pg.boxes.splice(pg.boxes.indexOf(b),1);fields.delete(text);node.remove();change()});
-   function move(x,y){b.x=Math.max(0,Math.min(paper.offsetWidth-node.offsetWidth,x));b.y=Math.max(0,Math.min(paper.offsetHeight-node.offsetHeight,y));node.style.left=b.x+'px';node.style.top=b.y+'px'}
+   const remove=()=>{checkpoint();pg.boxes.splice(pg.boxes.indexOf(b),1);fields.delete(text);node.remove();change()};
+   if(b.image)button(head,'×',remove);
+   function move(x,y){b.x=Math.max(0,Math.min(paper.offsetWidth-node.offsetWidth,x));b.y=Math.max(0,Math.min(paper.offsetHeight-node.offsetHeight,y));node.style.left=b.x+'px';node.style.top=b.y+'px';positionControls()}
    // Restoring a box must not write layout-dependent values into the document.
    node.style.left=b.x+'px';node.style.top=b.y+'px';let start;
    head.onpointerdown=e=>{if(e.target!==head||e.button!==0)return;e.stopPropagation();checkpoint();head.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY,b.x,b.y]};
    head.onpointermove=e=>{if(start&&head.hasPointerCapture(e.pointerId)){move(start[2]+(e.clientX-start[0])/ratio(),start[3]+(e.clientY-start[1])/ratio());change()}};
+   function positionControls(){
+    if(b.image)return;
+    const nearRight=b.x+node.offsetWidth+28>paper.offsetWidth;
+    const below=nearRight&&b.x<28;
+    node.classList.toggle('nbControlsLeft',nearRight&&!below);
+    node.classList.toggle('nbControlsBelow',below);
+    node.classList.toggle('nbControlsAbove',below&&b.y+node.offsetHeight+28>paper.offsetHeight&&b.y>=28)
+   }
    const text=el(node,'div',b.text);
    if(!b.image){
+    node.classList.add('nbTextBox');
+    const removeButton=button(node,'×',remove,'nbTextDelete');
+    removeButton.ariaLabel=T('텍스트 상자 삭제|Delete text box|テキストボックスを削除');
+    const resizeButton=button(node,'↘',()=>{},'nbTextResize');
+    resizeButton.ariaLabel=T('텍스트 상자 크기 조절|Resize text box|テキストボックスのサイズ変更');
+    function resizeText(width,height){
+     const horizontal=Math.max(1,paper.offsetWidth-b.x),vertical=Math.max(1,paper.offsetHeight-b.y);
+     b.width=Math.round(Math.max(Math.min(60,horizontal),Math.min(horizontal,width)));
+     b.height=Math.round(Math.max(Math.min(36,vertical),Math.min(vertical,height)));
+     node.style.width=b.width+'px';node.style.minHeight=b.height+'px';positionControls();change()
+    }
+    let resizing;
+    resizeButton.onpointerdown=e=>{
+     if(e.button!==0)return;
+     e.preventDefault();e.stopPropagation();checkpoint();
+     resizing=[e.clientX,e.clientY,node.offsetWidth,node.offsetHeight,node.classList.contains('nbControlsLeft')?-1:1];
+     resizeButton.setPointerCapture(e.pointerId)
+    };
+    resizeButton.onpointermove=e=>{
+     if(!resizing||!resizeButton.hasPointerCapture(e.pointerId))return;
+     resizeText(resizing[2]+resizing[4]*(e.clientX-resizing[0])/ratio(),resizing[3]+(e.clientY-resizing[1])/ratio())
+    };
+    resizeButton.onkeydown=e=>{
+     const delta={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];
+     if(!delta)return;
+     e.preventDefault();checkpoint();resizeText(node.offsetWidth+delta[0],node.offsetHeight+delta[1])
+    };
+    positionControls();
     const picker=el(head,'input');picker.type='color';picker.value=b.background||'#ffeba4';
     picker.title=picker.ariaLabel=T('상자 배경색|Box background color|ボックスの背景色');
     function paintBackground(color){
@@ -624,15 +696,25 @@ globalThis.Notebooks=(()=>{
   function resizeInk(){
    const w=paper.offsetWidth,h=paper.offsetHeight;
    if(!w||!h)return;
-   if(layer.width!==w)layer.width=w;
-   if(layer.height!==h)layer.height=h;
+   const desired=exporting?2:Math.max(1,ratio()*devicePixelRatio);
+   inkScale=Math.min(desired,3,Math.sqrt(8_000_000/(w*h)),4096/Math.max(w,h));
+   const width=Math.max(1,Math.round(w*inkScale)),height=Math.max(1,Math.round(h*inkScale));
+   if(layer.width!==width)layer.width=width;
+   if(layer.height!==height)layer.height=height;
    draw()
   }
   function point(e){
    const r=paper.getBoundingClientRect(),x=Math.round((e.clientX-r.left)/ratio()),y=Math.round((e.clientY-r.top)/ratio());
-   const last=line.points.at(-1);const v=[Math.max(0,x),Math.max(0,Math.min(65535,y-origin(line)+32768)),e.pointerType==='pen'?Math.round(300+1200*e.pressure):1024];
+   const last=line.points.at(-1);
+   const pressure=e.pointerType==='pen'&&lineGain&&e.pressure>0
+    ?Math.max(0,Math.min(1,.5+(e.pressure-.5)*lineGain)):null;
+   const measured=pressure===null?(last?.[2]??1024):Math.round(512+1024*pressure);
+   const level=last?Math.round(last[2]*.45+measured*.55):measured;
+   const v=[Math.max(0,x),Math.max(0,Math.min(65535,y-origin(line)+32768)),level];
    if(!last||Math.abs(v[0]-last[0])+Math.abs(v[1]-last[1])>=1)line.points.push(v)
+
   }
+  let lineGain=0;
   paper.onpointerdown=e=>{
    if(!tool||e.button!==0)return;
    paper.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e);
@@ -642,15 +724,16 @@ globalThis.Notebooks=(()=>{
    }
    checkpoint();const y=(e.clientY-paper.getBoundingClientRect().top)/ratio(),anchor=pg.fixed?null:near(y);
    line={anchor,y:0,tone:tones[current[tool]||0],color:light[current[tool]||0],w:tool===2?24:tool===3?22:+width.value,erase:tool===3,marker:tool===2,points:[]};
-   pg.ink.push(line);point(e);draw();change()
+   lineGain=NoteDrawing.pressureGain(e);pg.ink.push(line);point(e);draw();change()
   };
   paper.onpointermove=e=>{
    if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,e);
    if(gesture&&pointers.size===2){
     const [a,b]=[...pointers.values()];scale=Math.min(4,Math.max(.5,gesture[5]*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/gesture[4]));fit();
     desk.scrollTo(gesture[2]+gesture[0]-(a.clientX+b.clientX)/2,gesture[3]+gesture[1]-(a.clientY+b.clientY)/2)
-   }else if(line){for(const v of e.getCoalescedEvents?.()||[])point(v);point(e);draw();change()}
+   }else if(line){for(const v of e.getCoalescedEvents?.()||[])point(v);point(e);if(!inkFrame)inkFrame=requestAnimationFrame(draw);change()}
   };
+  paper.onpointerup=e=>{if(line&&pointers.has(e.pointerId)){point(e);draw();change()}};
   paper.onlostpointercapture=e=>{pointers.delete(e.pointerId);line=null;if(!pointers.size)gesture=null};
   function allPages(){
    const old=doc.index,result=[];exporting=true;
@@ -667,7 +750,7 @@ globalThis.Notebooks=(()=>{
      control.parentElement.style.setProperty('--nb-print-grip',spacer.style.height);
      control.replaceWith(spacer)
     });
-    clone.querySelectorAll('.nbImageResize').forEach(control=>control.remove());
+    clone.querySelectorAll('.nbImageResize,.nbTextDelete,.nbTextResize').forEach(control=>control.remove());
     result.push(clone)
    }}finally{exporting=false;doc.index=old;render()}return result
   }
