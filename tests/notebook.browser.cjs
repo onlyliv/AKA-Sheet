@@ -308,6 +308,9 @@ for(let i=0;i<2;i++){
  await rawPen('pointermove','pen',2,1)
 }
 assert.equal(await erase.getAttribute('aria-pressed'),'false');
+assert((await p.locator('#penInputReport').textContent()).includes('2/3'));
+await p.evaluate(()=>document.getElementById('penInputReset').click());
+assert.equal(await p.locator('#penBarrelCount').textContent(),'0');
 const boxPositions=selector=>p.locator(selector).evaluate(paper=>
  [...paper.querySelectorAll('.nbBox')].map(box=>{
   const content=box.querySelector('[contenteditable],img');
@@ -348,6 +351,7 @@ if(width===393){
  await bar.evaluate(el=>{el.style.width='1050px'});
  await p.waitForFunction(()=>document.querySelector('.nbEditor>.nbTools:not(.nbFoot)').classList.contains('nbTight')===false);
  assert(await bar.locator('.nbCompactPanel').first().isVisible());
+ assert.equal((await bar.locator('.nbToolIcon').first().boundingBox()).width,44);
  await bar.evaluate(el=>el.style.removeProperty('width'));
  await p.waitForSelector('.nbTools.nbTight')
 }

@@ -260,6 +260,32 @@
    if(lastBarrel?.target===target&&now-lastBarrel.time<=650)bodyDoubleTap();
    else lastBarrel={target,time:now};
   }
+  // Local diagnostics only. Never collect key values, positions or note content.
+  const report=E('penInputReport');
+  if(report&&root.addEventListener){
+   const labels=({en:['Hover','Tip','Pen button codes','Mouse secondary','Reset'],
+    ja:['ホバー','ペン先','ペンボタン値','マウス右','リセット']
+   })[document.documentElement.lang]||['펜 근접','펜촉','펜 버튼 값','마우스 우클릭','초기화'];
+   const codes=new Set();
+   let hover=false,tip=false,mouse=false;
+   function show(){
+    report.textContent=[hover?'✓':'–',tip?'✓':'–',[...codes].join(', ')||'–',mouse?'✓':'–'].map((v,i)=>labels[i]+' '+v).join(' · ')
+   }
+   const reset=E('penInputReset');
+   reset.textContent=labels[4];
+   reset.onclick=()=>{codes.clear();hover=tip=mouse=false;signals=0;clearPress();E('penBarrelCount').textContent='0';show()};
+   show();
+   function inspect(e){
+    if(e.pointerType==='pen'){
+     const count=codes.size,prevHover=hover,prevTip=tip;
+     if(e.buttons===0&&!e.pressure&&e.type==='pointermove')hover=true;
+     if(e.buttons&1||e.pressure>0)tip=true;
+     if(e.buttons>1||e.button>0)codes.add(e.button+'/'+e.buttons);
+     if(count!==codes.size||prevHover!==hover||prevTip!==tip)show()
+    }else if(!mouse&&e.pointerType==='mouse'&&e.button===2){mouse=true;show()}
+   }
+   for(const name of ['pointerover','pointerdown','pointermove','pointerrawupdate','pointerup','contextmenu','auxclick'])root.addEventListener(name,inspect,true)
+  }
   let lastTip=-Infinity;
   function barrel(e){
    if(e.pointerType!=='pen')return;
@@ -300,8 +326,12 @@
    if(rising)registerBarrel();
   }
   for(const name of ['pointerdown','pointermove','pointerrawupdate','pointerup','pointercancel','auxclick','contextmenu']){
-   document.addEventListener(name,barrel,true)
+   // Observe before document handlers consume the event.
+   root.addEventListener?.(name,barrel,true)
   }
+  root.addEventListener?.('pointerover',e=>{
+   if(e.pointerType==='pen'&&(e.buttons&2)&&!heldBarrel){heldBarrel=true;registerBarrel()}
+  },true);
   root.addEventListener?.('blur',clearPress);
   root.addEventListener?.('aka:pen-body-double-tap',bodyDoubleTap);
   document.addEventListener('pointerdown',startFromPen,true);

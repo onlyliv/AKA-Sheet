@@ -140,3 +140,11 @@ body .nbEditor .nbTools.nbTight .nbToolCompact:not([hidden]){display:block}
 .nbTools.nbTight .nbCompactPanel:popover-open{display:flex;flex-wrap:wrap}
 body[data-ui-layout=mobile] .nbEditor>.nbTools:not(.nbFoot,.nbPlacementBar){gap:3px;padding-inline:5px}
 body[data-ui-layout=mobile] .nbEditor>.nbTools :is(.nbToolIcon,.nbToolCompact){min-width:26px;padding-inline:4px}
+
+/* Use spare inline space before collapsing the palette. */
+.nbEditor>.nbTools>:is(.nbToolIcon,.nbToolCompact){
+ flex:1 1 44px;max-width:44px;min-width:30px;box-sizing:border-box;min-height:36px
+}
+.nbEditor>.nbTools .nbToolIcon svg{width:19px;height:19px}
+body[data-ui-layout=mobile] .nbEditor>.nbTools>.nbToolIcon{min-width:30px}
+body[data-ui-layout=mobile] .nbEditor>.nbTools>.nbToolCompact{padding-inline:1px;min-width:32px}
