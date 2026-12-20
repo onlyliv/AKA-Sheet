@@ -11,6 +11,11 @@ p.on('pageerror',e=>{throw e})
 p.on('dialog',d=>{console.log(d.message().slice(0,100));d.accept()})
 p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,130))})
 await p.goto('http://127.0.0.1:8913/');await p.waitForTimeout(850)
+assert(await p.locator('#mobileAppearance').isVisible());
+const appearance=await p.locator('html').getAttribute('data-appearance');
+await p.locator('#mobileAppearance').click();
+assert.notEqual(await p.locator('html').getAttribute('data-appearance'),appearance);
+await p.locator('#mobileAppearance').click();
 const click=x=>p.locator(x).first().click(),nb=()=>p.evaluate(()=>ReaderTabs.notebook.doc)
 console.log(width,await p.evaluate(()=>[document.body.dataset.uiLayout,typeof Notebooks,document.querySelector('main').inert,document.querySelector('#appVersion').innerText]))
 if(width<500){await click('#mobileTab-notes');console.log(await p.locator('#mobilePanel-notes button:visible').evaluateAll(xs=>xs.map(x=>[x.id,x.offsetLeft,x.offsetTop,x.offsetWidth])));await click('.nbMobile');await click('.nbDialog button:has-text("새 메모")')}
@@ -66,7 +71,14 @@ await p.keyboard.press('Backspace');assert.equal(await inkY(),y0)
 await p.locator('.nbTools select').first().selectOption({index:1})
 await p.locator('.nbParagraph').first().focus();await p.keyboard.press('End');await p.keyboard.press('Enter')
 assert.equal(await inkY(),y0);await p.keyboard.press('Backspace')
-await click('.nbTools button:has-text("상자")');await p.fill('.nbBox [contenteditable]','BOX')
+await p.locator('.nbDesk').evaluate(e=>e.scrollTop=0)
+await click('.nbTools button:has-text("상자")')
+await click('.nbPlacementBar button:has-text("맨 위로")');
+await p.waitForTimeout(220);
+assert.equal((await nb()).pages[0].boxes[0].y,0)
+await p.fill('.nbBox [contenteditable]','BOX')
+await p.locator('.nbBox input[type=color]').fill('#d4edfa')
+assert.equal((await nb()).pages[0].boxes[0].background,'#d4edfa')
 await click('.nbPalette [data-tone=green]')
 await p.locator('.nbBox [contenteditable]').press('ControlOrMeta+a')
 await p.keyboard.type('GREEN')
@@ -99,9 +111,17 @@ const pixels=await p.evaluate(()=>{
  return c.toDataURL().split(',')[1]
 })
 await (await chooser).setFiles({name:'sample.png',mimeType:'image/png',buffer:Buffer.from(pixels,'base64')})
+await p.waitForSelector('.nbImagePreview img')
+assert.equal((await nb()).pages[0].boxes.filter(b=>b.image).length,0)
+await click('.nbPlacementBar button:has-text("맨 위로")');
+await p.waitForTimeout(220);
+const preview=await p.locator('.nbImagePreview').boundingBox();
+await p.mouse.move(preview.x+5,preview.y+5);
+await p.mouse.down();await p.mouse.move(preview.x+60,preview.y+5,{steps:5});await p.mouse.up();
+await click('.nbPlacementBar button:has-text("배치")')
 await p.waitForSelector('.nbImageBox img')
 const attachment=(await nb()).pages[0].boxes.find(b=>b.image)
-assert(attachment?.image.startsWith('data:image/'))
+assert(attachment?.image.startsWith('data:image/'));assert.equal(attachment.y,0);assert(attachment.x>0)
 await p.evaluate(()=>ReaderTabs.notebook.step(1))
 const d=await nb();console.log(d.pages.map(x=>[x.blocks.map(b=>b.text),x.ink.length,x.boxes.length]))
 assert.equal(d.pages[0].ink.length,2)
@@ -239,8 +259,19 @@ await click('.nbDialog button:has-text("인쇄 / PDF")')
 await p.emulateMedia({media:'print'})
 assert.deepEqual(await boxPositions('.nbPrint .nbPaper:first-child'),beforePrint)
 assert.equal(await p.locator('.nbPrint :is(.nbGrip,.nbImageResize)').count(),0)
+assert.equal(await p.locator('.nbPrint .nbBox').first().evaluate(n=>n.style.backgroundColor),'rgb(212, 237, 250)')
+const printable=await p.pdf({printBackground:true,preferCSSPageSize:true});
+assert.equal(printable.subarray(0,5).toString(),'%PDF-');
 await p.emulateMedia({media:'screen'})
 await p.evaluate(()=>window.dispatchEvent(new Event('afterprint')))
+await click('.nbTools button:has-text("상자")')
+const placement=await p.locator('.nbPlacement').boundingBox();
+const deskRect=await p.locator('.nbDesk').boundingBox();
+const startY=Math.max(placement.y,deskRect.y)+50;
+await p.mouse.move(placement.x+20,startY);await p.mouse.down();
+await p.mouse.move(placement.x+120,startY+45,{steps:5});await p.mouse.up();
+const drawn=(await nb()).pages[0].boxes.at(-1);
+assert(!drawn.image&&drawn.x>0&&drawn.width>60);
 await p.evaluate(async()=>{const n=ReaderTabs.notebook;n.doc.title='resumed';n.change();await n.flush()})
 assert.equal(await p.evaluate(async()=>(await NoteFiles.list()).length),1)
 await p.close()

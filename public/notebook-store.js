@@ -72,6 +72,12 @@ globalThis.NoteFiles=(()=>{
   for(const key of m.order){
    check(id(key));const p=await read('pages/'+key+'.json'),a=await read('strokes/'+key+'.bin',true);
    check(p.id===key&&patterns.includes(p.pattern)&&p.blocks.length&&p.blocks.every(b=>id(b.id)&&str(b.text))&&p.boxes.every(b=>str(b.text)&&[b.x,b.y].every(Number.isFinite)));
+   for(const b of p.boxes){
+    if(b.background!==undefined)check(typeof b.background==='string'&&/^#[a-f0-9]{6}$/i.test(b.background));
+    if(b.width!==undefined)check(Number.isFinite(b.width)&&b.width>0&&b.width<=1200);
+    if(b.height!==undefined)check(Number.isFinite(b.height)&&b.height>0&&b.height<=1200);
+    if(b.overlayControls!==undefined)check(typeof b.overlayControls==='boolean')
+   }
    for(const b of p.boxes)if(b.image!==undefined)check(typeof b.image==='string'&&b.image.length<=32*1024*1024&&/^data:image\/(?:png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(b.image)&&Number.isFinite(b.width)&&b.width>=1&&b.width<=1200);
    for(const b of [...p.blocks,...p.boxes])if(b.colors!==undefined)check(typeof b.colors==='string'&&b.colors.length===b.text.length&&/^[0123]*$/.test(b.colors));
    let i=0;

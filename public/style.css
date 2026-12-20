@@ -328,8 +328,7 @@ body[data-ui-layout="pc"] #pcAppearance{font:18px/1 system-ui;padding:3px;width:
 .welcomeSwitches,.appearance-row{display:flex;gap:8px;align-items:center}
 .welcomeSwitches{margin-left:auto}
 .appearance-row{justify-content:space-between;margin:12px 0;font-weight:600}
-#mobileAppearance{display:none}
-body[data-ui-layout="mobile"] #mobileAppearance{display:block;font:21px/1 system-ui;width:44px;padding:0}
+#mobileAppearance{display:block;font:21px/1 system-ui;width:44px;padding:0}
 @container(max-width:520px){.welcomeHeading .welcomeSwitches{order:-1}.welcomeHeading .layout-switch{order:0}}
 /* Two touch rows, with a third row only when the controls cannot fit. */
 body[data-ui-layout="mobile"] #mobilePanel-book .toolbar{gap:0}

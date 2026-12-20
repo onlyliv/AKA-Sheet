@@ -1,5 +1,6 @@
 /* Release history is backfilled from the development conversation before 0.9.0. */
-const APP_RELEASE={version:'2.0.0',history:[
+const APP_RELEASE={version:'2.1.0',history:[
+ {version:'2.1.0',date:'2026-12-20',kind:'Feature',changes:['메모장 상자 영역 지정, 이미지 배치 미리보기, 상자 배경색 및 페이지 최상단 배치','PC 첫 화면 라이트·다크 모드 전환']},
  {version:'2.0.0',date:'2026-12-20',kind:'Release',changes:['메모장과 이미지 첨부·선택 영역 이미지 내보내기','PDF 인쇄 편집 컨트롤 제외, 펜 측면 버튼 입력 개선, PC·모바일 메뉴 설정 구분']},
  {version:'2.0.0-beta.7',date:'2026-12-20',kind:'Fix',changes:['메모장 손필기 위치 도움말과 모바일 텍스트 추출 메뉴 숨김']},
  {version:'2.0.0-beta.6',date:'2026-12-20',kind:'Fix',changes:['메모장 PDF 및 인쇄에서 상자 위치 유지, 이미지 크기 조절 아이콘 개선']},

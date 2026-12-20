@@ -220,7 +220,7 @@ globalThis.Notebooks=(()=>{
    const m=dialog('메모장|Notebook|ノート');el(m,'small',state.textContent);
    button(m,'다른 이름으로 저장|Save as|別名で保存',()=>{m.close();return save(true)});
    button(m,'Notion용 복사|Copy for Notion|Notion用にコピー',copy);
-   button(m,'인쇄 / PDF|Print / PDF|印刷 / PDF',()=>{m.close();printPages()});
+   button(m,'인쇄 / PDF|Print / PDF|印刷 / PDF',()=>{m.close();return printPages()});
    button(m,openLabel,library);button(m,closeLabel,()=>{m.close();ReaderTabs.closeKey('notebook:'+doc.id)})
   });
   const modes=['본문|Text|本文','펜|Pen|ペン','형광펜|Marker|マーカー','지우개|Eraser|消しゴム'].map((v,i)=>button(tools,v,()=>mode(i)));
@@ -316,9 +316,104 @@ globalThis.Notebooks=(()=>{
   bindingHelp.ariaLabel=T('손필기 위치 도움말|Help with ink positioning|手書き位置のヘルプ');
   bindingHelp.dataset.help=T('문단 따라가기: 위쪽 글을 고쳐 문단이 움직이면 손필기도 함께 이동합니다. 종이에 고정: 글을 편집해도 손필기가 페이지의 같은 위치에 남습니다.|Follow paragraph: Handwriting moves with its paragraph when text above it changes. Fix to paper: Handwriting stays in the same spot on the page while you edit text.|段落に追従：上の文章を編集して段落が動くと、手書きも一緒に移動します。用紙に固定：文章を編集しても手書きはページ上の同じ位置に残ります。');
   MenuHelp.attach(bindingHelp);
-  session.addBox=button(tools,'＋ 상자|＋ Box|＋ ボックス',()=>{
-   mode(0);checkpoint();const b={x:Math.max(10,paper.offsetWidth-216),y:Math.max(20,desk.scrollTop/ratio()+40),text:''};pg.boxes.push(b);box(b).focus();change()
+  const placementBar=el(null,'div','','nbTools nbPlacementBar');
+  root.insertBefore(placementBar,desk);
+  const placementHint=el(placementBar,'span');
+  const confirmImage=button(placementBar,'배치|Place|配置',()=>{
+   if(placement?.data)commitBox(placement.data)
   });
+  button(placementBar,'맨 위로|To top|ページ上部へ',()=>{
+   if(placement?.placeAtTop){placement.placeAtTop();return}
+   desk.scrollTo({top:0,behavior:'instant'});placement?.moveToTop?.()
+  });
+  button(placementBar,'취소|Cancel|キャンセル',()=>cancelPlacement(true));
+  let placement;
+  placementBar.hidden=true;
+  function cancelPlacement(restoreFocus=false){
+   if(!placement)return;
+   const trigger=placement.trigger;
+   placement.overlay.remove();placement=null;placementBar.hidden=true;
+   if(restoreFocus)trigger?.focus()
+  }
+  function commitBox(data){
+   if(!placement)return;
+   cancelPlacement();
+   checkpoint();pg.boxes.push(data);
+   const content=box(data);
+   if(!data.image)content.focus({preventScroll:true});
+   change()
+  }
+  function placementPoint(e){
+   const rect=paper.getBoundingClientRect(),zoom=ratio();
+   return {
+    x:Math.max(0,Math.min(paper.offsetWidth,Math.floor((e.clientX-rect.left)/zoom))),
+    y:e.clientY-rect.top<=2?0:Math.min(paper.offsetHeight,Math.floor((e.clientY-rect.top)/zoom))
+   }
+  }
+  function startPlacement(trigger,image){
+   cancelPlacement();mode(0);
+   const overlay=el(paper,'div','','nbPlacement');
+   placement={overlay,trigger,data:image};
+   placementBar.hidden=false;confirmImage.hidden=!image;
+   placementHint.textContent=T(image?'이미지를 끌어 위치를 조정하세요.|Drag the image to position it.|画像をドラッグして位置を調整します。':'페이지에서 상자를 놓을 영역을 드래그하세요.|Drag an area on the page for the box.|ページ内でボックスの範囲をドラッグします。');
+   return overlay
+  }
+  session.addBox=button(tools,'＋ 상자|＋ Box|＋ ボックス',()=>{
+   const overlay=startPlacement(session.addBox),outline=el(overlay,'div','','nbPlacementOutline');
+   placementHint.setAttribute('role','status');
+   let anchor;
+   function region(point){
+    const width=Math.max(60,Math.abs(point.x-anchor.x));
+    const height=Math.max(36,Math.abs(point.y-anchor.y));
+    return {x:Math.min(anchor.x,point.x,paper.offsetWidth-width),y:Math.min(anchor.y,point.y,paper.offsetHeight-height),width,height,text:'',overlayControls:true}
+   }
+   overlay.onpointerdown=e=>{
+    if(e.button!==0||!e.isPrimary)return;
+    e.preventDefault();anchor=placementPoint(e);overlay.setPointerCapture(e.pointerId)
+   };
+   overlay.onpointermove=e=>{
+    if(!anchor||!overlay.hasPointerCapture(e.pointerId))return;
+    const r=region(placementPoint(e));
+    Object.assign(outline.style,{left:r.x+'px',top:r.y+'px',width:r.width+'px',height:r.height+'px'})
+   };
+   overlay.onpointerup=e=>{if(anchor&&overlay.hasPointerCapture(e.pointerId))commitBox(region(placementPoint(e)))};
+   overlay.onpointercancel=()=>{anchor=null;outline.removeAttribute('style')};
+   placement.placeAtTop=()=>{
+    desk.scrollTo({top:0,behavior:'instant'});
+    commitBox({x:0,y:0,width:200,height:36,text:'',overlayControls:true})
+   }
+  });
+  function previewImage(data,aspect){
+   const overlay=startPlacement(imageButton,data),preview=el(overlay,'div','','nbImagePreview');
+   const image=el(preview,'img');
+   image.src=data.image;image.alt=T('첨부 이미지 미리보기|Image attachment preview|添付画像のプレビュー');image.draggable=false;
+   const resize=button(preview,'↘',()=>{},'nbImageResize');
+   resize.ariaLabel=T('이미지 크기 조절|Resize image|画像のサイズ変更');
+   function update(x,y,width){
+    const fit=Math.min(paper.offsetWidth,paper.offsetHeight*aspect);
+    data.width=Math.round(Math.max(Math.min(24,fit),Math.min(fit,width)));
+    data.x=Math.round(Math.max(0,Math.min(paper.offsetWidth-data.width,x)));
+    data.y=Math.round(Math.max(0,Math.min(paper.offsetHeight-data.width/aspect,y)));
+    Object.assign(preview.style,{left:data.x+'px',top:data.y+'px',width:data.width+'px'})
+   }
+   let drag;
+   preview.onpointerdown=e=>{
+    if(e.button!==0||!e.isPrimary)return;
+    e.preventDefault();preview.setPointerCapture(e.pointerId);
+    drag={point:placementPoint(e),x:data.x,y:data.y,width:data.width,resize:e.target.closest('button')===resize}
+   };
+   preview.onpointermove=e=>{
+    if(!drag||!preview.hasPointerCapture(e.pointerId))return;
+    const point=placementPoint(e),dx=point.x-drag.point.x,dy=point.y-drag.point.y;
+    if(drag.resize)update(drag.x,drag.y,Math.min(paper.offsetWidth-drag.x,(paper.offsetHeight-drag.y)*aspect,drag.width+dx));
+    else update(drag.x+dx,drag.y+dy,drag.width)
+   };
+   resize.onkeydown=e=>{
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();update(data.x,data.y,data.width+(e.key==='ArrowLeft'?-10:10))}
+   };
+   placement.moveToTop=()=>update(data.x,0,data.width);
+   update(data.x,data.y,data.width);confirmImage.focus({preventScroll:true})
+  }
   const imageInput=el(root,'input');
   imageInput.type='file';
   imageInput.accept='image/png,image/jpeg,image/webp,image/gif,image/avif,image/heic,image/heif';
@@ -339,9 +434,7 @@ globalThis.Notebooks=(()=>{
     const data=canvas.toDataURL('image/webp',.9);
     const bytes=doc.pages.reduce((sum,p)=>sum+p.boxes.reduce((n,b)=>n+(b.image?.length||0),0),data.length);
     if(bytes>32*1024*1024)throw Error(T('메모장 이미지 용량 한도에 도달했습니다.|This notebook has reached its image size limit.|ノートの画像容量の上限に達しました。'));
-    mode(0);checkpoint();
-    const b={text:'',x:20,y:Math.max(20,Math.min(paper.offsetHeight-100,desk.scrollTop/ratio()+40)),image:data,width:Math.min(320,canvas.width)};
-    pg.boxes.push(b);box(b);change()
+    previewImage({text:'',x:0,y:Math.round(desk.scrollTop/ratio()),image:data,width:Math.min(320,canvas.width),overlayControls:true},canvas.width/canvas.height)
    }finally{URL.revokeObjectURL(url)}
   }
   imageInput.onchange=()=>{const file=imageInput.files[0];imageInput.value='';addImage(file,imagePage).catch(fail)};
@@ -457,14 +550,30 @@ globalThis.Notebooks=(()=>{
   session.paintSheet=draw;
   function box(b){
    const node=el(paper,'div','','nbBox'),head=el(node,'div','','nbGrip');head.textContent='⠿';
+   if(b.overlayControls)node.classList.add('nbOverlayControls');
+   if(b.width)node.style.width=b.width+'px';
+   if(b.height)node.style.minHeight=b.height+'px';
    button(head,'×',()=>{checkpoint();pg.boxes.splice(pg.boxes.indexOf(b),1);fields.delete(text);node.remove();change()});
-   function move(x,y){b.x=Math.max(0,Math.min(paper.offsetWidth-node.offsetWidth,x));b.y=Math.max(0,Math.min(paper.offsetHeight-40,y));node.style.left=b.x+'px';node.style.top=b.y+'px'}
+   function move(x,y){b.x=Math.max(0,Math.min(paper.offsetWidth-node.offsetWidth,x));b.y=Math.max(0,Math.min(paper.offsetHeight-node.offsetHeight,y));node.style.left=b.x+'px';node.style.top=b.y+'px'}
    // Restoring a box must not write layout-dependent values into the document.
    node.style.left=b.x+'px';node.style.top=b.y+'px';let start;
-   head.onpointerdown=e=>{if(e.target!==head)return;checkpoint();head.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY,b.x,b.y]};
+   head.onpointerdown=e=>{if(e.target!==head||e.button!==0)return;e.stopPropagation();checkpoint();head.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY,b.x,b.y]};
    head.onpointermove=e=>{if(start&&head.hasPointerCapture(e.pointerId)){move(start[2]+(e.clientX-start[0])/ratio(),start[3]+(e.clientY-start[1])/ratio());change()}};
    const text=el(node,'div',b.text);
-   if(!b.image){editable(text,b);return text}
+   if(!b.image){
+    const picker=el(head,'input');picker.type='color';picker.value=b.background||'#ffeba4';
+    picker.title=picker.ariaLabel=T('상자 배경색|Box background color|ボックスの背景色');
+    function paintBackground(color){
+     node.style.backgroundColor=color;
+     const rgb=color.slice(1).match(/../g).map(hex=>parseInt(hex,16)/255);
+     const lightness=rgb.map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+     node.style.color=lightness[0]*.2126+lightness[1]*.7152+lightness[2]*.0722>.179?'#000':'#fff'
+    }
+    if(b.background)paintBackground(b.background);
+    picker.oninput=()=>paintBackground(picker.value);
+    picker.onchange=()=>{checkpoint();b.background=picker.value;paintBackground(b.background);change()};
+    editable(text,b);return text
+   }
    node.classList.add('nbImageBox');node.style.width=b.width+'px';
    const image=el(text,'img');
    image.src=b.image;image.alt=T('첨부 이미지|Attached image|添付画像');image.draggable=false;
@@ -472,7 +581,9 @@ globalThis.Notebooks=(()=>{
    grip.innerHTML='<svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V3h4m2 10h4V9M3 3l10 10"/></svg>';
    grip.ariaLabel=T('이미지 크기 조절|Resize image|画像のサイズ変更');
    function resize(width){
-    b.width=Math.max(40,Math.min(paper.offsetWidth-b.x,width));
+    const aspect=image.naturalWidth/image.naturalHeight||1;
+    const limit=Math.max(1,Math.min(paper.offsetWidth-b.x,(paper.offsetHeight-b.y)*aspect));
+    b.width=Math.max(Math.min(40,limit),Math.min(limit,width));
     node.style.width=b.width+'px';change()
    }
    let sizing;
@@ -482,7 +593,7 @@ globalThis.Notebooks=(()=>{
    return text
   }
   function render(){
-   pg=doc.pages[doc.index];bind.selectedIndex=pg.fixed?1:0;pattern.selectedIndex=F.patterns.indexOf(pg.pattern);
+   cancelPlacement();pg=doc.pages[doc.index];bind.selectedIndex=pg.fixed?1:0;pattern.selectedIndex=F.patterns.indexOf(pg.pattern);
    pageNum.value=doc.index+1;pageNum.max=doc.pages.length;
    const [w,h]={A4:[794,1123],A5:[559,794],B5:[665,945],Letter:[816,1056]}[doc.size];
    paper.style.width=(doc.landscape?h:w)+'px';paper.style.minHeight=(doc.landscape?w:h)+'px';
@@ -548,6 +659,7 @@ globalThis.Notebooks=(()=>{
     const img=new Image();img.src=layer.toDataURL();img.className='nbInk';clone.querySelector('canvas').replaceWith(img);
     const grips=paper.querySelectorAll('.nbGrip');
     clone.querySelectorAll('.nbGrip').forEach((control,index)=>{
+     if(control.parentElement.classList.contains('nbOverlayControls')){control.remove();return}
      // Preserve the content position used while editing, without printing controls.
      const spacer=el(null,'div');
      spacer.className='nbPrintGripSpace';
@@ -572,13 +684,17 @@ globalThis.Notebooks=(()=>{
    try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([content.innerHTML],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})]);modal.close();SettingsUI.toast(T('복사 완료|Copied|コピーしました'))}
    catch{const m=dialog('수동 복사|Copy manually|手動コピー');m.append(content);const r=document.createRange();r.selectNodeContents(content);getSelection().removeAllRanges();getSelection().addRange(r)}
   }
-  function printPages(){
+  async function printPages(){
    const host=el(document.body,'div','','nbPrint');host.append(...allPages());
-   const style=el(host,'style','@page {size:'+doc.size+' '+(doc.landscape?'landscape':'portrait')+';margin:0}');
+   el(host,'style','@page {size:'+doc.size+' '+(doc.landscape?'landscape':'portrait')+';margin:0}');
+   await Promise.all([...host.querySelectorAll('img')].map(image=>image.decode().catch(()=>{})));
    window.addEventListener('afterprint',()=>host.remove(),{once:true});window.print()
   }
   root.onkeydown=e=>{
-   e.stopPropagation();if(!(e.ctrlKey||e.metaKey))return;
+   e.stopPropagation();
+   if(e.key==='Enter'&&placement?.placeAtTop&&e.target===session.addBox){e.preventDefault();placement.placeAtTop();return}
+   if(e.key==='Escape'&&placement){e.preventDefault();cancelPlacement(true);return}
+   if(!(e.ctrlKey||e.metaKey))return;
    const k=e.key.toLowerCase();if(k==='s'){e.preventDefault();save(e.shiftKey)}
    if(k==='z'){e.preventDefault();e.shiftKey?history(redo,undo):history(undo,redo)}
   };
