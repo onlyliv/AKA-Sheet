@@ -82,7 +82,8 @@ globalThis.NoteFiles=(()=>{
    for(const b of [...p.blocks,...p.boxes])if(b.colors!==undefined)check(typeof b.colors==='string'&&b.colors.length===b.text.length&&/^[0123]*$/.test(b.colors));
    let i=0;
    for(const s of p.ink){
-    check(Number.isInteger(s.n)&&s.n>0&&i+s.n*3<=a.length&&s.w>0&&s.w<=40&&/^#[a-f0-9]{6}$/i.test(s.color)&&Number.isFinite(s.y));
+    check(Number.isInteger(s.n)&&s.n>0&&i+s.n*3<=a.length&&s.w>0&&s.w<=(s.bookPen===true?112:40)&&/^#[a-f0-9]{6}$/i.test(s.color)&&Number.isFinite(s.y));
+    if(s.bookPen!==undefined)check(typeof s.bookPen==='boolean');
     if(s.subpixels!==undefined)check(typeof s.subpixels==='string'&&s.subpixels.length===s.n&&/^[A-Za-z0-9+/]+$/.test(s.subpixels));
     s.points=[];for(let j=0;j<s.n;j++)s.points.push([a[i++],a[i++],a[i++]])
    }

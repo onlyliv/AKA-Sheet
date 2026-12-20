@@ -17,6 +17,11 @@ await p.locator('#mobileAppearance').click();
 assert.notEqual(await p.locator('html').getAttribute('data-appearance'),appearance);
 await p.locator('#mobileAppearance').click();
 const click=x=>p.locator(x).first().click(),nb=()=>p.evaluate(()=>ReaderTabs.notebook.doc)
+const tool=name=>p.locator('.nbEditor .nbTools').getByRole('button',{name,exact:true}).first();
+const color=async tone=>{
+ if(width<500)await tool('색상').click();
+ await click('.nbPalette [data-tone='+tone+']')
+};
 console.log(width,await p.evaluate(()=>[document.body.dataset.uiLayout,typeof Notebooks,document.querySelector('main').inert,document.querySelector('#appVersion').innerText]))
 if(width<500){await click('#mobileTab-notes');console.log(await p.locator('#mobilePanel-notes button:visible').evaluateAll(xs=>xs.map(x=>[x.id,x.offsetLeft,x.offsetTop,x.offsetWidth])));await click('.nbMobile');await click('.nbDialog button:has-text("새 메모")')}
 else await click('#nbMenu button')
@@ -48,15 +53,15 @@ await keyboard('.nbParagraph');await p.fill('.nbParagraph','한국어 테스트'
 assert.equal(await p.locator('.nbBar strong').textContent(),'test(임시 저장됨)')
 assert.equal(await p.evaluate(async()=>(await NoteFiles.list()).length),1)
 await p.evaluate(()=>{const node=document.querySelector('.nbParagraph').firstChild;getSelection().setBaseAndExtent(node,0,node,3)})
-await click('.nbPalette [data-tone=red]')
+await color('red')
 assert.equal(await p.locator('.nbParagraph .nbRun').innerText(),'한국어')
-await click('.nbPalette [data-tone=base]')
+await color('base')
 await p.locator('.nbParagraph').evaluate(n=>{n.focus();getSelection().collapse(n,n.childNodes.length)})
 await p.keyboard.press('Enter');await p.keyboard.type('second')
-await click('.nbTools button:has-text("펜")')
-await click('.nbPalette [data-tone=red]');await p.locator('.nbDesk').evaluate(e=>e.scrollTop=0);let box=await p.locator('.nbPaper').boundingBox();console.log(box)
+await tool('펜').click()
+await color('red');await p.locator('.nbDesk').evaluate(e=>e.scrollTop=0);let box=await p.locator('.nbPaper').boundingBox();console.log(box)
 await p.mouse.move(box.x+60,box.y+80);await p.mouse.down();await p.mouse.move(box.x+130,box.y+90,{steps:6});await p.mouse.up()
-await click('.nbTools button:has-text("본문")')
+await tool('본문').click()
 const inkY=()=>p.evaluate(()=>{const c=document.querySelector('.nbInk');return Math.floor(c.getContext('2d').getImageData(0,0,c.width,c.height).data.findIndex(x=>x)/(c.width*4))})
 const y0=await inkY()
 assert(y0>0)
@@ -69,11 +74,13 @@ assert.equal(await inkY(),y0)
 await p.locator('.nbParagraph').first().focus();await p.keyboard.press('End');await p.keyboard.press('Enter')
 console.log('ink movement',await inkY()-y0);assert((await inkY())>y0)
 await p.keyboard.press('Backspace');assert.equal(await inkY(),y0)
-await p.locator('.nbTools select').first().selectOption({index:1})
+if(width<500)await tool('그리기 설정').click();
+await p.locator('.nbTools select').first().selectOption({index:1});
+if(width<500)await tool('그리기 설정').click();
 await p.locator('.nbParagraph').first().focus();await p.keyboard.press('End');await p.keyboard.press('Enter')
 assert.equal(await inkY(),y0);await p.keyboard.press('Backspace')
 await p.locator('.nbDesk').evaluate(e=>e.scrollTop=0)
-await click('.nbTools button:has-text("상자")')
+await tool('텍스트 상자').click()
 await click('.nbPlacementBar button:has-text("맨 위로")');
 await p.waitForTimeout(220);
 assert.equal((await nb()).pages[0].boxes[0].y,0)
@@ -95,13 +102,13 @@ const resized=(await nb()).pages[0].boxes[0];
 assert(resized.width>200&&resized.height>36&&resized.y===0)
 await p.locator('.nbTextMove').press('ArrowRight');
 assert.equal((await nb()).pages[0].boxes[0].x,5)
-await click('.nbPalette [data-tone=green]')
+await color('green')
 await p.locator('.nbBox [contenteditable]').press('ControlOrMeta+a')
 await p.keyboard.type('GREEN')
 assert.equal(await p.locator('.nbBox .nbRun').innerText(),'GREEN')
-await click('.nbTools button:has-text("형광펜")')
-assert.equal(await p.locator('.nbPalette button:visible').count(),3)
-await click('.nbPalette [data-tone=blue]')
+await tool('형광펜').click()
+if(width>500)assert.equal(await p.locator('.nbPalette button:visible').count(),3)
+await color('blue')
 await p.locator('.nbDesk').evaluate(e=>e.scrollTop=0)
 box=await p.locator('.nbPaper').boundingBox()
 await p.mouse.move(box.x+60,box.y+32);await p.mouse.down();await p.mouse.move(box.x+100,box.y+32,{steps:6});await p.mouse.up()
@@ -113,8 +120,21 @@ await p.evaluate(()=>{sheetColors=['red'];paint()})
 assert((await alpha())<150)
 await p.evaluate(()=>{sheetColors=['green'];sheetMode='all';paint()})
 assert.equal(await p.locator('.nbBox .nbRun').evaluate(n=>getComputedStyle(n).color),'rgba(0, 0, 0, 0)')
+// Live erasing applies to both the visible ink and the hidden-marker mask.
+await p.evaluate(()=>{sheetColors=['blue'];hidden=true;sheetMode='highlight';paint()});
+await tool('지우개').click();
+box=await p.locator('.nbPaper').boundingBox();
+await p.mouse.move(box.x+72,box.y+32);await p.mouse.down();
+await p.mouse.move(box.x+84,box.y+32,{steps:4});
+await p.waitForTimeout(60);
+assert.equal(await alpha(),0);
+await p.mouse.up();
+assert.equal(await alpha(),0);
+await tool('실행 취소').click();assert.equal(await alpha(),255);
+await tool('다시 실행').click();assert.equal(await alpha(),0);
+await tool('실행 취소').click();assert.equal(await alpha(),255);
 await p.evaluate(()=>{hidden=false;paint()})
-await click('.nbTools button:has-text("본문")')
+await tool('본문').click()
 await click('.nbFoot button:has-text("페이지")')
 await p.fill('.nbParagraph','page2');await p.evaluate(()=>ReaderTabs.notebook.flush())
 await p.evaluate(()=>ReaderTabs.notebook.step(-1))
@@ -229,12 +249,14 @@ assert.deepEqual(await p.locator('.nbImageBox img').evaluate(async img=>{
  return [img.naturalWidth,img.naturalHeight,ctx.getImageData(0,0,1,1).data[3]]
 }),[80,60,255])
 assert.deepEqual((await nb()).pages[0].ink.map(s=>s.points),d.pages[0].ink.map(s=>s.points))
+if(width<500)await tool('그리기 설정').click();
 const inkHelp=p.locator('.nbBindingHelp');
 if(width>500)await inkHelp.hover();
 else await inkHelp.tap().catch(()=>inkHelp.click());
 assert(await inkHelp.locator('..').locator('.help-tooltip').isVisible());
 await p.keyboard.press('Escape');
 assert(!(await inkHelp.locator('..').locator('.help-tooltip').isVisible()));
+if(width<500&&await p.locator('.nbCompactPanel:popover-open').count())await tool('그리기 설정').click();
 const extractionVisible=await p.evaluate(()=>{
  const menu=document.getElementById('textSelectionMenu'),old=menu.hidden;
  menu.hidden=false;
@@ -247,14 +269,14 @@ assert.equal(await p.locator('#menuPreference-selection').isVisible(),width>500)
 assert.equal(await p.locator('#defaultMenuWidth').isVisible(),width>500);
 assert.equal(await p.locator('#defaultMenuHeight').isVisible(),false);
 await p.evaluate(()=>document.getElementById('settingsDialog').close());
-await click('.nbTools button:has-text("펜"):not(:has-text("형광펜"))');
+await tool('펜').click();
 const press=async (pointerType,button,buttons,down='pointerdown')=>{
  await p.evaluate(({pointerType,button,buttons,down})=>{
   for(const type of [down,'pointerup'])document.dispatchEvent(new PointerEvent(type,{pointerType,button,buttons:type===down?buttons:0,bubbles:true}));
  },{pointerType,button,buttons,down});
  await p.waitForTimeout(85)
 };
-const erase=p.locator('.nbTools button:has-text("지우개")').first();
+const erase=tool('지우개');
 await press('pen',0,1);await press('pen',0,1);
 assert.equal(await erase.getAttribute('aria-pressed'),'false');
 await press('pen',2,0);
@@ -297,7 +319,7 @@ const printable=await p.pdf({printBackground:true,preferCSSPageSize:true});
 assert.equal(printable.subarray(0,5).toString(),'%PDF-');
 await p.emulateMedia({media:'screen'})
 await p.evaluate(()=>window.dispatchEvent(new Event('afterprint')))
-await click('.nbTools button:has-text("상자")')
+await tool('텍스트 상자').click()
 const placement=await p.locator('.nbPlacement').boundingBox();
 const deskRect=await p.locator('.nbDesk').boundingBox();
 const startY=Math.max(placement.y,deskRect.y)+50;
@@ -305,6 +327,36 @@ await p.mouse.move(placement.x+20,startY);await p.mouse.down();
 await p.mouse.move(placement.x+120,startY+45,{steps:5});await p.mouse.up();
 const drawn=(await nb()).pages[0].boxes.at(-1);
 assert(!drawn.image&&drawn.x>0&&drawn.width>60);
+// Replay a legacy file without book-pen metadata or subpixels through the same packed format.
+assert(await p.evaluate(async()=>{
+ const old=NoteFiles.create('legacy','ruled','A4',false);
+ old.pages[0].ink.push({anchor:old.pages[0].blocks[0].id,y:0,color:'#202020',w:3,points:[[1,32768,1024],[30,32782,1100]]});
+ const loaded=await NoteFiles.unpack(await NoteFiles.pack(old));
+ const s=loaded.pages[0].ink[0];
+ return s.bookPen===undefined&&s.subpixels===undefined&&JSON.stringify(s.points)===JSON.stringify(old.pages[0].ink[0].points)
+}));
+const toolbarFits=await p.locator('.nbEditor>.nbTools').first().evaluate(node=>node.scrollWidth<=node.clientWidth+1);
+assert(toolbarFits);
+await tool('펜').click();
+await p.evaluate(()=>{
+ const n=ReaderTabs.notebook,pg=n.doc.pages[n.doc.index],s=pg.ink.find(s=>s.bookPen);
+ window.cacheCheck={ink:[...pg.ink],method:NoteDrawing.variablePath,painted:0};
+ pg.ink.push(...Array.from({length:300},()=>structuredClone(s)));
+ n.paintSheet();
+ NoteDrawing.variablePath=(...args)=>{cacheCheck.painted++;return cacheCheck.method(...args)}
+});
+box=await p.locator('.nbPaper').boundingBox();
+const visibleTop=await p.locator('.nbDesk').evaluate(node=>node.getBoundingClientRect().top);
+const lineY=Math.max(visibleTop+50,box.y+65);
+await p.mouse.move(box.x+60,lineY);await p.mouse.down();
+await p.mouse.move(box.x+110,lineY+12,{steps:5});await p.waitForTimeout(45);
+const painted=await p.evaluate(()=>cacheCheck.painted);
+assert(painted>0&&painted<20,'in-progress ink repainted historical strokes: '+painted);
+await p.mouse.up();
+await p.evaluate(()=>{
+ const n=ReaderTabs.notebook;NoteDrawing.variablePath=cacheCheck.method;
+ n.doc.pages[n.doc.index].ink=cacheCheck.ink;n.paintSheet()
+});
 await p.evaluate(async()=>{const n=ReaderTabs.notebook;n.doc.title='resumed';n.change();await n.flush()})
 assert.equal(await p.evaluate(async()=>(await NoteFiles.list()).length),1)
 await p.close()

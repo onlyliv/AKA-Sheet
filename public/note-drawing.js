@@ -18,23 +18,26 @@
   s.points.push(normalized&&p.every(v=>v>=0&&v<=1)?p.map(v=>Math.round(v*1e6)/1e6):p);
   if(!gain)return;
   const last=s.widths?.[n-1]??2048;
-  // Pointer-up and missing pressure retain the last width. A constant 0.5 stays fixed.
-  const measured=Number.isFinite(e.pressure)&&e.pressure>0&&e.pressure<=1;
-  const raw=measured?Math.max(0,Math.min(4095,(.5+(e.pressure-.5)*gain)*4095)):last;
-  const level=Math.round(n?last*.45+raw*.55:raw);
+  const level=pressureLevel(e,gain,last,n>0);
   if(!s.widths&&level!==2048)s.widths=Array(n).fill(2048);
   if(s.widths)s.widths.push(level);
  }
- function inkWidth(s,i,width){
-  const level=s.widths?.[i]??2048;
-  return Math.max(.5,s.size*width*(level===2048?1:.5+level/4095));
+ function pressureLevel(e,gain,last=2048,smooth=false){
+  const measured=Number.isFinite(e.pressure)&&e.pressure>0&&e.pressure<=1;
+  const raw=measured?Math.max(0,Math.min(4095,(.5+(e.pressure-.5)*gain)*4095)):last;
+  return Math.round(smooth?last*.45+raw*.55:raw)
  }
+ function widthFactor(level){return level===2048?1:.5+level/4095}
+ function inkWidth(s,i,width){return Math.max(.5,s.size*width*widthFactor(s.widths?.[i]??2048))}
  function variable(x,s,w,h){
+  variablePath(x,s.points.length,i=>[s.points[i][0]*w,s.points[i][1]*h,inkWidth(s,i,w)/2])
+ }
+ function variablePath(x,count,sample){
   // Taper each segment between its two radii, with round caps and joins.
   x.beginPath();
   let ax,ay,ar;
-  for(let i=0;i<s.points.length;i++){
-   const p=s.points[i],bx=p[0]*w,by=p[1]*h,br=inkWidth(s,i,w)/2;
+  for(let i=0;i<count;i++){
+   const [bx,by,br]=sample(i);
    if(i){
     const dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy);
     if(len){
@@ -51,7 +54,7 @@
  function paint(c,strokes,hide=()=>false,inverted=root.ImageReadability?.inverted){const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.lineCap=x.lineJoin='round';for(const s of strokes){if(hide(s.color))continue;x.strokeStyle=x.fillStyle=inverted&&s.color==='black'?'#ffffff':ink[s.color];if(s.widths){variable(x,s,c.width,c.height);continue}x.lineWidth=Math.max(.5,s.size*c.width);x.beginPath();if(s.points.length===1){x.arc(s.points[0][0]*c.width,s.points[0][1]*c.height,x.lineWidth/2,0,Math.PI*2);x.fill()}else{for(let i=0;i<s.points.length;i++){const p=s.points[i];x[i?'lineTo':'moveTo'](p[0]*c.width,p[1]*c.height)}x.stroke()}}}
  function segment(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
  function hit(s,p,width,height){const convert=p=>[p[0]*width,p[1]*height],point=convert(p);return s.points.some((v,i)=>segment(point,convert(v),convert(s.points[Math.max(0,i-1)]))<=12+(inkWidth(s,i,width)+inkWidth(s,Math.max(0,i-1),width))/4)}
- root.NoteDrawing={valid,paint,hit,pressureGain,append,variable};
+ root.NoteDrawing={valid,paint,hit,pressureGain,pressureLevel,widthFactor,append,variable,variablePath};
 })(globalThis);
 
 /* Shared finger/pen arbitration for both region notes and whole-page ink.
