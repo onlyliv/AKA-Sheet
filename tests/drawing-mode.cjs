@@ -48,6 +48,18 @@ async function draw(x,y,type='pen'){element('drawingCanvas').onpointerdown({...p
  element('drawingUndo').onclick();await c.DrawingMode.flush();assert.equal(marks.size,1);
  element('drawingRedo').onclick();await c.DrawingMode.flush();assert.equal(marks.size,2);
  element('tool-pen').onclick();checkActiveButton('quickDrawing');assert(!element('drawingSize').disabled);
+ c.Highlights.markerHit=(x,y,removed)=>marks.forEach((r,id)=>removed.set(id,r));
+ await draw(rect.left+40,rect.top+80);
+ const inkCount=rows.reduce((n,r)=>n+r.strokes.length,0);
+ for(const tool of ['marker','pen']){
+  element('tool-'+tool).onclick();element('drawingEraser').onclick();
+  await draw(rect.left+40,rect.top+80);assert.equal(marks.size,0);
+  assert(rows.reduce((n,r)=>n+r.strokes.length,0)<inkCount);
+  element('drawingUndo').onclick();await c.DrawingMode.flush();assert.equal(marks.size,2);
+  assert.equal(rows.reduce((n,r)=>n+r.strokes.length,0),inkCount);
+  element('drawingRedo').onclick();await c.DrawingMode.flush();assert.equal(marks.size,0);
+  element('drawingUndo').onclick();await c.DrawingMode.flush();
+ }
  await c.DrawingMode.close();checkActiveButton(null);
  const swatch=color=>swatches.find(b=>b.dataset.drawingColor===color);
  await c.DrawingMode.marker();

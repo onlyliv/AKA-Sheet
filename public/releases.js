@@ -1,5 +1,6 @@
 /* Release history is backfilled from the development conversation before 0.9.0. */
-const APP_RELEASE={version:'2.2.0',history:[
+const APP_RELEASE={version:'2.2.1',history:[
+ {version:'2.2.1',date:'2026-12-20',kind:'Fix',changes:['메모장 도구를 공간에 맞게 표시하고 책에서 펜과 형광펜을 함께 지우도록 개선','Android 웹앱 뒤로 가기와 펜 측면 버튼 신호 처리 보완']},
  {version:'2.2.0',date:'2026-12-20',kind:'Feature',changes:['메모장 한 줄 아이콘 도구바','책과 메모장의 펜 사양 통일, 완료 획 캐시로 필기 지연 개선']},
  {version:'2.1.3',date:'2026-12-20',kind:'Fix',changes:['브라우저의 펜 측면 버튼 눌림·해제 및 보조 클릭 입력 처리 보완']},
  {version:'2.1.2',date:'2026-12-20',kind:'Fix',changes:['책과 메모장의 화면 배율 계산 통일, 메모장 필기 좌표 정밀도 향상, 텍스트 상자 조작 버튼 외부 배치']},

@@ -109,7 +109,7 @@
   E('quickHighlight').dataset.drawingMode=String(marker);
   E('quickHighlight').setAttribute('aria-pressed',String(marker));
  const choosing=root.Notes?.isDrawingRegion?.();E('quickDrawing').textContent=T(active?'그리기 모드':legacy()?(choosing?'선택 취소':'그리기 메모'):'그리기 모드');E('quickDrawing').setAttribute('aria-pressed',String(pen||choosing));E('quickDrawing').dataset.drawingMode=String(pen);E('quickDrawing').disabled=closing||!root.Notes?.isReady?.();E('inlineDrawingNote').textContent=T(legacy()?'그리기 메모':'그리기 모드');root.AppLayout?.sheetState()}
- function status(){E('drawingModeStatus').textContent=lastError||T(hasDirty()||pendingMarks.length?'필기 저장 중…':'기기에 저장됨');E('drawingModeStatus').dataset.error=String(!!lastError);E('drawingDone').disabled=closing||!!stroke;const e=mode==='pen'?(stroke?.entry||currentEntry()):markerHistory();E('drawingUndo').disabled=!!stroke||!e?.undo.length;E('drawingRedo').disabled=!!stroke||!e?.redo.length;E('drawingEraser').setAttribute('aria-pressed',String(eraser));for(const b of document.querySelectorAll('[data-drawing-color]'))b.setAttribute('aria-pressed',String(b.dataset.drawingColor===color));updateButton()}
+ function status(){E('drawingModeStatus').textContent=lastError||T(hasDirty()||pendingMarks.length?'필기 저장 중…':'기기에 저장됨');E('drawingModeStatus').dataset.error=String(!!lastError);E('drawingDone').disabled=closing||!!stroke;const e=eraser||mode==='pen'?(stroke?.entry||currentEntry()):markerHistory();E('drawingUndo').disabled=!!stroke||!e?.undo.length;E('drawingRedo').disabled=!!stroke||!e?.redo.length;E('drawingEraser').setAttribute('aria-pressed',String(eraser));for(const b of document.querySelectorAll('[data-drawing-color]'))b.setAttribute('aria-pressed',String(b.dataset.drawingColor===color));updateButton()}
  function currentEntry(){const visible=e=>views().some(s=>PageInk.compatible(e.note,s)&&HighlightStore.clip(s.view.box,E('viewport').getBoundingClientRect()));const preferred=entries.get(preferredId);return preferred&&visible(preferred)?preferred:[...entries.values()].find(visible)}
  function entryFor(s){let e=[...entries.values()].find(e=>e.note.anchors[0].page===s.page&&PageInk.compatible(e.note,s));if(e)return e;
   const notes=root.Notes.records().filter(n=>n.layout==='page'&&PageInk.compatible(n,s)).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)),record=notes.find(n=>n.id===preferredId)||notes[0],note=record?copy(record):PageInk.create(root.Highlights.context().book,s);
@@ -139,23 +139,56 @@
  async function close(){if(!active)return true;if(closing||stroke)return false;closing=true;status();try{if(!await flush())return false;active=false;input?.reset();entries.clear();E('drawingCanvas').hidden=E('drawingTools').hidden=true;document.body.classList.remove('drawing-mode');tapSuppressedUntil=Date.now()+700;Notes.draw();return true}finally{closing=false;updateButton()}}
  async function toggle(){if(active)return mode==='pen'?close():selectMode('pen');if(legacy()){Notes.startDrawingRegion();return}return enter()}
  function checkpoint(e){e.undo.push(copy(e.note.strokes));while(e.undo.length>20||e.undo.reduce((n,a)=>n+a.reduce((s,r)=>s+r.points.length,0),0)>200000)e.undo.shift();e.redo=[]}
- function inputPoint(event){if(!stroke)return;const e=stroke.entry,p=PageInk.point(event.clientX,event.clientY,stroke.surface);if(eraser)e.note.strokes=e.note.strokes.filter(s=>Notes.hiddenColor(s.color)||!NoteDrawing.hit(s,p,stroke.surface.width,stroke.surface.height));else{const s=e.note.strokes.at(-1);if(s.points.length<10000&&e.note.strokes.reduce((n,s)=>n+s.points.length,0)<95000){const last=s.points.at(-1);if(!last||Math.hypot((p[0]-last[0])*stroke.surface.width,(p[1]-last[1])*stroke.surface.height)>.3)NoteDrawing.append(s,p,event,stroke.gain)}}
+ function inputPoint(event){if(!stroke)return;const e=stroke.entry,p=PageInk.point(event.clientX,event.clientY,stroke.surface);if(eraser){
+ const b=stroke.surface.view.box;
+ if(event.clientX>=b.left&&event.clientX<=b.right&&event.clientY>=b.top&&event.clientY<=b.bottom)
+  Highlights.markerHit(event.clientX,event.clientY,stroke.removed);
+ e.note.strokes=e.note.strokes.filter(s=>Notes.hiddenColor(s.color)||!NoteDrawing.hit(s,p,stroke.surface.width,stroke.surface.height));}else{const s=e.note.strokes.at(-1);if(s.points.length<10000&&e.note.strokes.reduce((n,s)=>n+s.points.length,0)<95000){const last=s.points.at(-1);if(!last||Math.hypot((p[0]-last[0])*stroke.surface.width,(p[1]-last[1])*stroke.surface.height)>.3)NoteDrawing.append(s,p,event,stroke.gain)}}
   const c=E('drawingCanvas'),v=c.getBoundingClientRect(),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);for(const s of views()){const entry=entryFor(s);PageInk.paint(c,entry.note.strokes,s.box,{left:v.left,top:v.top,right:v.right,bottom:v.bottom},Notes.hiddenColor,false)}
  }
  function down(e){if(!active||closing||stroke||e.button!==0)return false;const s=views().find(s=>e.clientX>=s.view.box.left&&e.clientX<=s.view.box.right&&e.clientY>=s.view.box.top&&e.clientY<=s.view.box.bottom);if(!s)return false;
- if(mode!=='pen'){
+ if(!eraser&&mode!=='pen'){
   e.preventDefault();e.stopPropagation();E('drawingCanvas').setPointerCapture(e.pointerId);
   stroke={marker:true,id:e.pointerId,surface:s,removed:new Map(),gain:NoteDrawing.pressureGain(e),path:{color,size:3*Number(E('drawingSize').value),points:[]}};
   markerPoint(e);previewMarker();status();return true;
  }
- const entry=entryFor(s);if(entry.note.strokes.length>=1900||entry.note.strokes.reduce((n,s)=>n+s.points.length,0)>=90000){toast(T('이 페이지의 필기 한도에 도달했습니다.'));return false}e.preventDefault();e.stopPropagation();preferredId=entry.note.id;const redo=entry.redo;checkpoint(entry);stroke={redo,id:e.pointerId,gain:NoteDrawing.pressureGain(e),entry,surface:s};E('drawingCanvas').setPointerCapture(e.pointerId);if(!eraser)entry.note.strokes.push({color,size:Math.max(.0001,Math.min(.2,Number(E('drawingSize').value)/s.width)),points:[]});inputPoint(e);status();return true}
+ const entry=entryFor(s);if(!eraser&&(entry.note.strokes.length>=1900||entry.note.strokes.reduce((n,s)=>n+s.points.length,0)>=90000)){toast(T('이 페이지의 필기 한도에 도달했습니다.'));return false}e.preventDefault();e.stopPropagation();preferredId=entry.note.id;const redo=entry.redo;checkpoint(entry);stroke={redo,removed:new Map(),id:e.pointerId,gain:NoteDrawing.pressureGain(e),entry,surface:s};E('drawingCanvas').setPointerCapture(e.pointerId);if(!eraser)entry.note.strokes.push({color,size:Math.max(.0001,Math.min(.2,Number(E('drawingSize').value)/s.width)),points:[]});inputPoint(e);status();return true}
  function move(e){if(stroke?.id===e.pointerId){e.preventDefault();e.stopPropagation();const samples=e.getCoalescedEvents?.();for(const sample of samples?.length?samples:[e])stroke.marker?markerPoint(sample):inputPoint(sample);if(stroke.marker)previewMarker()}}
  function up(e,cancelled=false){if(!stroke)return;e.preventDefault();e.stopPropagation();if(stroke.marker){
   try{if(!cancelled){markerPoint(e);finishMarker()}}finally{stroke=null;requestRender();status()}
   return;
  }
- const entry=stroke.entry;if(cancelled){entry.note.strokes=entry.undo.pop()||[];entry.redo=stroke.redo}else{inputPoint(e);entry.version++}stroke=null;requestRender();if(!cancelled)persist(entry).catch(failed)}
- function undo(redo=false){if(stroke||closing)return;if(mode!=='pen')return markerUndo(redo);const e=currentEntry(),from=redo?e?.redo:e?.undo,to=redo?e?.undo:e?.redo;if(!from?.length)return;to.push(copy(e.note.strokes));e.note.strokes=from.pop();e.version++;render();persist(e).catch(failed)}
+ const entry=stroke.entry;
+ if(!cancelled)inputPoint(e);
+ const snapshot=entry.undo.at(-1);
+ const changed=!eraser||snapshot.length!==entry.note.strokes.length;
+ if(cancelled||(!changed&&!stroke.removed.size)){
+  entry.note.strokes=entry.undo.pop()||[];entry.redo=stroke.redo;
+ }else{
+  if(stroke.removed.size){
+   snapshot.removed=[...stroke.removed.values()];
+   for(const record of snapshot.removed)commitMarker({record,add:false},false);
+  }
+  if(changed)entry.version++;
+ }
+ stroke=null;requestRender();if(!cancelled&&changed)persist(entry).catch(failed)
+ }
+ function undo(redo=false){
+  if(stroke||closing)return;
+  if(!eraser&&mode!=='pen')return markerUndo(redo);
+  const e=currentEntry(),from=redo?e?.redo:e?.undo,to=redo?e?.undo:e?.redo;
+  if(!from?.length)return;
+  const snapshot=from.pop(),inverse=copy(e.note.strokes);
+  if(snapshot.removed){
+   inverse.removed=snapshot.removed;
+   for(const record of snapshot.removed)commitMarker({record,add:!redo},false);
+   delete snapshot.removed;
+  }
+  to.push(inverse);
+  const changed=e.note.strokes.length!==snapshot.length;
+  e.note.strokes=snapshot;render();
+  if(changed){e.version++;persist(e).catch(failed)}
+ }
  // Consume the activation contact without creating a stroke.
  function startFromPen(e){
   if(active||closing||busy||e.defaultPrevented||e.pointerType!=='pen'||e.button!==0||
@@ -227,22 +260,36 @@
    if(lastBarrel?.target===target&&now-lastBarrel.time<=650)bodyDoubleTap();
    else lastBarrel={target,time:now};
   }
+  let lastTip=-Infinity;
   function barrel(e){
    if(e.pointerType!=='pen')return;
-   if(e.type==='pointercancel'){clearPress();return}
+   if(e.type==='pointercancel'){heldBarrel=false;return}
+   if(e.type==='pointerdown'&&e.button===0)lastTip=performance.now();
+   if((e.type==='pointermove'||e.type==='pointerrawupdate')&&e.button===2&&!(e.buttons&2)&&heldBarrel){
+    heldBarrel=false;lastPenRelease=performance.now();return
+   }
+   // Some Android drivers only expose the barrel bit while the tip is down.
+   if((e.buttons&2)&&e.type!=='contextmenu'){
+    if(!heldBarrel||e.type==='pointerdown')registerBarrel();
+    heldBarrel=true;return
+   }
+   if((e.type==='pointermove'||e.type==='pointerrawupdate')&&e.button!==2){
+    if(heldBarrel)lastPenRelease=performance.now();
+    heldBarrel=false;return
+   }
    if((e.buttons&1)||e.button===0&&e.type==='pointerdown'){
-    clearPress();return
+    lastTip=performance.now();clearPress();return
    }
    if(e.type==='pointerup'){
     if(e.button===2){
-     if(!heldBarrel)registerBarrel();
+     if(!heldBarrel&&performance.now()-lastPenRelease>65)registerBarrel();
      lastPenRelease=performance.now()
     }
     heldBarrel=false;return
    }
-   if(e.type==='auxclick'){
+   if(e.type==='auxclick'||e.type==='contextmenu'){
     // Count only a pen-identified secondary click with no matching PointerEvent release.
-    if(e.button===2&&!heldBarrel&&performance.now()-lastPenRelease>100)registerBarrel();
+    if(e.button===2&&!heldBarrel&&!e.pressure&&performance.now()-lastPenRelease>65&&(e.type!=='contextmenu'||performance.now()-lastTip>750)){registerBarrel();lastPenRelease=performance.now()}
     return
    }
    const explicit=e.button===2;
@@ -252,7 +299,7 @@
    heldBarrel=pressed;
    if(rising)registerBarrel();
   }
-  for(const name of ['pointerdown','pointermove','pointerrawupdate','pointerup','pointercancel','auxclick']){
+  for(const name of ['pointerdown','pointermove','pointerrawupdate','pointerup','pointercancel','auxclick','contextmenu']){
    document.addEventListener(name,barrel,true)
   }
   root.addEventListener?.('blur',clearPress);

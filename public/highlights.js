@@ -57,12 +57,14 @@ var L_highlights_js=globalThis.I18n||{t:(s,v)=>v?s.replace(/\{(\w+)\}/g,(m,k)=>v
   const now=Date.now();
   return {book,id:crypto.randomUUID(),color,anchors:list,createdAt:now,updatedAt:now,schema:2,sourceColors:sourceColors(area)};
  }
- function markerHit(x,y){
+ function markerHit(x,y,removed){
   for(const r of currentRects().reverse()){
    const b=r.box,w=b.right-b.left,h=b.bottom-b.top;
    if(x<b.left-4||x>b.right+4||y<b.top-4||y>b.bottom+4)continue;
    if(r.anchor.ink&&!NoteDrawing.hit(r.anchor.ink,[(x-b.left)/w,(y-b.top)/h],w,h))continue;
-   return marks.find(m=>m.id===r.id);
+   const record=marks.find(m=>m.id===r.id);
+   if(!removed)return record;
+   if(record)removed.set(record.id,record);
   }
  }
  async function changeMarker(record,add){

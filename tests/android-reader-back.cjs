@@ -10,7 +10,13 @@ const env={navigator:{userAgent:'Android'},matchMedia:()=>({matches:false}),
 vm.runInNewContext(src.slice(src.indexOf('function androidReaderBack'),src.indexOf('function initWelcome')),env);
 const setup=()=>env.androidReaderBack(home,x=>x,[]);
 assert.equal(setup(),undefined);
-env.matchMedia=()=>({matches:true});const arm=setup();arm();
+let watcher;
+env.CloseWatcher=class{constructor(){watcher=this}};
+env.matchMedia=()=>({matches:true});home.hidden=false;const arm=setup();
+drawing=selecting=false;
+for(let i=0;i<5;i++){const current=watcher;current.onclose();assert.notEqual(current,watcher)}
+env.pointerup();assert(env.history.state.akaReaderBack);
+home.hidden=true;drawing=selecting=true;arm();
 const back=()=>env.popstate({state:null});
 dialog={requestClose(){dialog=null}};back();assert.equal(dialog,null);assert(drawing);
 back();assert(!drawing);assert(selecting);
@@ -19,5 +25,6 @@ for(let i=0;i<10;i++){back();assert(home.hidden);assert(env.history.state.akaRea
 nodes.readerHome.onclick({preventDefault(){}});
 assert(!home.hidden&&nodes.readerHome.hidden&&nodes.viewport.inert);
 assert.equal(label.textContent,'이어서 읽기');
-assert.equal(env.history.state,null);
+assert(env.history.state.akaReaderBack);env.history.back();assert(env.history.state.akaReaderBack);
+env.ReaderTabs={notebook:{}};home.hidden=true;env.history.back();assert(env.history.state.akaReaderBack);
 arm();home.hidden=true;back();assert(home.hidden&&!nodes.readerHome.hidden);

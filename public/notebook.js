@@ -144,6 +144,7 @@ globalThis.Notebooks=(()=>{
   let pg,layer,undo=[],redo=[],pointers=new Map(),gesture=null,line=null;
   const session={doc,root,save,flush,change,refresh,step,canClose,render,dispose(){observer.disconnect();cancelAnimationFrame(repaintFrame);cancelAnimationFrame(inkFrame)},reflow(){
    if(!layer)render();
+   fitTools();
    fit();resizeInk();
    cancelAnimationFrame(repaintFrame);
    repaintFrame=requestAnimationFrame(()=>{if(root.isConnected){fit();resizeInk()}});
@@ -479,6 +480,11 @@ globalThis.Notebooks=(()=>{
   const undoButton=iconButton(button(tools,'',()=>history(undo,redo)),'실행 취소|Undo|元に戻す','#drawingUndo');
   const redoButton=iconButton(button(tools,'',()=>history(redo,undo)),'다시 실행|Redo|やり直す','#drawingRedo');
   const pattern=select(tools,patterns,0,i=>{checkpoint();pg.pattern=F.patterns[i];paper.dataset.paper=pg.pattern;change()});
+  function fitTools(){
+   if(!tools.clientWidth||tools.querySelector(':popover-open'))return;
+   tools.classList.remove('nbTight');
+   tools.classList.toggle('nbTight',tools.scrollWidth>tools.clientWidth+1);
+  }
   function compactTool(label,caption,nodes){
    const panel=el(tools,'div','','nbCompactPanel');
    panel.append(...nodes);
@@ -491,7 +497,7 @@ globalThis.Notebooks=(()=>{
     panel.showPopover()
    },'nbToolCompact');
    trigger.title=trigger.ariaLabel=T(label);
-   panel.addEventListener('toggle',e=>{if(e.newState==='closed')panel.removeAttribute('popover')});
+   panel.addEventListener('toggle',e=>{if(e.newState==='closed'){panel.removeAttribute('popover');fitTools()}});
    return {trigger,panel}
   }
   const colorGroup=compactTool('색상|Color|色','●',[palette]);
@@ -519,8 +525,9 @@ globalThis.Notebooks=(()=>{
   let repaintFrame=0,inkFrame=0;
   observer=new ResizeObserver(()=>{
    if(!root.isConnected||!layer)return;
+   fitTools();
    fit();resizeInk()
-  });observer.observe(desk);observer.observe(paper);
+  });observer.observe(desk);observer.observe(paper);observer.observe(tools);
   const blocks=new Map();
   const anchors=new Map();
   function blockY(id){

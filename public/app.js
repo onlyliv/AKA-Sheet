@@ -346,11 +346,10 @@ if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch
 globalThis.ReaderSync={async refresh(){if(busy)return;const annotationsChanged=await Highlights.refresh();if(globalThis.VocabularyReader?.current()){const updated=await VocabularyReader.refresh(null,true);if(!updated&&annotationsChanged)paint();return}let next=page;if(fileKey){next=Number(prefs('page:'+fileKey));if(imageBook){const saved=await ImageBookRegistry.get(imageBook.id);const i=imageBook.pageIds.indexOf(saved?.position?.pageId);if(i>=0)next=i+1}}if(Number.isInteger(next)&&next>=1&&next<=total&&next!==page){page=next;await render()}else if(annotationsChanged)paint()}};
 
 function androidReaderBack(home,t,mirrors){
- if(!/Android/i.test(globalThis.navigator?.userAgent||'')||
+ if(!(/Android/i.test(globalThis.navigator?.userAgent||'')||navigator.userAgentData?.platform==='Android')||
     !(navigator.standalone||globalThis.matchMedia?.('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches))return;
  const key='akaReaderBack', button=$('readerHome');
  document.documentElement.classList.add('android-reader');
- let returning=false;
  function dismiss(){
   const dialog=document.querySelector('dialog[open]:focus-within')||document.querySelector('dialog[open]');
   if(dialog){
@@ -373,17 +372,29 @@ function androidReaderBack(home,t,mirrors){
   }
   return false;
  }
+ // Install at startup, including direct notebook launches. Chrome can skip
+ // unactivated history entries, so wait for the first interaction to push.
+ function protect(){
+  if(!history.state?.[key])history.pushState({...history.state,[key]:true},'');
+ }
+ let watcher;
+ function watch(){
+  if(!globalThis.CloseWatcher||watcher||document.hidden)return;
+  watcher=new CloseWatcher();
+  watcher.onclose=()=>{watcher=null;try{dismiss()}finally{watch()}};
+ }
+ function arm(){protect();watch()}
+ watch();
+ for(const type of ['pointerup','click','keydown'])window.addEventListener(type,arm,true);
+ window.addEventListener('pageshow',()=>{watch();if(navigator.userActivation?.hasBeenActive)protect()});
  window.addEventListener('popstate',event=>{
-  if(event.state?.[key]){returning=false;return}
-  if(home.hidden===false||returning)return;
-  // Restore the reader entry without growing history on every gesture.
-  returning=true;
-  history.forward();
+  if(event.state?.[key])return;
+  protect();
   dismiss();
  });
  async function goHome(event){
   event.preventDefault();
-  if(!home.hidden||returning)return;
+  if(!home.hidden)return;
   if(globalThis.ReaderTabs?.notebook)return ReaderTabs.back();
   if(globalThis.DrawingMode?.active()&&await DrawingMode.close()===false)return;
   if(globalThis.Notes?.isEditing()){
@@ -401,14 +412,14 @@ function androidReaderBack(home,t,mirrors){
   const label=$('welcomeDemo').querySelector('span');
   label.dataset.i18nText='이어서 읽기';
   label.textContent=t('이어서 읽기');
-  if(history.state?.[key])history.back();
+  protect();
  }
  button.onclick=goHome;
  const brand=document.querySelector('.brand-row .brand');
  if(brand)brand.onclick=goHome;
  return ()=>{
   button.hidden=false;
-  if(!history.state?.[key])history.pushState({...history.state,[key]:true},'');
+  arm();
  };
 }
 

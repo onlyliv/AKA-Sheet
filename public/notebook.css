@@ -135,8 +135,8 @@ body[data-ui-layout="mobile"] .nbImageButton span{display:none}
 .nbEditor .nbToolCompact{display:none}
 .nbCompactPanel{display:flex;align-items:center;gap:4px}
 .nbCompactPanel[popover]{position:fixed;inset:auto;margin:0;padding:6px;border:1px solid var(--nl);background:var(--np);color:var(--nf);border-radius:6px;max-width:calc(100vw - 12px);box-sizing:border-box}
-body[data-ui-layout=mobile] .nbEditor .nbToolCompact:not([hidden]){display:block}
-body[data-ui-layout=mobile] .nbCompactPanel:not(:popover-open){display:none}
-body[data-ui-layout=mobile] .nbCompactPanel:popover-open{display:flex;flex-wrap:wrap}
+body .nbEditor .nbTools.nbTight .nbToolCompact:not([hidden]){display:block}
+.nbTools.nbTight .nbCompactPanel:not(:popover-open){display:none}
+.nbTools.nbTight .nbCompactPanel:popover-open{display:flex;flex-wrap:wrap}
 body[data-ui-layout=mobile] .nbEditor>.nbTools:not(.nbFoot,.nbPlacementBar){gap:3px;padding-inline:5px}
 body[data-ui-layout=mobile] .nbEditor>.nbTools :is(.nbToolIcon,.nbToolCompact){min-width:26px;padding-inline:4px}

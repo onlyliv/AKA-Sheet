@@ -300,6 +300,14 @@ assert.equal(await erase.getAttribute('aria-pressed'),'true');
 await p.waitForTimeout(110);
 await rawPen('auxclick');await rawPen('auxclick');
 assert.equal(await erase.getAttribute('aria-pressed'),'false');
+await p.waitForTimeout(800);
+await rawPen('contextmenu');assert.equal(await erase.getAttribute('aria-pressed'),'false');
+await rawPen('contextmenu');assert.equal(await erase.getAttribute('aria-pressed'),'true');
+for(let i=0;i<2;i++){
+ await rawPen('pointermove','pen',2,3);
+ await rawPen('pointermove','pen',2,1)
+}
+assert.equal(await erase.getAttribute('aria-pressed'),'false');
 const boxPositions=selector=>p.locator(selector).evaluate(paper=>
  [...paper.querySelectorAll('.nbBox')].map(box=>{
   const content=box.querySelector('[contenteditable],img');
@@ -335,6 +343,14 @@ assert(await p.evaluate(async()=>{
  const s=loaded.pages[0].ink[0];
  return s.bookPen===undefined&&s.subpixels===undefined&&JSON.stringify(s.points)===JSON.stringify(old.pages[0].ink[0].points)
 }));
+if(width===393){
+ const bar=p.locator('.nbEditor>.nbTools').first();
+ await bar.evaluate(el=>{el.style.width='1050px'});
+ await p.waitForFunction(()=>document.querySelector('.nbEditor>.nbTools:not(.nbFoot)').classList.contains('nbTight')===false);
+ assert(await bar.locator('.nbCompactPanel').first().isVisible());
+ await bar.evaluate(el=>el.style.removeProperty('width'));
+ await p.waitForSelector('.nbTools.nbTight')
+}
 const toolbarFits=await p.locator('.nbEditor>.nbTools').first().evaluate(node=>node.scrollWidth<=node.clientWidth+1);
 assert(toolbarFits);
 await tool('펜').click();
