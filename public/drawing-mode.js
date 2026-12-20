@@ -181,8 +181,10 @@
    go(page+step*viewCount);
   };
  }
- let lastBarrel=null,heldBarrel=false;
- function clearPress(){lastBarrel=null;heldBarrel=false}
+ let lastBarrel=null,heldBarrel=false,lastPenSignal=-Infinity,lastPenRelease=-Infinity;
+ function clearPress(){
+  lastBarrel=null;heldBarrel=false;lastPenSignal=-Infinity;lastPenRelease=-Infinity
+ }
  function init(){
   try{
    const saved=JSON.parse(localStorage.getItem('aka.tools.presets'));
@@ -214,31 +216,45 @@
    else if(target)E('drawingEraser').click()
   }
   let signals=0;
-  function barrel(e){
-   if(e.pointerType!=='pen')return;
-   if(e.type==='pointercancel'||e.type==='pointerup'){
-    heldBarrel=false;return
-   }
-   if((e.buttons&1)||e.button===0&&e.type==='pointerdown'){
-    lastBarrel=null;heldBarrel=false;return
-   }
-   // Some Android devices send a discrete secondary-button down without a hover transition.
-   const explicit=e.button===2&&(e.type==='pointerdown'||e.type==='pointermove');
-   const pressed=explicit||(e.buttons&2)!==0;
-   const rising=pressed&&!heldBarrel;
-   heldBarrel=pressed;
-   if(!rising)return;
+  function registerBarrel(){
+   const now=performance.now();
+   if(now-lastPenSignal<50)return;
+   lastPenSignal=now;
    const counter=E('penBarrelCount');
    if(counter)counter.textContent=String(++signals);
-   const target=penTarget(),now=performance.now();
+   const target=penTarget();
    if(!target){lastBarrel=null;return}
-   if(lastBarrel?.target===target&&now-lastBarrel.time<=650){
-    if(now-lastBarrel.time>=50)bodyDoubleTap();
+   if(lastBarrel?.target===target&&now-lastBarrel.time<=650)bodyDoubleTap();
+   else lastBarrel={target,time:now};
+  }
+  function barrel(e){
+   if(e.pointerType!=='pen')return;
+   if(e.type==='pointercancel'){clearPress();return}
+   if((e.buttons&1)||e.button===0&&e.type==='pointerdown'){
+    clearPress();return
+   }
+   if(e.type==='pointerup'){
+    if(e.button===2){
+     if(!heldBarrel)registerBarrel();
+     lastPenRelease=performance.now()
+    }
+    heldBarrel=false;return
+   }
+   if(e.type==='auxclick'){
+    // Count only a pen-identified secondary click with no matching PointerEvent release.
+    if(e.button===2&&!heldBarrel&&performance.now()-lastPenRelease>100)registerBarrel();
     return
    }
-   lastBarrel={target,time:now};
+   const explicit=e.button===2;
+   const pressed=explicit||(e.buttons&2)!==0;
+   // A new explicit down can follow a press whose release was swallowed by Android.
+   const rising=pressed&&(!heldBarrel||explicit&&e.type==='pointerdown');
+   heldBarrel=pressed;
+   if(rising)registerBarrel();
   }
-  for(const name of ['pointerdown','pointermove','pointerup','pointercancel'])document.addEventListener(name,barrel,true);
+  for(const name of ['pointerdown','pointermove','pointerrawupdate','pointerup','pointercancel','auxclick']){
+   document.addEventListener(name,barrel,true)
+  }
   root.addEventListener?.('blur',clearPress);
   root.addEventListener?.('aka:pen-body-double-tap',bodyDoubleTap);
   document.addEventListener('pointerdown',startFromPen,true);

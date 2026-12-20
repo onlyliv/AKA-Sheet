@@ -263,6 +263,21 @@ await press('pen',2,0);
 assert.equal(await erase.getAttribute('aria-pressed'),'true');
 await press('pen',2,0,'pointermove');await press('pen',2,0,'pointermove');
 assert.equal(await erase.getAttribute('aria-pressed'),'false');
+const rawPen=async (type,pointerType='pen',button=2,buttons=0)=>{
+ await p.evaluate(args=>document.dispatchEvent(new PointerEvent(args.type,{...args,bubbles:true})),{type,pointerType,button,buttons});
+ await p.waitForTimeout(85)
+};
+await rawPen('auxclick','mouse');await rawPen('auxclick','touch');
+assert.equal(await erase.getAttribute('aria-pressed'),'false');
+await rawPen('pointerrawupdate','pen',2,2);
+await rawPen('pointerrawupdate','pen',-1,2);
+assert.equal(await erase.getAttribute('aria-pressed'),'false');
+await rawPen('pointerup');
+await rawPen('pointerup');
+assert.equal(await erase.getAttribute('aria-pressed'),'true');
+await p.waitForTimeout(110);
+await rawPen('auxclick');await rawPen('auxclick');
+assert.equal(await erase.getAttribute('aria-pressed'),'false');
 const boxPositions=selector=>p.locator(selector).evaluate(paper=>
  [...paper.querySelectorAll('.nbBox')].map(box=>{
   const content=box.querySelector('[contenteditable],img');
